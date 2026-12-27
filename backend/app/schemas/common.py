@@ -1,0 +1,135 @@
+"""Shared system, health, seed, quick-add, and dashboard overview schemas."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+from app.schemas.academic import StudyTechnique, UpcomingExamSummary
+from app.schemas.journal import JournalEntryRead, MoodEntryRead
+from app.schemas.phase import PhaseRead
+from app.schemas.task import (
+    HabitWithStatus,
+    TaskCategory,
+    TaskPriority,
+    TaskRead,
+    TimeBlock,
+    TimeBlockSummaryItem,
+)
+from app.schemas.wellness import WorkoutType
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    app_name: str
+    version: str
+    environment: str
+    database_ok: bool
+    database_engine: str
+    tables: list[str]
+    record_counts: dict[str, int]
+    is_seeded: bool
+    server_time: datetime
+
+
+class InitResponse(BaseModel):
+    status: Literal["ok"]
+    tables: list[str]
+    message: str
+
+
+class SeedRequest(BaseModel):
+    force: bool = Field(
+        default=False,
+        description="True ise mevcut örnek veriler temizlenip varsayılan kayıtlar yeniden oluşturulur.",
+    )
+
+
+class SeedResponse(BaseModel):
+    status: Literal["seeded", "already_seeded"]
+    created_counts: dict[str, int]
+    message: str
+
+
+class DailyMetrics(BaseModel):
+    tasks_completed: int
+    tasks_total: int
+    habits_completed: int
+    habits_total: int
+    top_habit_streak: int = 0
+    study_minutes: int
+    weekly_study_minutes: int = 0
+    target_study_minutes: int
+    water_ml: int
+    target_water_ml: int
+    sleep_hours: Optional[float] = None
+    target_sleep_hours: float
+    workout_minutes: int
+    calories_logged: int
+    target_calories: int
+    latest_mood_score: Optional[int] = None
+    latest_energy_score: Optional[int] = None
+    latest_stress_score: Optional[int] = None
+
+
+class OverviewResponse(BaseModel):
+    target_date: date
+    active_phase: Optional[PhaseRead] = None
+    phases: list[PhaseRead] = Field(default_factory=list)
+    metrics: DailyMetrics
+    time_blocks: list[TimeBlockSummaryItem] = Field(default_factory=list)
+    tasks: list[TaskRead] = Field(default_factory=list)
+    habits: list[HabitWithStatus] = Field(default_factory=list)
+    upcoming_exams: list[UpcomingExamSummary] = Field(default_factory=list)
+    latest_mood: Optional[MoodEntryRead] = None
+    latest_journal: Optional[JournalEntryRead] = None
+    is_seeded: bool = False
+
+
+class QuickAddRequest(BaseModel):
+    """Unified payload for the Ctrl+K / Cmd+K Quick Add modal."""
+
+    kind: Literal["task", "study", "wellness", "journal"]
+    target_date: Optional[date] = None
+    title: str = Field(..., min_length=1, max_length=200)
+    notes: Optional[str] = None
+
+    # Task fields
+    category: TaskCategory = "personal"
+    priority: TaskPriority = "medium"
+    time_block: TimeBlock = "anytime"
+    is_frog: bool = False
+
+    # Study fields
+    duration_minutes: int = Field(default=45, ge=5, le=480)
+    technique: StudyTechnique = "deep_work"
+    focus_rating: Optional[int] = Field(default=4, ge=1, le=5)
+
+    # Wellness fields
+    wellness_mode: Literal["water", "workout"] = "water"
+    water_delta_ml: int = Field(default=250, ge=50, le=3000)
+    workout_type: WorkoutType = "walk"
+
+    # Journal / Mental fields
+    mood_score: int = Field(default=4, ge=1, le=5)
+    energy_score: int = Field(default=3, ge=1, le=5)
+    stress_score: int = Field(default=2, ge=1, le=5)
+
+
+class QuickAddResponse(BaseModel):
+    kind: str
+    id: int
+    summary: str
+    created_at: datetime
+
+
+class WaterAddRequest(BaseModel):
+    target_date: Optional[date] = None
+    delta_ml: int = Field(default=250, ge=-2000, le=3000)
+
+
+class WaterAddResponse(BaseModel):
+    log_date: date
+    water_ml: int

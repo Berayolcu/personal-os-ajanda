@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Personal OS — Light & Dark Semantic Themes (Modül 3)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Neutral Surfaces — Warm Editorial Paper */
+  --bg-app: #fbfbf9;
+  --bg-sidebar: #f5f4f0;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f7f6f2;
+  --bg-surface-hover: #f0eee8;
+  --bg-surface-active: #eae6dd;
+  --bg-elevated: #ffffff;
+  --bg-topbar: rgba(251, 251, 249, 0.84);
+  --bg-backdrop: rgba(24, 23, 20, 0.34);
+
+  /* Borders */
+  --border-subtle: #e9e6df;
+  --border-default: #dfdace;
+  --border-strong: #cbc4b6;
+
+  /* Typography Ink */
+  --text-primary: #1f1e1b;
+  --text-secondary: #5c5850;
+  --text-muted: #8b857a;
+  --text-inverse: #fbfbf9;
+
+  /* Semantic Domain Accents (Muted & Calm) */
+  --accent-sage: #4a786b;
+  --accent-sage-soft: #eaf3f0;
+  --accent-sage-border: #cde0da;
+
+  --accent-indigo: #4c5b91;
+  --accent-indigo-soft: #eef0f9;
+  --accent-indigo-border: #d4daf0;
+
+  --accent-terracotta: #b56840;
+  --accent-terracotta-soft: #f9efe9;
+  --accent-terracotta-border: #ebd2c3;
+
+  --accent-olive: #607843;
+  --accent-olive-soft: #eff4e8;
+  --accent-olive-border: #d5e2c6;
+
+  --accent-plum: #795c8a;
+  --accent-plum-soft: #f4eef7;
+  --accent-plum-border: #e0d1e9;
+
+  /* Brand & System States */
+  --accent-primary: var(--accent-sage);
+  --accent-primary-hover: #3d665a;
+  --accent-primary-soft: var(--accent-sage-soft);
+
+  --status-success: #3e7a5a;
+  --status-success-soft: #e9f5ee;
+  --status-warning: #ad7724;
+  --status-warning-soft: #faf3e4;
+  --status-danger: #b54848;
+  --status-danger-soft: #fbecec;
+
+  /* Shadows — Very soft, tactile paper elevation */
+  --shadow-xs: 0 1px 2px rgba(24, 22, 18, 0.04);
+  --shadow-sm: 0 2px 8px rgba(24, 22, 18, 0.045), 0 1px 2px rgba(24, 22, 18, 0.03);
+  --shadow-md: 0 10px 28px rgba(24, 22, 18, 0.08), 0 2px 6px rgba(24, 22, 18, 0.04);
+  --shadow-lg: 0 24px 56px rgba(24, 22, 18, 0.14), 0 4px 12px rgba(24, 22, 18, 0.06);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 3px rgba(74, 120, 107, 0.22);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Neutral Surfaces — Deep Quiet Graphite */
+  --bg-app: #121315;
+  --bg-sidebar: #16181b;
+  --bg-surface: #1b1d21;
+  --bg-surface-subtle: #202328;
+  --bg-surface-hover: #262a30;
+  --bg-surface-active: #2e323a;
+  --bg-elevated: #21242a;
+  --bg-topbar: rgba(18, 19, 21, 0.82);
+  --bg-backdrop: rgba(6, 7, 9, 0.64);
+
+  /* Borders */
+  --border-subtle: #262930;
+  --border-default: #31353e;
+  --border-strong: #444956;
+
+  /* Typography Ink */
+  --text-primary: #eceae4;
+  --text-secondary: #a8a49c;
+  --text-muted: #76736c;
+  --text-inverse: #141517;
+
+  /* Semantic Domain Accents — Softly luminous for dark surfaces */
+  --accent-sage: #76b4a2;
+  --accent-sage-soft: rgba(118, 180, 162, 0.14);
+  --accent-sage-border: rgba(118, 180, 162, 0.3);
+
+  --accent-indigo: #8d9ed9;
+  --accent-indigo-soft: rgba(141, 158, 217, 0.14);
+  --accent-indigo-border: rgba(141, 158, 217, 0.3);
+
+  --accent-terracotta: #dc926b;
+  --accent-terracotta-soft: rgba(220, 146, 107, 0.14);
+  --accent-terracotta-border: rgba(220, 146, 107, 0.3);
+
+  --accent-olive: #98b472;
+  --accent-olive-soft: rgba(152, 180, 114, 0.14);
+  --accent-olive-border: rgba(152, 180, 114, 0.3);
+
+  --accent-plum: #b595c8;
+  --accent-plum-soft: rgba(181, 149, 200, 0.14);
+  --accent-plum-border: rgba(181, 149, 200, 0.3);
+
+  /* Brand & System States */
+  --accent-primary: var(--accent-sage);
+  --accent-primary-hover: #8ac4b3;
+  --accent-primary-soft: var(--accent-sage-soft);
+
+  --status-success: #68b88c;
+  --status-success-soft: rgba(104, 184, 140, 0.14);
+  --status-warning: #d8a552;
+  --status-warning-soft: rgba(216, 165, 82, 0.14);
+  --status-danger: #de7878;
+  --status-danger-soft: rgba(222, 120, 120, 0.15);
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 3px rgba(118, 180, 162, 0.26);
+}

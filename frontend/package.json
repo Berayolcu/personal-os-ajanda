@@ -1,0 +1,17 @@
+{
+  "name": "personal-os-frontend",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal OS — Resetlenme, Akademik (Büt), Spor, Beslenme ve Mental Takip Ajandası",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
