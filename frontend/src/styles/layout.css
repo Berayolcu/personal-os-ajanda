@@ -162,16 +162,26 @@
 }
 
 .nav-item--active {
-  background: var(--accent-primary-soft);
+  background: linear-gradient(
+    135deg,
+    var(--accent-primary-soft) 0%,
+    var(--gold-soft) 100%
+  );
   color: var(--text-primary);
   border-color: var(--border-gold-soft);
-  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.10),
-    0 0 0 1px rgba(223, 196, 142, 0.28);
+  box-shadow:
+    0 8px 22px rgba(139, 92, 246, 0.16),
+    0 0 14px rgba(223, 196, 142, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transform: translate(3px, -1px);
 }
 
 .nav-item--active:hover {
-  background: var(--accent-primary-soft);
+  background: linear-gradient(
+    135deg,
+    var(--accent-primary-soft) 0%,
+    var(--gold-soft) 100%
+  );
   transform: translate(3px, -1px);
 }
 
@@ -363,12 +373,33 @@
 }
 
 .btn-quick-add {
+  position: relative;
+  overflow: hidden;
   height: 36px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--purple-500) 0%, var(--purple-600) 76%, var(--gold-500) 130%);
-  border: 1px solid rgba(243, 227, 184, 0.42);
-  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.24);
+  background: linear-gradient(135deg, var(--purple-500) 0%, var(--purple-600) 72%, var(--gold-500) 130%);
+  border: 1px solid rgba(243, 227, 184, 0.48);
+  box-shadow:
+    0 6px 20px rgba(139, 92, 246, 0.28),
+    0 0 14px rgba(223, 196, 142, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-quick-add::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 12%,
+    rgba(255, 255, 255, 0.45) 48%,
+    rgba(243, 227, 184, 0.36) 56%,
+    transparent 82%
+  );
+  animation: shimmer 5s ease-in-out infinite;
 }
 
 .btn-quick-add:hover:not(:disabled) {
@@ -4638,9 +4669,48 @@
   margin-top: 3px;
 }
 
-/* Dashboard Floral Hero Cover, Pastel KPIs, Two-Column Cards & Flex Banner (Adım 4) */
+/* Dashboard Glamour & Cute Hero Scene, Motto Ribbon & Mini KPI SVG Charts */
+@keyframes hero-gentle-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes kpi-wave-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-8px);
+  }
+}
+
 .dash-pill-btn {
   border-radius: var(--radius-pill);
+}
+
+.dash-hero-cta {
+  background: linear-gradient(
+    135deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 62%,
+    var(--gold-500) 118%
+  ) !important;
+  border: 1px solid rgba(243, 227, 184, 0.48) !important;
+  box-shadow:
+    0 8px 22px rgba(139, 92, 246, 0.28),
+    0 0 14px rgba(223, 196, 142, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.dash-hero-focus-cta {
+  border-color: var(--border-gold-soft);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.10), var(--glass-inset-shine);
 }
 
 .dash-hero {
@@ -4649,32 +4719,75 @@
   padding: var(--space-6) var(--space-6) var(--space-5);
   margin-bottom: var(--space-5);
   background: linear-gradient(
-    135deg,
+    132deg,
     rgba(255, 255, 255, 0.94) 0%,
-    rgba(243, 232, 255, 0.78) 54%,
-    rgba(243, 227, 184, 0.36) 100%
+    rgba(243, 232, 255, 0.80) 46%,
+    rgba(253, 240, 245, 0.72) 74%,
+    rgba(243, 227, 184, 0.44) 100%
   );
-  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px rgba(223, 196, 142, 0.28),
+    var(--glass-inset-shine);
 }
 
 [data-theme="dark"] .dash-hero {
   background: linear-gradient(
-    135deg,
-    rgba(46, 33, 74, 0.92) 0%,
-    rgba(58, 38, 88, 0.84) 56%,
-    rgba(227, 197, 130, 0.14) 100%
+    132deg,
+    rgba(46, 33, 76, 0.94) 0%,
+    rgba(62, 40, 96, 0.86) 52%,
+    rgba(78, 46, 94, 0.72) 78%,
+    rgba(227, 197, 130, 0.18) 100%
   );
 }
 
-.dash-hero__floral {
+.dash-hero__art {
   position: absolute;
-  top: -8px;
-  right: -6px;
-  width: min(260px, 44%);
+  top: -6px;
+  right: -4px;
+  width: min(350px, 46%);
   height: auto;
   pointer-events: none;
-  opacity: 0.75;
   z-index: 0;
+}
+
+.dash-hero__scene {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dash-hero__scene--night {
+  display: none;
+}
+
+[data-theme="dark"] .dash-hero__scene--day {
+  display: none;
+}
+
+[data-theme="dark"] .dash-hero__scene--night {
+  display: block;
+}
+
+.dash-hero__float {
+  animation: hero-gentle-float 5.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hero-twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hero-twinkle--delay {
+  animation-delay: 1.2s;
+}
+
+.hero-twinkle--slow {
+  animation-duration: 5.2s;
+  animation-delay: 0.6s;
 }
 
 .dash-hero__top,
@@ -4709,7 +4822,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 10px;
-  font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+  font-size: clamp(1.82rem, 2.9vw, 2.4rem);
   font-weight: var(--weight-semibold);
   line-height: 1.15;
   color: var(--text-primary);
@@ -4717,22 +4830,55 @@
 
 .dash-hero__sparkle {
   color: var(--accent-gold);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  display: inline-block;
+  animation: twinkle 3.8s ease-in-out infinite;
 }
 
 .dash-hero__subtitle {
   margin-top: 8px;
   font-size: var(--text-sm);
   color: var(--text-secondary);
-  max-width: 60ch;
+  max-width: 56ch;
   line-height: var(--leading-normal);
+}
+
+.dash-hero__motto {
+  margin-top: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    135deg,
+    var(--bg-glass) 0%,
+    var(--gold-soft) 100%
+  );
+  border: 1px solid var(--border-gold-soft);
+  box-shadow: 0 4px 14px rgba(201, 162, 91, 0.14), var(--glass-inset-shine);
+  max-width: 100%;
+}
+
+.dash-hero__motto-spark {
+  color: var(--accent-gold);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.dash-hero__motto-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.35;
 }
 
 .dash-hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .dash-hero__divider {
@@ -4781,7 +4927,7 @@
 
 .dash-phase-track {
   width: 100%;
-  height: 9px;
+  height: 10px;
   border-radius: var(--radius-pill);
   background: var(--silver-soft);
   border: 1px solid var(--border-subtle);
@@ -4789,16 +4935,59 @@
 }
 
 .dash-phase-fill {
+  position: relative;
+  overflow: hidden;
   height: 100%;
   border-radius: var(--radius-pill);
   background: linear-gradient(
     90deg,
     var(--purple-500) 0%,
-    var(--purple-600) 56%,
+    var(--purple-600) 54%,
     var(--gold-400) 100%
   );
-  box-shadow: 0 0 12px rgba(201, 162, 91, 0.35);
+  box-shadow: 0 0 14px rgba(201, 162, 91, 0.38);
   transition: width var(--duration-slow) var(--ease-calm);
+}
+
+/* Shimmer süzülmesi — tüm uygulama genelindeki ilerleme çubukları ve ana CTA butonları */
+.dash-phase-fill::after,
+.phase-bar__fill::after,
+.acad-progress-fill::after,
+.well-progress-fill::after,
+.progress-fill::after,
+.dash-kpi-card__fill::after,
+.well-cta-btn::after,
+.phase-cta-btn::after,
+.agenda-cta-btn::after,
+.acad-cta-btn::after,
+.focus-cta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 12%,
+    rgba(255, 255, 255, 0.44) 48%,
+    rgba(243, 227, 184, 0.36) 56%,
+    transparent 82%
+  );
+  animation: shimmer 4.6s ease-in-out infinite;
+}
+
+.phase-bar__fill,
+.acad-progress-fill,
+.well-progress-fill,
+.progress-fill,
+.dash-kpi-card__fill,
+.well-cta-btn,
+.phase-cta-btn,
+.agenda-cta-btn,
+.acad-cta-btn,
+.focus-cta-btn {
+  position: relative;
+  overflow: hidden;
 }
 
 .dash-hero__phase-actions {
@@ -4849,7 +5038,7 @@
   );
 }
 
-/* 4'lü Pastel & Işıltılı KPI Kart Şeridi */
+/* 4'lü Pastel & Işıltılı KPI Kart Şeridi + Mini SVG Grafikler */
 .dash-kpi-card {
   position: relative;
   overflow: hidden;
@@ -4863,35 +5052,37 @@
 .dash-kpi-card::before {
   content: "";
   position: absolute;
-  top: -32px;
-  right: -28px;
-  width: 112px;
-  height: 112px;
+  top: -36px;
+  right: -30px;
+  width: 148px;
+  height: 148px;
   border-radius: 50%;
   pointer-events: none;
-  opacity: 0.65;
+  opacity: 0.85;
 }
 
 .dash-kpi-card--lilac::before {
-  background: radial-gradient(circle, var(--lilac-200) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(181, 146, 248, 0.34) 0%, transparent 72%);
 }
 
 .dash-kpi-card--gold::before {
-  background: radial-gradient(circle, var(--gold-soft) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(227, 197, 130, 0.38) 0%, transparent 72%);
 }
 
 .dash-kpi-card--rose::before {
-  background: radial-gradient(circle, var(--rose-soft) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(233, 166, 192, 0.34) 0%, transparent 72%);
 }
 
 .dash-kpi-card--peach::before {
-  background: radial-gradient(circle, var(--cat-social-soft) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(226, 168, 110, 0.34) 0%, transparent 72%);
 }
 
 .dash-kpi-card__top,
+.dash-kpi-card__split,
 .dash-kpi-card__value-row,
 .dash-kpi-card__track,
-.dash-kpi-card__foot {
+.dash-kpi-card__foot,
+.kpi-visual {
   position: relative;
   z-index: 1;
 }
@@ -4903,48 +5094,91 @@
   gap: 8px;
 }
 
+/* Daha büyük, pastel gradyan dolgulu & yumuşak gölgeli tatlı ikon rozetleri */
 .dash-kpi-card__icon {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  transition: transform var(--duration-base) var(--ease-float),
+    box-shadow var(--duration-base) var(--ease-calm);
+}
+
+.dash-kpi-card:hover .dash-kpi-card__icon {
+  transform: scale(1.07) rotate(-4deg);
 }
 
 .dash-kpi-card--lilac .dash-kpi-card__icon {
-  background: var(--lilac-200);
-  color: var(--purple-600);
-  border-color: var(--lilac-300);
+  background: linear-gradient(135deg, var(--lilac-100) 0%, var(--lilac-300) 100%);
+  color: var(--purple-700);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .dash-kpi-card--gold .dash-kpi-card__icon {
-  background: var(--gold-soft);
+  background: linear-gradient(135deg, var(--gold-300) 0%, var(--gold-400) 100%);
   color: var(--gold-600);
-  border-color: var(--gold-border);
+  box-shadow: 0 6px 16px rgba(201, 162, 91, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .dash-kpi-card--rose .dash-kpi-card__icon {
-  background: var(--cat-nutrition-soft);
-  color: var(--accent-olive);
-  border-color: var(--cat-nutrition-border);
+  background: linear-gradient(135deg, var(--well-aqua-soft) 0%, var(--rose-soft) 65%, var(--rose-border) 100%);
+  color: var(--rose-600);
+  box-shadow: 0 6px 16px rgba(217, 138, 169, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .dash-kpi-card--peach .dash-kpi-card__icon {
-  background: var(--cat-social-soft);
-  color: var(--cat-social);
-  border-color: var(--cat-social-border);
+  background: linear-gradient(135deg, var(--cat-social-soft) 0%, var(--gold-300) 100%);
+  color: var(--gold-600);
+  box-shadow: 0 6px 16px rgba(226, 168, 110, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+[data-theme="dark"] .dash-kpi-card--lilac .dash-kpi-card__icon {
+  background: linear-gradient(135deg, rgba(181, 146, 248, 0.34) 0%, rgba(139, 92, 246, 0.44) 100%);
+  color: #F5EFFB;
+}
+
+[data-theme="dark"] .dash-kpi-card--gold .dash-kpi-card__icon {
+  background: linear-gradient(135deg, rgba(247, 231, 191, 0.28) 0%, rgba(227, 197, 130, 0.42) 100%);
+  color: #FFF5D6;
+}
+
+[data-theme="dark"] .dash-kpi-card--rose .dash-kpi-card__icon {
+  background: linear-gradient(135deg, rgba(145, 205, 224, 0.28) 0%, rgba(233, 166, 192, 0.42) 100%);
+  color: #FDE7F0;
+}
+
+[data-theme="dark"] .dash-kpi-card--peach .dash-kpi-card__icon {
+  background: linear-gradient(135deg, rgba(237, 192, 143, 0.32) 0%, rgba(227, 197, 130, 0.40) 100%);
+  color: #FFF2DE;
 }
 
 .dash-badge-peach {
   background: var(--cat-social-soft);
   color: var(--gold-600);
   border-color: var(--cat-social-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 10px rgba(226, 168, 110, 0.16);
 }
 
 [data-theme="dark"] .dash-badge-peach {
   color: var(--cat-social);
+}
+
+.dash-kpi-card__split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 62px;
+}
+
+.dash-kpi-card__value-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .dash-kpi-card__value-row {
@@ -4955,15 +5189,82 @@
 }
 
 .dash-kpi-card__value {
-  font-size: 1.72rem;
+  font-size: 1.76rem;
   font-weight: var(--weight-semibold);
-  line-height: 1.08;
+  line-height: 1.06;
   color: var(--text-primary);
 }
 
 .dash-kpi-card__target {
   font-size: var(--text-xs);
   color: var(--text-muted);
+}
+
+/* KPI Mini SVG Görselleri */
+.kpi-visual {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-visual--bars {
+  width: 100%;
+  justify-content: flex-start;
+  margin-top: 2px;
+}
+
+.kpi-bars-svg {
+  width: 100%;
+  max-width: 196px;
+  height: 46px;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .dash-hero__art {
+    width: 220px;
+    opacity: 0.42;
+  }
+}
+
+.kpi-visual--ring {
+  position: relative;
+  width: 62px;
+  height: 62px;
+}
+
+.kpi-visual__ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.kpi-ring-glow {
+  filter: drop-shadow(0 2px 6px rgba(201, 162, 91, 0.34));
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-calm);
+}
+
+.kpi-water-wave {
+  animation: kpi-wave-drift 4.2s ease-in-out infinite;
+}
+
+.kpi-visual--stars {
+  width: 100%;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+.kpi-star--lit {
+  filter: drop-shadow(0 2px 6px rgba(226, 168, 110, 0.45));
+}
+
+.kpi-star--dim {
+  opacity: 0.65;
 }
 
 .dash-kpi-card__track {
@@ -5002,6 +5303,7 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 24px;
+  margin-top: auto;
 }
 
 .dash-kpi-card__note {
@@ -5013,11 +5315,40 @@
 }
 
 .dash-water-btn {
-  height: 25px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   font-size: 11px;
+  border-color: var(--well-aqua-border);
+  background: var(--well-aqua-soft);
+  color: var(--well-aqua-fg);
   flex-shrink: 0;
+}
+
+.dash-water-btn:hover:not(:disabled) {
+  border-color: var(--border-gold-soft);
+  box-shadow: 0 4px 12px rgba(121, 182, 204, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-hero__float,
+  .hero-twinkle,
+  .dash-hero__sparkle,
+  .kpi-water-wave,
+  .btn-quick-add::after,
+  .dash-phase-fill::after,
+  .phase-bar__fill::after,
+  .acad-progress-fill::after,
+  .well-progress-fill::after,
+  .progress-fill::after,
+  .dash-kpi-card__fill::after,
+  .well-cta-btn::after,
+  .phase-cta-btn::after,
+  .agenda-cta-btn::after,
+  .acad-cta-btn::after,
+  .focus-cta-btn::after {
+    animation: none !important;
+  }
 }
 
 /* Sol Sütun — Pastel Zaman Blokları & Yumuşak Görev Satırları */

@@ -83,32 +83,378 @@ const QUICK_SHORTCUTS: ReadonlyArray<{ path: string; label: string; icon: string
   { path: '/settings', label: 'Yedek & Ayarlar', icon: 'settings' },
 ];
 
-const HERO_FLORAL_SVG = `
-  <svg class="dash-hero__floral" viewBox="0 0 260 180" fill="none" aria-hidden="true">
-    <path d="M248 10 C212 32, 184 68, 166 124 C159 144, 146 160, 128 172" stroke="var(--purple-500)" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
-    <path d="M212 44 C198 36, 184 40, 178 51 C191 58, 204 55, 212 44 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.95" opacity="0.72"/>
-    <path d="M194 72 C210 74, 219 85, 215 96 C201 94, 192 84, 194 72 Z" fill="var(--rose-soft)" stroke="var(--rose-400)" stroke-width="0.95" opacity="0.68"/>
-    <path d="M179 98 C163 92, 151 100, 148 112 C162 116, 174 110, 179 98 Z" fill="var(--lilac-100)" stroke="var(--purple-500)" stroke-width="0.9" opacity="0.65"/>
-    <path d="M167 128 C182 132, 188 143, 182 154 C169 150, 162 139, 167 128 Z" fill="var(--gold-soft)" stroke="var(--accent-gold)" stroke-width="0.9" opacity="0.62"/>
-    <path d="M138 36 L140.2 43.8 L148 46 L140.2 48.2 L138 56 L135.8 48.2 L128 46 L135.8 43.8 Z" fill="var(--accent-gold)" opacity="0.72"/>
-    <path d="M226 126 L227.4 130.6 L232 132 L227.4 133.4 L226 138 L224.6 133.4 L220 132 L224.6 130.6 Z" fill="var(--accent-gold)" opacity="0.66"/>
-    <path d="M104 92 L105.1 95.9 L109 97 L105.1 98.1 L104 102 L102.9 98.1 L99 97 L102.9 95.9 Z" fill="var(--accent-silver)" opacity="0.7"/>
-    <circle cx="174" cy="26" r="2" fill="var(--accent-gold)" opacity="0.65"/>
-    <circle cx="236" cy="84" r="1.8" fill="var(--accent-silver)" opacity="0.6"/>
-    <circle cx="122" cy="144" r="1.7" fill="var(--accent-gold)" opacity="0.52"/>
-  </svg>
+const DAILY_MOTTOS: readonly string[] = [
+  'Kendine nazik davran, ritmin zaten seninle.',
+  'Küçük ve sakin adımlar en parlak izleri bırakır.',
+  'Mükemmel olmak zorunda değilsin; nazikçe başlaman yeter.',
+  'Her derin nefes, zihninde yeni bir çiçek açtırır.',
+  'Kendi hızında parlamaya izin ver.',
+  'Sakinlik lükstür; bugün temponu sevgiyle yönet.',
+];
+
+function getDailyMotto(isoDate: string): string {
+  const numeric = Number(isoDate.replace(/\D/g, '')) || 0;
+  return DAILY_MOTTOS[numeric % DAILY_MOTTOS.length]!;
+}
+
+const HERO_ILLUSTRATION_SVG = `
+  <div class="dash-hero__art" aria-hidden="true">
+    <!-- Gündüz Modu Sahnesi: Çiçek çelengi/dalı, pastel kelebek ve şampanya altın parıltılar -->
+    <svg class="dash-hero__scene dash-hero__scene--day" viewBox="0 0 360 220" fill="none">
+      <defs>
+        <linearGradient id="hero-day-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#C4A0F8" />
+          <stop offset="55%" stop-color="#E7A1BE" />
+          <stop offset="100%" stop-color="#F3E3B8" />
+        </linearGradient>
+        <linearGradient id="hero-day-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F5E5BC" />
+          <stop offset="55%" stop-color="#DFC48E" />
+          <stop offset="100%" stop-color="#C9A25B" />
+        </linearGradient>
+        <radialGradient id="hero-day-aura" cx="55%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#F3E3B8" stop-opacity="0.46" />
+          <stop offset="55%" stop-color="#EDE4F8" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#FAF6FC" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <circle cx="240" cy="96" r="102" fill="url(#hero-day-aura)" />
+      <!-- Zarif çiçek çelengi kavisleri -->
+      <path d="M348 16 C296 28, 250 64, 224 128 C210 162, 186 192, 152 208" stroke="var(--purple-500)" stroke-width="1.5" stroke-linecap="round" opacity="0.56" />
+      <path d="M352 68 C312 88, 286 126, 272 182" stroke="var(--accent-gold)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5" opacity="0.58" />
+
+      <!-- Botanik yapraklar -->
+      <path d="M306 38 C288 26, 268 30, 259 46 C277 56, 296 52, 306 38 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="1" opacity="0.88" />
+      <path d="M276 74 C298 76, 312 90, 307 106 C288 104, 274 90, 276 74 Z" fill="var(--rose-soft)" stroke="var(--rose-500)" stroke-width="1" opacity="0.86" />
+      <path d="M248 108 C228 100, 211 109, 206 125 C225 131, 242 123, 248 108 Z" fill="var(--lilac-100)" stroke="var(--purple-500)" stroke-width="1" opacity="0.84" />
+      <path d="M232 146 C252 151, 262 167, 254 182 C236 177, 226 162, 232 146 Z" fill="var(--gold-soft)" stroke="var(--accent-gold)" stroke-width="1" opacity="0.86" />
+
+      <!-- Tatlı papatya çiçekleri -->
+      <g transform="translate(304 124)">
+        <ellipse cx="0" cy="-12" rx="4.5" ry="9" fill="#FFFFFF" stroke="var(--lilac-300)" stroke-width="1" />
+        <ellipse cx="0" cy="12" rx="4.5" ry="9" fill="#FFFFFF" stroke="var(--lilac-300)" stroke-width="1" />
+        <ellipse cx="-12" cy="0" rx="9" ry="4.5" fill="#FFFFFF" stroke="var(--lilac-300)" stroke-width="1" />
+        <ellipse cx="12" cy="0" rx="9" ry="4.5" fill="#FFFFFF" stroke="var(--lilac-300)" stroke-width="1" />
+        <ellipse cx="-8.5" cy="-8.5" rx="4" ry="8" transform="rotate(-45 -8.5 -8.5)" fill="var(--rose-soft)" stroke="var(--rose-border)" stroke-width="0.9" />
+        <ellipse cx="8.5" cy="8.5" rx="4" ry="8" transform="rotate(-45 8.5 8.5)" fill="var(--rose-soft)" stroke="var(--rose-border)" stroke-width="0.9" />
+        <circle cx="0" cy="0" r="5" fill="url(#hero-day-gold)" />
+      </g>
+      <g transform="translate(216 172) scale(0.76)">
+        <ellipse cx="0" cy="-11" rx="4.2" ry="8.2" fill="#FFFFFF" stroke="var(--rose-border)" stroke-width="1" />
+        <ellipse cx="0" cy="11" rx="4.2" ry="8.2" fill="#FFFFFF" stroke="var(--rose-border)" stroke-width="1" />
+        <ellipse cx="-11" cy="0" rx="8.2" ry="4.2" fill="#FFFFFF" stroke="var(--rose-border)" stroke-width="1" />
+        <ellipse cx="11" cy="0" rx="8.2" ry="4.2" fill="#FFFFFF" stroke="var(--rose-border)" stroke-width="1" />
+        <circle cx="0" cy="0" r="4.8" fill="url(#hero-day-gold)" />
+      </g>
+
+      <!-- Pastel kelebek (nazik süzülme animasyonlu) -->
+      <g class="dash-hero__float" transform="translate(186 64) rotate(-14)">
+        <path d="M0 0 C-18 -20, -40 -14, -34 4 C-30 16, -12 12, 0 4 Z" fill="url(#hero-day-wing)" opacity="0.88" stroke="#FFFFFF" stroke-width="0.9" />
+        <path d="M0 0 C18 -20, 40 -14, 34 4 C30 16, 12 12, 0 4 Z" fill="url(#hero-day-wing)" opacity="0.88" stroke="#FFFFFF" stroke-width="0.9" />
+        <path d="M0 4 C-14 8, -24 22, -12 27 C-2 30, 0 18, 0 8 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.85" opacity="0.84" />
+        <path d="M0 4 C14 8, 24 22, 12 27 C2 30, 0 18, 0 8 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.85" opacity="0.84" />
+        <ellipse cx="0" cy="8" rx="2.4" ry="11" fill="var(--gold-600)" />
+        <path d="M-1 -2 C-5 -9, -10 -12, -13 -11 M1 -2 C5 -9, 10 -12, 13 -11" stroke="var(--gold-600)" stroke-width="1.05" stroke-linecap="round" />
+        <circle cx="-18" cy="-2" r="2.2" fill="#FFFFFF" opacity="0.85" />
+        <circle cx="18" cy="-2" r="2.2" fill="#FFFFFF" opacity="0.85" />
+      </g>
+
+      <!-- Minik kalp & göz kırpan altın/gümüş yıldızlar -->
+      <path d="M136 126 C136 121, 129 119, 127 124 C125 119, 118 121, 118 126 C118 132, 127 137, 127 137 C127 137, 136 132, 136 126 Z" fill="var(--rose-soft)" stroke="var(--rose-500)" stroke-width="0.95" opacity="0.85" />
+      <path class="hero-twinkle" d="M250 20 L253 30 L263 33 L253 36 L250 46 L247 36 L237 33 L247 30 Z" fill="url(#hero-day-gold)" />
+      <path class="hero-twinkle hero-twinkle--delay" d="M138 38 L140.2 45.5 L147.8 47.8 L140.2 50 L138 57.5 L135.8 50 L128.2 47.8 L135.8 45.5 Z" fill="var(--accent-gold)" />
+      <path class="hero-twinkle hero-twinkle--slow" d="M336 164 L338 170.5 L344.5 172.5 L338 174.5 L336 181 L334 174.5 L327.5 172.5 L334 170.5 Z" fill="var(--accent-gold)" />
+      <path class="hero-twinkle" d="M168 158 L169.6 163.4 L175 165 L169.6 166.6 L168 172 L166.4 166.6 L161 165 L166.4 163.4 Z" fill="var(--silver-500)" />
+      <circle cx="288" cy="184" r="2.6" fill="var(--accent-gold)" opacity="0.78" />
+      <circle cx="116" cy="86" r="2.2" fill="var(--purple-500)" opacity="0.58" />
+    </svg>
+
+    <!-- Gece Modu Sahnesi: Altın hilal ay, bulut kıvrımları, lavanta dalları ve yıldızlar -->
+    <svg class="dash-hero__scene dash-hero__scene--night" viewBox="0 0 360 220" fill="none">
+      <defs>
+        <linearGradient id="hero-night-moon" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#FFF5D6" />
+          <stop offset="48%" stop-color="#E3C582" />
+          <stop offset="100%" stop-color="#C9A25B" />
+        </linearGradient>
+        <radialGradient id="hero-night-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#E3C582" stop-opacity="0.34" />
+          <stop offset="52%" stop-color="#B592F8" stop-opacity="0.20" />
+          <stop offset="100%" stop-color="#161124" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="hero-night-cloud" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#D6D0E6" stop-opacity="0.26" />
+          <stop offset="100%" stop-color="#B592F8" stop-opacity="0.10" />
+        </linearGradient>
+      </defs>
+
+      <circle cx="242" cy="84" r="88" fill="url(#hero-night-halo)" />
+
+      <!-- Kadife gece lavanta dalı -->
+      <path d="M350 18 C306 46, 282 96, 266 168 C260 190, 246 204, 228 214" stroke="#D6D0E6" stroke-width="1.25" stroke-linecap="round" opacity="0.45" />
+      <path d="M318 48 C304 38, 288 42, 282 54 C296 62, 310 59, 318 48 Z" fill="#B592F8" fill-opacity="0.24" stroke="#D6D0E6" stroke-width="0.95" />
+      <path d="M298 86 C316 89, 326 102, 321 115 C304 112, 294 100, 298 86 Z" fill="#E9A6C0" fill-opacity="0.22" stroke="#E9A6C0" stroke-width="0.9" />
+      <path d="M280 124 C264 118, 250 126, 247 139 C263 144, 276 136, 280 124 Z" fill="#E3C582" fill-opacity="0.18" stroke="#E3C582" stroke-width="0.9" />
+
+      <!-- Altın hilal ay & sarkan yıldız tılsımı -->
+      <g class="dash-hero__float">
+        <path
+          d="M242 28 C210 34, 192 66, 200 98 C208 130, 242 146, 272 134 C250 132, 232 114, 228 90 C224 66, 232 44, 242 28 Z"
+          fill="url(#hero-night-moon)"
+          stroke="#FFF5D6"
+          stroke-width="1"
+        />
+        <line x1="256" y1="133" x2="256" y2="154" stroke="#E3C582" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.75" />
+        <path d="M256 154 L258 160 L264 162 L258 164 L256 170 L254 164 L248 162 L254 160 Z" fill="#F7E7BF" />
+      </g>
+
+      <!-- Yumuşak gece bulutu kıvrımları -->
+      <path d="M126 156 C126 142, 140 134, 154 138 C162 124, 184 122, 196 134 C210 130, 228 138, 230 152 C240 154, 244 168, 232 172 L136 172 C126 172, 122 164, 126 156 Z" fill="url(#hero-night-cloud)" stroke="#D6D0E6" stroke-opacity="0.28" stroke-width="1" />
+      <path d="M266 178 C266 168, 278 163, 288 166 C294 156, 312 156, 320 165 C330 164, 338 172, 334 182 L272 182 C267 182, 265 180, 266 178 Z" fill="url(#hero-night-cloud)" stroke="#D6D0E6" stroke-opacity="0.22" stroke-width="0.9" />
+
+      <!-- Göz kırpan altın & ay ışığı yıldızları -->
+      <path class="hero-twinkle" d="M160 40 L163 50 L173 53 L163 56 L160 66 L157 56 L147 53 L157 50 Z" fill="#F7E7BF" />
+      <path class="hero-twinkle hero-twinkle--delay" d="M294 34 L296.4 41.6 L304 44 L296.4 46.4 L294 54 L291.6 46.4 L284 44 L291.6 41.6 Z" fill="#E3C582" />
+      <path class="hero-twinkle hero-twinkle--slow" d="M120 96 L122 102.5 L128.5 104.5 L122 106.5 L120 113 L118 106.5 L111.5 104.5 L118 102.5 Z" fill="#D6D0E6" />
+      <path class="hero-twinkle" d="M332 128 L333.8 134.2 L340 136 L333.8 137.8 L332 144 L330.2 137.8 L324 136 L330.2 134.2 Z" fill="#E3C582" />
+      <circle cx="192" cy="108" r="2.2" fill="#F7E7BF" opacity="0.82" />
+      <circle cx="272" cy="70" r="2" fill="#D6D0E6" opacity="0.78" />
+      <circle cx="146" cy="190" r="2" fill="#E9A6C0" opacity="0.72" />
+    </svg>
+  </div>
 `;
 
 const ONBOARDING_FLORAL_SVG = `
   <svg class="onboarding-card__floral" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-    <path d="M172 10 C142 30, 120 58, 108 102" stroke="var(--purple-500)" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
-    <path d="M144 36 C132 30, 120 33, 115 43 C127 49, 138 46, 144 36 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.9" opacity="0.65"/>
-    <path d="M128 64 C141 67, 148 76, 144 86 C132 84, 125 75, 128 64 Z" fill="var(--rose-soft)" stroke="var(--rose-400)" stroke-width="0.9" opacity="0.62"/>
-    <path d="M88 32 L90 38 L96 40 L90 42 L88 48 L86 42 L80 40 L86 38 Z" fill="var(--accent-gold)" opacity="0.72"/>
-    <circle cx="154" cy="108" r="2" fill="var(--accent-gold)" opacity="0.6"/>
-    <circle cx="72" cy="76" r="1.6" fill="var(--accent-silver)" opacity="0.65"/>
+    <path d="M172 10 C142 30, 120 58, 108 102" stroke="var(--purple-500)" stroke-width="1.15" stroke-linecap="round" opacity="0.5"/>
+    <path d="M144 36 C132 30, 120 33, 115 43 C127 49, 138 46, 144 36 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.9" opacity="0.75"/>
+    <path d="M128 64 C141 67, 148 76, 144 86 C132 84, 125 75, 128 64 Z" fill="var(--rose-soft)" stroke="var(--rose-400)" stroke-width="0.9" opacity="0.72"/>
+    <path class="hero-twinkle" d="M88 32 L90 38 L96 40 L90 42 L88 48 L86 42 L80 40 L86 38 Z" fill="var(--accent-gold)" />
+    <circle cx="154" cy="108" r="2.2" fill="var(--accent-gold)" opacity="0.72"/>
+    <circle cx="72" cy="76" r="1.8" fill="var(--accent-silver)" opacity="0.7"/>
   </svg>
 `;
+
+/** 1. Odak Süresi — Lila-Mor → Altın Yuvarlak Uçlu Mini Spark-Bar Grafiği */
+function renderFocusSparkBarsSvg(
+  studyMinutes: number,
+  targetMinutes: number,
+  weeklyMinutes: number
+): string {
+  const safeTarget = Math.max(60, targetMinutes);
+  const todayRatio = Math.min(1, studyMinutes / safeTarget);
+  const weeklyAvgRatio = Math.min(1, weeklyMinutes / (safeTarget * 7));
+  const baseWeights = [0.46, 0.72, 0.58, 0.86, 0.64, 0.78];
+  const hasAny = studyMinutes > 0 || weeklyMinutes > 0;
+
+  const bars = [
+    ...baseWeights.map((w) =>
+      hasAny ? Math.max(0.18, Math.min(0.95, weeklyAvgRatio * 0.85 + w * (weeklyMinutes > 0 ? 0.52 : 0.14))) : 0.16
+    ),
+    hasAny ? Math.max(0.22, todayRatio) : 0.2,
+  ];
+
+  const maxH = 34;
+  const baseline = 44;
+  const peakIdx = bars.reduce((best, val, idx) => (val > bars[best]! ? idx : best), 0);
+
+  const rectsHtml = bars
+    .map((ratio, idx) => {
+      const h = Math.max(6, Math.round(ratio * maxH));
+      const x = 6 + idx * 25;
+      const y = baseline - h;
+      const isToday = idx === bars.length - 1;
+      return `
+        <rect
+          x="${x}"
+          y="${y}"
+          width="15"
+          height="${h}"
+          rx="7.5"
+          fill="url(#kpi-focus-bar-grad)"
+          opacity="${hasAny ? (isToday ? '1' : '0.72') : '0.28'}"
+        />
+      `;
+    })
+    .join('');
+
+  const starX = 13.5 + peakIdx * 25;
+  const starY = Math.max(5, baseline - Math.round(bars[peakIdx]! * maxH) - 6);
+
+  return `
+    <div class="kpi-visual kpi-visual--bars" aria-hidden="true">
+      <svg class="kpi-bars-svg" viewBox="0 0 180 50" fill="none">
+        <defs>
+          <linearGradient id="kpi-focus-bar-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--gold-400)" />
+            <stop offset="48%" stop-color="var(--purple-600)" />
+            <stop offset="100%" stop-color="var(--purple-500)" />
+          </linearGradient>
+        </defs>
+        <line x1="2" y1="46" x2="178" y2="46" stroke="var(--border-silver-soft)" stroke-width="1" stroke-linecap="round" />
+        ${rectsHtml}
+        ${
+          hasAny
+            ? `<path class="hero-twinkle" d="M${starX} ${starY - 4.2} L${starX + 1.3} ${starY - 1.3} L${starX + 4.2} ${starY} L${starX + 1.3} ${starY + 1.3} L${starX} ${starY + 4.2} L${starX - 1.3} ${starY + 1.3} L${starX - 4.2} ${starY} L${starX - 1.3} ${starY - 1.3} Z" fill="var(--accent-gold)" />`
+            : ''
+        }
+      </svg>
+    </div>
+  `;
+}
+
+/** 2. Büt Geri Sayım — Şampanya Altın Dairesel Mini İlerleme Halkası & Yıldız Rozeti */
+function renderExamMiniRingSvg(progressPercent: number, hasExam: boolean): string {
+  const clamped = Math.max(0, Math.min(100, Math.round(progressPercent)));
+  const r = 23;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - (hasExam ? clamped : 0) / 100);
+
+  return `
+    <div class="kpi-visual kpi-visual--ring" aria-hidden="true">
+      <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="kpi-exam-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--gold-300)" />
+            <stop offset="52%" stop-color="var(--accent-gold)" />
+            <stop offset="100%" stop-color="var(--purple-500)" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="17.5" stroke="var(--border-gold-soft)" stroke-width="0.9" stroke-dasharray="2 4" opacity="0.65" />
+        <circle cx="32" cy="32" r="${r}" stroke="var(--silver-soft)" stroke-width="5.5" />
+        <circle
+          cx="32"
+          cy="32"
+          r="${r}"
+          stroke="url(#kpi-exam-ring-grad)"
+          stroke-width="5.5"
+          stroke-linecap="round"
+          stroke-dasharray="${circ}"
+          stroke-dashoffset="${offset}"
+          transform="rotate(-90 32 32)"
+          class="kpi-ring-glow"
+        />
+        <path class="hero-twinkle" d="M55 9 L56.4 12.6 L60 14 L56.4 15.4 L55 19 L53.6 15.4 L50 14 L53.6 12.6 Z" fill="var(--accent-gold)" />
+        <circle cx="11" cy="52" r="2" fill="var(--purple-500)" opacity="0.6" />
+      </svg>
+      <span class="kpi-visual__ring-label font-display tabular-nums">${hasExam ? `%${clamped}` : '✦'}</span>
+    </div>
+  `;
+}
+
+/** 3. Su & Spor — İnci-Mavi / Pudra Gül → Altın Dalgalı Dairesel Su Dolum Halkası */
+function renderWaterWaveRingSvg(waterPct: number): string {
+  const clamped = Math.max(0, Math.min(100, Math.round(waterPct)));
+  const r = 24;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - clamped / 100);
+  // Dalga yüksekliği: %0 -> y=51, %100 -> y=14
+  const waveY = Math.round(51 - (clamped / 100) * 37);
+
+  return `
+    <div class="kpi-visual kpi-visual--ring" aria-hidden="true">
+      <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="kpi-water-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--well-aqua)" />
+            <stop offset="52%" stop-color="var(--rose-400)" />
+            <stop offset="100%" stop-color="var(--gold-400)" />
+          </linearGradient>
+          <linearGradient id="kpi-water-wave-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--well-aqua)" stop-opacity="0.72" />
+            <stop offset="60%" stop-color="var(--cat-nutrition)" stop-opacity="0.58" />
+            <stop offset="100%" stop-color="var(--rose-400)" stop-opacity="0.48" />
+          </linearGradient>
+          <clipPath id="kpi-water-clip">
+            <circle cx="32" cy="32" r="19" />
+          </clipPath>
+        </defs>
+
+        <circle cx="32" cy="32" r="19" fill="var(--well-aqua-soft)" />
+        <g clip-path="url(#kpi-water-clip)">
+          <path
+            class="kpi-water-wave"
+            d="M8 ${waveY} Q 18 ${waveY - 4}, 28 ${waveY} T 48 ${waveY} T 68 ${waveY} L 68 58 L 8 58 Z"
+            fill="url(#kpi-water-wave-grad)"
+          />
+          <circle cx="26" cy="${Math.min(46, waveY + 7)}" r="1.8" fill="#FFFFFF" opacity="0.72" />
+          <circle cx="38" cy="${Math.min(48, waveY + 11)}" r="1.3" fill="#FFFFFF" opacity="0.64" />
+        </g>
+
+        <circle cx="32" cy="32" r="${r}" stroke="var(--silver-soft)" stroke-width="4.8" />
+        <circle
+          cx="32"
+          cy="32"
+          r="${r}"
+          stroke="url(#kpi-water-ring-grad)"
+          stroke-width="4.8"
+          stroke-linecap="round"
+          stroke-dasharray="${circ}"
+          stroke-dashoffset="${offset}"
+          transform="rotate(-90 32 32)"
+          class="kpi-ring-glow"
+        />
+        <path class="hero-twinkle hero-twinkle--delay" d="M54 11 L55.2 14.2 L58.4 15.4 L55.2 16.6 L54 19.8 L52.8 16.6 L49.6 15.4 L52.8 14.2 Z" fill="var(--accent-gold)" />
+      </svg>
+    </div>
+  `;
+}
+
+/** 4. Alışkanlık Serisi — Şeftali-Altın Parıltılı 5'li Yıldız/Kalp Serisi */
+function renderHabitStarsSvg(completed: number, total: number): string {
+  const ratio = total > 0 ? Math.max(0, Math.min(1, completed / total)) : 0;
+  const litCount = total > 0 ? Math.round(ratio * 5) : 0;
+
+  const items = Array.from({ length: 5 }, (_, idx) => {
+    const cx = 14 + idx * 27;
+    const isLit = idx < litCount;
+    const isHeart = idx === 2; // Ortada tatlı bir kalp tılsımı, yanlarda parlayan yıldızlar
+    if (isHeart) {
+      return `
+        <g class="${isLit ? 'kpi-star--lit' : 'kpi-star--dim'}" transform="translate(${cx} 19)">
+          <path
+            d="M0 7 C0 7, -9.5 1.2, -9.5 -4.2 C-9.5 -8.2, -6.2 -10.5, -3.2 -10.5 C-1.3 -10.5, -0.3 -9.4, 0 -8.2 C0.3 -9.4, 1.3 -10.5, 3.2 -10.5 C6.2 -10.5, 9.5 -8.2, 9.5 -4.2 C9.5 1.2, 0 7, 0 7 Z"
+            fill="${isLit ? 'url(#kpi-habit-heart-grad)' : 'var(--silver-soft)'}"
+            stroke="${isLit ? 'var(--gold-300)' : 'var(--border-silver-soft)'}"
+            stroke-width="1.1"
+          />
+        </g>
+      `;
+    }
+    return `
+      <g class="${isLit ? 'kpi-star--lit' : 'kpi-star--dim'}" transform="translate(${cx} 19)">
+        <path
+          d="M0 -10.2 L2.8 -3.4 L10.2 -2.8 L4.5 2 L6.3 9.2 L0 5.3 L-6.3 9.2 L-4.5 2 L-10.2 -2.8 L-2.8 -3.4 Z"
+          fill="${isLit ? 'url(#kpi-habit-star-grad)' : 'var(--silver-soft)'}"
+          stroke="${isLit ? 'var(--gold-300)' : 'var(--border-silver-soft)'}"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <div class="kpi-visual kpi-visual--stars" aria-hidden="true">
+      <svg width="136" height="36" viewBox="0 0 136 38" fill="none">
+        <defs>
+          <linearGradient id="kpi-habit-star-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F7E7BF" />
+            <stop offset="52%" stop-color="var(--cat-social)" />
+            <stop offset="100%" stop-color="var(--accent-gold)" />
+          </linearGradient>
+          <linearGradient id="kpi-habit-heart-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--rose-400)" />
+            <stop offset="55%" stop-color="var(--cat-social)" />
+            <stop offset="100%" stop-color="var(--gold-400)" />
+          </linearGradient>
+        </defs>
+        ${items}
+      </svg>
+    </div>
+  `;
+}
 
 interface PastelKpiOptions {
   tone: 'lilac' | 'gold' | 'rose' | 'peach';
@@ -117,30 +463,43 @@ interface PastelKpiOptions {
   value: string;
   target: string;
   icon: string;
-  progressPercent: number;
+  visualHtml: string;
+  visualPlacement: 'side' | 'below';
   footnote: string;
   actionButton?: HTMLElement;
 }
 
 function createPastelKpiCard(options: PastelKpiOptions): HTMLElement {
-  const clamped = Math.max(0, Math.min(100, Math.round(options.progressPercent)));
   const card = document.createElement('article');
   card.className = `card surface-glass dash-kpi-card dash-kpi-card--${options.tone} glow-hover`;
+
+  const bodyHtml =
+    options.visualPlacement === 'side'
+      ? `
+        <div class="dash-kpi-card__split">
+          <div class="dash-kpi-card__value-col">
+            <span class="dash-kpi-card__value font-display tabular-nums">${escapeHtml(options.value)}</span>
+            <span class="dash-kpi-card__target tabular-nums">${escapeHtml(options.target)}</span>
+          </div>
+          ${options.visualHtml}
+        </div>
+      `
+      : `
+        <div class="dash-kpi-card__value-row">
+          <span class="dash-kpi-card__value font-display tabular-nums">${escapeHtml(options.value)}</span>
+          <span class="dash-kpi-card__target tabular-nums">${escapeHtml(options.target)}</span>
+        </div>
+        ${options.visualHtml}
+      `;
 
   card.innerHTML = `
     <div class="dash-kpi-card__top">
       <span class="${options.badgeClass}">${escapeHtml(options.badgeLabel)}</span>
       <span class="dash-kpi-card__icon" aria-hidden="true">
-        ${iconSvg(options.icon, 16)}
+        ${iconSvg(options.icon, 18)}
       </span>
     </div>
-    <div class="dash-kpi-card__value-row">
-      <span class="dash-kpi-card__value font-display tabular-nums">${escapeHtml(options.value)}</span>
-      <span class="dash-kpi-card__target tabular-nums">${escapeHtml(options.target)}</span>
-    </div>
-    <div class="dash-kpi-card__track">
-      <div class="dash-kpi-card__fill" style="width:${clamped}%;"></div>
-    </div>
+    ${bodyHtml}
   `;
 
   const bottom = document.createElement('div');
@@ -245,8 +604,9 @@ export function renderDashboardView(
 
     const heroCard = document.createElement('section');
     heroCard.className = 'card surface-glass border-gold-soft dash-hero';
+    const dailyMotto = getDailyMotto(state.selectedDate);
     heroCard.innerHTML = `
-      ${HERO_FLORAL_SVG}
+      ${HERO_ILLUSTRATION_SVG}
       <div class="dash-hero__top">
         <div class="dash-hero__intro">
           <div class="dash-hero__eyebrow">
@@ -274,14 +634,18 @@ export function renderDashboardView(
                   : 'Günün özeti: sakin ritim, zaman bloklu odak, fiziksel denge ve zihinsel berraklık.')
             )}
           </p>
+          <div class="dash-hero__motto">
+            <span class="dash-hero__motto-spark" aria-hidden="true">✦</span>
+            <span class="dash-hero__motto-text">“${escapeHtml(dailyMotto)}”</span>
+          </div>
         </div>
 
         <div class="dash-hero__actions">
-          <button type="button" class="btn btn-secondary dash-pill-btn" data-dash-nav="/focus">
+          <button type="button" class="btn btn-secondary dash-pill-btn dash-hero-focus-cta shimmer-surface glow-hover" data-dash-nav="/focus">
             ${iconSvg('clock', 14)}
             <span>Odak Başlat</span>
           </button>
-          <button type="button" class="btn btn-primary dash-pill-btn glow-hover" data-dash-action="quick-add">
+          <button type="button" class="btn btn-primary dash-pill-btn dash-hero-cta shimmer-surface glow-hover" data-dash-action="quick-add">
             ${iconSvg('plus', 15)}
             <span>Hızlı Kayıt</span>
           </button>
@@ -423,7 +787,6 @@ export function renderDashboardView(
     const studyMinutes = metrics?.study_minutes ?? 0;
     const weeklyStudyMinutes = metrics?.weekly_study_minutes ?? 0;
     const targetStudyMinutes = metrics?.target_study_minutes ?? 240;
-    const studyPct = targetStudyMinutes > 0 ? (studyMinutes / targetStudyMinutes) * 100 : 0;
 
     const nextExam = overview?.next_exam ?? overview?.upcoming_exams[0] ?? null;
 
@@ -438,7 +801,6 @@ export function renderDashboardView(
 
     const habitsCompleted = metrics?.habits_completed ?? 0;
     const habitsTotal = metrics?.habits_total ?? 0;
-    const habitPct = habitsTotal > 0 ? (habitsCompleted / habitsTotal) * 100 : 0;
 
     const addWaterBtn = document.createElement('button');
     addWaterBtn.type = 'button';
@@ -455,7 +817,8 @@ export function renderDashboardView(
         value: `${studyMinutes} dk`,
         target: `/ ${targetStudyMinutes} dk`,
         icon: 'clock',
-        progressPercent: studyPct,
+        visualHtml: renderFocusSparkBarsSvg(studyMinutes, targetStudyMinutes, weeklyStudyMinutes),
+        visualPlacement: 'below',
         footnote: `Haftalık toplam: ${weeklyStudyMinutes} dk`,
       })
     );
@@ -474,7 +837,8 @@ export function renderDashboardView(
           : '—',
         target: nextExam ? nextExam.course_code : 'Sınav yok',
         icon: 'book',
-        progressPercent: nextExam?.course_progress ?? 0,
+        visualHtml: renderExamMiniRingSvg(nextExam?.course_progress ?? 0, Boolean(nextExam)),
+        visualPlacement: 'side',
         footnote: nextExam
           ? `${nextExam.course_name} · %${nextExam.course_progress} hazır`
           : 'Yaklaşan sınav planlanmadı',
@@ -489,7 +853,8 @@ export function renderDashboardView(
         value: `%${waterPct}`,
         target: `${(waterMl / 1000).toFixed(2)} / ${(targetWaterMl / 1000).toFixed(1)} L`,
         icon: 'droplet',
-        progressPercent: waterPct,
+        visualHtml: renderWaterWaveRingSvg(waterPct),
+        visualPlacement: 'side',
         footnote: workoutLabel,
         actionButton: addWaterBtn,
       })
@@ -503,7 +868,8 @@ export function renderDashboardView(
         value: `🔥 ${metrics?.top_habit_streak ?? 0}g`,
         target: `${habitsCompleted}/${habitsTotal} bugün`,
         icon: 'repeat',
-        progressPercent: habitPct,
+        visualHtml: renderHabitStarsSvg(habitsCompleted, habitsTotal),
+        visualPlacement: 'below',
         footnote: `Görevler: ${metrics?.tasks_completed ?? 0}/${metrics?.tasks_total ?? 0} tamam`,
       })
     );
