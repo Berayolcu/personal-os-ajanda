@@ -34,7 +34,7 @@ FRONTEND_DIST_DIR: Path = (PROJECT_ROOT / "frontend" / "dist").resolve()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Initialize SQLite schema and execute idempotent daily backup on startup."""
+    """Initialize SQLite schema (without auto-seeding) and run idempotent daily backup on startup."""
     init_db()
     try:
         run_daily_backup(force=False)

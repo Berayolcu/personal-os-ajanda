@@ -114,9 +114,9 @@ function bootstrap(): void {
       case '/journal':
         return renderJournalView(outlet);
       case '/analytics':
-        return renderAnalyticsView(outlet);
+        return renderAnalyticsView(outlet, navigate);
       case '/settings':
-        return renderSettingsView(outlet);
+        return renderSettingsView(outlet, navigate);
       default:
         return renderDashboardView(outlet, navigate);
     }

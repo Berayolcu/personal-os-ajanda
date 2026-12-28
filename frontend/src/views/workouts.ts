@@ -232,6 +232,25 @@ export function renderWorkoutsView(
       return wrap;
     }
 
+    if (weekData && weekData.planned_count === 0) {
+      const emptyBanner = document.createElement('div');
+      emptyBanner.className = 'notice-banner';
+      emptyBanner.style.marginBottom = '18px';
+      emptyBanner.innerHTML = `
+        <div>
+          <div class="notice-banner__title">Bu hafta için henüz bir antrenman planlamadın</div>
+          <div class="notice-banner__text">
+            Kendi spor düzenini kurmaya buradan başla! Tek tıkla Çar/Cum/Paz Full Body şablonu oluşturabilir veya özel seans ekleyebilirsin.
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-wo-action="generate-default">
+          ${iconSvg('sparkles', 14)}
+          <span>3 Günlük Şablonu Oluştur</span>
+        </button>
+      `;
+      wrap.appendChild(emptyBanner);
+    }
+
     const days = weekData?.days ?? [];
     const grid = document.createElement('section');
     grid.className = 'workout-week-grid';

@@ -308,7 +308,10 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
 
     // 2. Son 14 Günlük Uyku & Enerji Trend Grafiği
     const trendBody = document.createElement('div');
-    if (trendData) {
+    const hasTrendRecords = Boolean(
+      trendData?.points.some((p) => p.sleep_hours != null || p.energy_level != null)
+    );
+    if (trendData && hasTrendRecords) {
       trendBody.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -329,6 +332,13 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
         </div>
         ${renderBiometricTrendSvg(trendData)}
       `;
+    } else if (trendData) {
+      trendBody.appendChild(
+        createEmptyState(
+          'Henüz uyku veya enerji kaydı eklemedin',
+          'Kendi düzenini kurmaya buradan başla! Yukarıdaki check-in kartından ilk kaydını girdiğinde 14 günlük trendin burada oluşur.'
+        )
+      );
     } else {
       trendBody.appendChild(
         createEmptyState('14 günlük trend yükleniyor...', 'Uyku ve enerji grafiği hazırlanıyor.')

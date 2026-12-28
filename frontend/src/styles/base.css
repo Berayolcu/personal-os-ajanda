@@ -166,6 +166,28 @@ button:disabled {
   color: var(--text-primary);
 }
 
+.btn-danger {
+  background-color: var(--status-danger);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn-danger-outline {
+  background-color: var(--status-danger-soft);
+  color: var(--status-danger);
+  border: 1px solid var(--status-danger);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--status-danger);
+  color: #ffffff;
+}
+
 .btn-sm {
   height: 30px;
   padding: 0 10px;

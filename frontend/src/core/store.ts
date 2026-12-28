@@ -8,6 +8,7 @@ import {
   type OverviewResponse,
   type Phase,
   type UserPreferences,
+  type WipeAllResponse,
   personalOsApi,
 } from '@/core/api';
 import {
@@ -244,6 +245,21 @@ export const actions = {
     const result = await personalOsApi.seedDatabase(force);
     await actions.refreshOverview();
     return result.message;
+  },
+
+  async wipeAllData(confirmationText: string): Promise<WipeAllResponse> {
+    const result = await personalOsApi.wipeAllData({
+      confirm: true,
+      confirmation_text: confirmationText,
+    });
+    actions.setFlexMode(false, false);
+    store.setState({
+      selectedDate: getTodayIsoDate(),
+      activePhase: null,
+      preferences: result.preferences,
+    });
+    await actions.refreshOverview();
+    return result;
   },
 
   async toggleTask(taskId: number): Promise<void> {

@@ -325,7 +325,7 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
     bento.className = 'bento-grid';
 
     const chartBody = document.createElement('div');
-    if (history) {
+    if (history && history.entries.length > 0) {
       chartBody.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -345,6 +345,13 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
         </div>
         ${renderMoodBalanceSvg(history)}
       `;
+    } else if (history) {
+      chartBody.appendChild(
+        createEmptyState(
+          'Henüz grafik için ruh hali kaydı yok',
+          'Yukarıdaki check-in kartından ilk ruh hali ve stres kaydını girdiğinde 14 günlük denge grafiğin burada belirir.'
+        )
+      );
     } else {
       chartBody.appendChild(
         createEmptyState('Trend grafiği yükleniyor...', '14 günlük ruh hali verileri alınıyor.')

@@ -74,6 +74,24 @@ export function renderDashboardView(
     const metrics = overview?.metrics;
     const activePhase = state.activePhase;
     const insights = overview?.insights;
+    const recordCounts = state.health?.record_counts ?? {};
+    const coursesCount = recordCounts.courses ?? 0;
+    const totalUserRecords = Object.entries(recordCounts).reduce(
+      (sum, [tableName, count]) => (tableName === 'user_preferences' ? sum : sum + count),
+      0
+    );
+    const hasAnyData =
+      totalUserRecords > 0 ||
+      (overview?.phases.length ?? 0) > 0 ||
+      (overview?.tasks.length ?? 0) > 0 ||
+      (overview?.habits.length ?? 0) > 0 ||
+      (overview?.upcoming_exams.length ?? 0) > 0 ||
+      Boolean(overview?.latest_mood) ||
+      Boolean(overview?.latest_journal) ||
+      Boolean(overview?.next_social_event) ||
+      (metrics?.study_minutes ?? 0) > 0 ||
+      (metrics?.water_ml ?? 0) > 0;
+    const isFreshEmptyState = state.backendOnline === true && overview !== null && !hasAnyData;
 
     // 1. Editorial Page Header
     const header = document.createElement('header');
@@ -88,7 +106,7 @@ export function renderDashboardView(
           ${
             activePhase
               ? `<button type="button" class="badge badge--sage" data-dash-nav="/phases"><span class="dot"></span>${escapeHtml(activePhase.name)}</button>`
-              : ''
+              : `<button type="button" class="badge badge--neutral" data-dash-nav="/phases">Faz tanımlanmadı · Oluştur →</button>`
           }
           ${
             state.flexMode
@@ -100,7 +118,9 @@ export function renderDashboardView(
         <p class="page-header__subtitle">
           ${escapeHtml(
             activePhase?.description ||
-              'Günün özeti: sakin ritim, zaman bloklu odak, fiziksel denge ve zihinsel berraklık.'
+              (isFreshEmptyState
+                ? 'Temiz bir sayfa açıldı. Kendi dönemlerini, görevlerini ve derslerini adım adım ekleyerek kişisel düzenini kur.'
+                : 'Günün özeti: sakin ritim, zaman bloklu odak, fiziksel denge ve zihinsel berraklık.')
           )}
         </p>
       </div>
@@ -117,7 +137,7 @@ export function renderDashboardView(
     `;
     container.appendChild(header);
 
-    // 2. Aktif Faz İlerleme Şeridi (Modül 17)
+    // 2. Aktif Faz İlerleme Şeridi veya Faz Boş Durumu (Modül 17)
     if (activePhase) {
       const phasePct = overview?.active_phase_progress_percent ?? 0;
       const daysLeft = overview?.active_phase_days_remaining;
@@ -145,25 +165,89 @@ export function renderDashboardView(
         </div>
       `;
       container.appendChild(phaseStrip);
-    }
-
-    // 3. Seed / Offline veya Akıllı Esneme Modu Öneri Şeridi (Modül 19)
-    if (state.backendOnline === true && overview && !overview.is_seeded) {
-      const seedBanner = document.createElement('div');
-      seedBanner.className = 'notice-banner';
-      seedBanner.innerHTML = `
-        <div>
-          <div class="notice-banner__title">Veritabanı hazır — henüz kayıt yok</div>
-          <div class="notice-banner__text">
-            3 dönem, büt dersleri, 14 günlük uyku/ruh hali/spor kayıtları ve sosyal planları tek tıkla yükleyebilirsin.
+    } else if (state.backendOnline === true && overview && hasAnyData) {
+      const noPhaseStrip = document.createElement('section');
+      noPhaseStrip.className = 'card dash-phase-strip';
+      noPhaseStrip.innerHTML = `
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">
+            Henüz bir yaşam fazı eklemedin
+          </div>
+          <div style="font-size:var(--text-xs);color:var(--text-secondary);margin-top:2px;">
+            Dönem hedeflerini (günlük odak, uyku ve su) belirlemek için kendi fazını buradan kurabilirsin.
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" data-dash-action="seed">
-          ${iconSvg('sparkles', 14)}
-          <span>Örnek Verileri Yükle (Seed)</span>
-        </button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" data-dash-nav="/phases">
+            ${iconSvg('compass', 14)}
+            <span>İlk Fazını Oluştur →</span>
+          </button>
+        </div>
       `;
-      container.appendChild(seedBanner);
+      container.appendChild(noPhaseStrip);
+    }
+
+    // 3. Boş Başlangıç Rehberi / Offline veya Akıllı Esneme Modu Öneri Şeridi (Modül 19)
+    if (isFreshEmptyState) {
+      const onboardingCard = document.createElement('section');
+      onboardingCard.className = 'card onboarding-card';
+      onboardingCard.innerHTML = `
+        <div class="onboarding-card__head">
+          <div>
+            <span class="badge badge--sage">Temiz Başlangıç · Kişisel Kontrol</span>
+            <h3 class="onboarding-card__title">Henüz bir faz, görev veya ders eklemedin</h3>
+            <p class="onboarding-card__desc">
+              Kendi düzenini kurmaya buradan başla! Örnek veriler olmadan tamamen sana ait yaşam fazlarını, günlük görevlerini ve derslerini adım adım oluşturabilirsin.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-dash-nav="/settings">
+            ${iconSvg('settings', 13)}
+            <span>Ayarlar & Yedekleme</span>
+          </button>
+        </div>
+
+        <div class="onboarding-grid">
+          <button type="button" class="onboarding-tile" data-dash-nav="/phases">
+            <div class="onboarding-tile__top">
+              <span class="onboarding-tile__icon" style="color:var(--accent-sage);background:var(--accent-sage-soft);">
+                ${iconSvg('compass', 16)}
+              </span>
+              <span class="badge badge--sage">1. Adım</span>
+            </div>
+            <div class="onboarding-tile__title">İlk Fazını Oluştur →</div>
+            <p class="onboarding-tile__desc">
+              Mevcut döneminin adını, tarih aralığını ve günlük odak/uyku/su hedeflerini belirle.
+            </p>
+          </button>
+
+          <button type="button" class="onboarding-tile" data-dash-nav="/agenda">
+            <div class="onboarding-tile__top">
+              <span class="onboarding-tile__icon" style="color:var(--accent-indigo);background:var(--accent-indigo-soft);">
+                ${iconSvg('check-square', 16)}
+              </span>
+              <span class="badge badge--indigo">2. Adım</span>
+            </div>
+            <div class="onboarding-tile__title">İlk Görevini Ekle →</div>
+            <p class="onboarding-tile__desc">
+              Sabah, öğle, akşamüstü ve akşam bloklarıyla bugünün sade planını çıkar.
+            </p>
+          </button>
+
+          <button type="button" class="onboarding-tile" data-dash-nav="/academic">
+            <div class="onboarding-tile__top">
+              <span class="onboarding-tile__icon" style="color:var(--accent-terracotta);background:var(--accent-terracotta-soft);">
+                ${iconSvg('book', 16)}
+              </span>
+              <span class="badge badge--terracotta">3. Adım</span>
+            </div>
+            <div class="onboarding-tile__title">Ders & Sınav Ekle →</div>
+            <p class="onboarding-tile__desc">
+              Derslerini, konu haritanı ve yaklaşan sınav geri sayımlarını tanımla.
+            </p>
+          </button>
+        </div>
+      `;
+      container.appendChild(onboardingCard);
     } else if (state.backendOnline === false) {
       const offlineBanner = document.createElement('div');
       offlineBanner.className = 'notice-banner';
@@ -346,17 +430,29 @@ export function renderDashboardView(
 
     const tasks = overview?.tasks ?? [];
     if (tasks.length === 0) {
-      agendaBody.innerHTML = blocksMiniHtml;
+      const actionWrap = document.createElement('div');
+      actionWrap.className = 'empty-state__actions';
+
+      const goAgendaBtn = document.createElement('button');
+      goAgendaBtn.type = 'button';
+      goAgendaBtn.className = 'btn btn-primary btn-sm';
+      goAgendaBtn.dataset.dashNav = '/agenda';
+      goAgendaBtn.textContent = 'Günlük Ajandayı Aç →';
+
       const addBtn = document.createElement('button');
       addBtn.type = 'button';
       addBtn.className = 'btn btn-secondary btn-sm';
       addBtn.dataset.dashAction = 'quick-add';
-      addBtn.textContent = '+ İlk görevi ekle';
+      addBtn.textContent = '+ Hızlı Görev Ekle';
+
+      actionWrap.appendChild(goAgendaBtn);
+      actionWrap.appendChild(addBtn);
+
       agendaBody.appendChild(
         createEmptyState(
-          'Bugün için açık görev yok',
-          'Hızlı Ekle (⌘K) veya Günlük Ajanda ile günün bloklarını oluştur.',
-          addBtn
+          'Henüz bir görev eklemedin',
+          'Kendi düzenini kurmaya buradan başla! Günün zaman bloklarını planla veya hızlı bir ilk adım ekle.',
+          actionWrap
         )
       );
     } else {
@@ -413,8 +509,17 @@ export function renderDashboardView(
     const habitsBody = document.createElement('div');
     const habits = overview?.habits ?? [];
     if (habits.length === 0) {
+      const addHabitBtn = document.createElement('button');
+      addHabitBtn.type = 'button';
+      addHabitBtn.className = 'btn btn-secondary btn-sm';
+      addHabitBtn.dataset.dashNav = '/habits';
+      addHabitBtn.textContent = 'Alışkanlıklarını Kur →';
       habitsBody.appendChild(
-        createEmptyState('Aktif alışkanlık yok', 'Alışkanlıklar ekranından günlük rutinlerini tanımlayabilirsin.')
+        createEmptyState(
+          'Henüz bir alışkanlık eklemedin',
+          'Kendi günlük rutinlerini ekleyerek 7 günlük check-in ve seri takibine buradan başla!',
+          addHabitBtn
+        )
       );
     } else {
       habitsBody.innerHTML = `
@@ -527,13 +632,40 @@ export function renderDashboardView(
       })
     );
 
-    // Sağ 2: Yaklaşan Sosyal / Hobi Kartı + Son Günlük Satırı
+    // Sağ 2: Akademik, Yaklaşan Sosyal / Hobi & Son Günlük Satırı
     const socialJournalBody = document.createElement('div');
     socialJournalBody.style.display = 'flex';
     socialJournalBody.style.flexDirection = 'column';
     socialJournalBody.style.gap = '12px';
 
+    const upcomingExams = overview?.upcoming_exams ?? [];
+    const academicSummaryHtml =
+      upcomingExams.length > 0
+        ? `
+        <div class="exam-row" style="cursor:pointer;" data-dash-nav="/academic">
+          <div class="exam-row__left">
+            <div style="font-size:11px;font-weight:600;color:var(--accent-indigo);text-transform:uppercase;">Sıradaki Sınav</div>
+            <div class="exam-row__title">${escapeHtml(upcomingExams[0]!.course_code)} — ${escapeHtml(upcomingExams[0]!.title)}</div>
+          </div>
+          <span class="badge badge--indigo tabular-nums">
+            ${upcomingExams[0]!.days_remaining > 0 ? `${upcomingExams[0]!.days_remaining} gün` : upcomingExams[0]!.days_remaining === 0 ? 'Bugün' : 'Geçti'}
+          </span>
+        </div>
+      `
+        : coursesCount === 0
+          ? `
+        <div class="exam-row" style="cursor:pointer;" data-dash-nav="/academic">
+          <div class="exam-row__left">
+            <div style="font-size:11px;font-weight:600;color:var(--accent-indigo);text-transform:uppercase;">Akademik & Dersler</div>
+            <div class="exam-row__title">Henüz bir ders eklemedin. Kendi ders düzenini buradan kur!</div>
+          </div>
+          <span class="badge badge--indigo">Ders Ekle →</span>
+        </div>
+      `
+          : '';
+
     socialJournalBody.innerHTML = `
+      ${academicSummaryHtml}
       ${
         nextSocial
           ? `
@@ -554,7 +686,7 @@ export function renderDashboardView(
         <div class="exam-row" style="cursor:pointer;" data-dash-nav="/social">
           <div class="exam-row__left">
             <div style="font-size:11px;font-weight:600;color:var(--accent-terracotta);text-transform:uppercase;">Sosyal & Hobi</div>
-            <div class="exam-row__title">Büt sonrası bir buluşma veya hobi planla</div>
+            <div class="exam-row__title">Henüz sosyal veya hobi planı eklemedin — kendine nefes alanı planla</div>
           </div>
           <span class="badge badge--terracotta">Planla →</span>
         </div>
@@ -576,7 +708,15 @@ export function renderDashboardView(
           </div>
         </div>
       `
-          : ''
+          : `
+        <div class="exam-row" style="cursor:pointer;" data-dash-nav="/journal">
+          <div class="exam-row__left">
+            <div style="font-size:11px;font-weight:600;color:var(--accent-plum);text-transform:uppercase;">Günlük & Beyin Boşaltma</div>
+            <div class="exam-row__title">Henüz günlük notun yok — ilk satırını sakin bir sayfaya bırak</div>
+          </div>
+          <span class="badge badge--plum">Yaz →</span>
+        </div>
+      `
       }
     `;
 
@@ -664,11 +804,6 @@ export function renderDashboardView(
           if (ok) toast.info('Veriler güncellendi');
           else toast.warning('Sunucuya ulaşılamadı', 'Backend için python run.py çalıştırın.');
         });
-      } else if (action === 'seed') {
-        void actions
-          .seedStarterData(false)
-          .then((message) => toast.success('Başlangıç verileri hazır', message))
-          .catch(() => toast.error('Seed başarısız', 'Backend sunucusu erişilebilir değil.'));
       } else if (action === 'add-water') {
         void actions
           .incrementWater(250)
@@ -706,6 +841,7 @@ export function renderDashboardView(
   const unsubscribe = store.subscribe((next, prev) => {
     if (
       next.overview !== prev.overview ||
+      next.health !== prev.health ||
       next.backendOnline !== prev.backendOnline ||
       next.selectedDate !== prev.selectedDate ||
       next.activePhase !== prev.activePhase ||

@@ -230,8 +230,8 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
     } else if (habits.length === 0) {
       matrixBody.appendChild(
         createEmptyState(
-          'Henüz alışkanlık tanımlanmadı',
-          'Yukarıdaki formdan ilk rutinini ekleyerek 7 günlük check-in takibine başla.'
+          'Henüz bir alışkanlık eklemedin',
+          'Kendi düzenini kurmaya buradan başla! Yukarıdaki formdan ilk rutinini ekleyerek 7 günlük check-in ve seri takibini başlat.'
         )
       );
     } else {

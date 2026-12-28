@@ -268,8 +268,8 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
       cta.textContent = '+ İlk Fazını Oluştur';
       emptyWrap.appendChild(
         createEmptyState(
-          'Henüz tanımlı yaşam fazı yok',
-          'Dinlenme & Sistem Kurma, Büt Odaklı Kamp veya kendi dönemini ekleyerek makro planlamaya başla.',
+          'Henüz bir faz eklemedin',
+          'Kendi düzenini kurmaya buradan başla! Dönem adını, tarih aralığını ve günlük odak/uyku/su hedeflerini belirle.',
           cta
         )
       );

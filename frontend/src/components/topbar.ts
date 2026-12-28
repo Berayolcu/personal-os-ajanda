@@ -55,8 +55,10 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
     const dateLabel = formatTurkishDate(state.selectedDate, false);
     const shortcutLabel = isMacPlatform ? '⌘K' : 'Ctrl K';
 
-    const phaseLabel = activePhase ? activePhase.name : 'Dinlenme & Sistem';
-    const phaseColor = phaseColorDot(activePhase?.color_token ?? 'sage');
+    const phaseLabel = activePhase ? activePhase.name : 'Faz Tanımlanmadı';
+    const phaseColor = activePhase
+      ? phaseColorDot(activePhase.color_token)
+      : 'var(--text-muted)';
 
     const phaseItemsHtml =
       phases.length > 0
@@ -79,7 +81,15 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
             `
             )
             .join('')
-        : `<div class="phase-menu__meta" style="padding:8px 10px;">Faz değiştirmek için API bağlantısı veya örnek veri gerekir.</div>`;
+        : `
+          <div style="padding:8px 10px;display:flex;flex-direction:column;gap:8px;">
+            <div class="phase-menu__meta">Henüz bir yaşam fazı eklemedin. Kendi dönem hedeflerini buradan başlatabilirsin.</div>
+            <button type="button" class="btn btn-primary btn-sm" data-phase-nav="/phases">
+              ${iconSvg('plus', 13)}
+              <span>İlk Fazını Oluştur</span>
+            </button>
+          </div>
+        `;
 
     const insightsItemsHtml =
       recs.length > 0
@@ -283,6 +293,14 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
       insightsMenuOpen = false;
       render(store.getState());
       onNavigate(insightNavBtn.dataset.insightNav);
+      return;
+    }
+
+    const phaseNavBtn = target?.closest<HTMLElement>('[data-phase-nav]');
+    if (phaseNavBtn?.dataset.phaseNav) {
+      phaseMenuOpen = false;
+      render(store.getState());
+      onNavigate(phaseNavBtn.dataset.phaseNav);
       return;
     }
 

@@ -68,6 +68,8 @@ from app.schemas.system_phase5 import (
     InsightsResponse,
     UserPreferencesRead,
     UserPreferencesUpdate,
+    WipeAllRequest,
+    WipeAllResponse,
 )
 from app.schemas.task import (
     HabitCreate,
@@ -190,6 +192,8 @@ __all__ = [
     "UserPreferencesUpdate",
     "WaterAddRequest",
     "WaterAddResponse",
+    "WipeAllRequest",
+    "WipeAllResponse",
     "WorkoutDaySlot",
     "WorkoutGenerateResponse",
     "WorkoutLogCreate",

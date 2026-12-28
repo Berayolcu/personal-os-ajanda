@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 from typing import Any
 
 from fastapi import HTTPException, status
-from sqlalchemy import Date, DateTime, select
+from sqlalchemy import Date, DateTime, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -33,11 +33,15 @@ from app.models import (
 )
 from app.schemas import (
     BackupPayload,
+    BackupRunResponse,
     ImportBackupRequest,
     ImportBackupResponse,
     UserPreferencesRead,
     UserPreferencesUpdate,
+    WipeAllRequest,
+    WipeAllResponse,
 )
+from app.services import backup_service
 
 # Parent-first topological order ensuring foreign-key integrity during backup & restore
 BACKUP_TABLE_MODELS: tuple[tuple[str, type[Any]], ...] = (
@@ -281,4 +285,85 @@ def import_full_json(
         restored_counts=restored_counts,
         total_records=total,
         message=f"Yedek başarıyla geri yüklendi ({total} kayıt).",
+    )
+
+
+def wipe_all_data(db: Session, payload: WipeAllRequest) -> WipeAllResponse:
+    """Safely wipe all 16 ORM tables in reverse FK order and restore clean default preferences.
+
+    Requires explicit confirmation (`confirm=True` and `confirmation_text="SIFIRLA"`) and
+    automatically takes a pre-wipe WAL-safe SQLite snapshot before removing records.
+    """
+    if payload.confirm is not True or payload.confirmation_text.strip() != "SIFIRLA":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Güvenlik doğrulaması başarısız. Tüm verileri temizlemek için confirm=true ve confirmation_text="SIFIRLA" gereklidir.',
+        )
+
+    # 1. Silme işleminden önce anlık 'pre_wipe' SQLite güvenlik yedeği al
+    src_path = backup_service.resolve_sqlite_path_from_session(db)
+    if src_path is not None:
+        backup_result = backup_service.run_daily_backup(
+            force=True,
+            label="pre_wipe",
+            source_db_path=src_path,
+        )
+    else:
+        backup_result = BackupRunResponse(
+            status="skipped",
+            backup=None,
+            pruned_count=0,
+            message="Aktif yerel SQLite dosyası bulunamadığı için silme öncesi yedek atlandı.",
+        )
+
+    # 2. Tüm 16 ORM tablosunu yabancı anahtar (FK) sırasının tersine göre sil ve tercihleri sıfırla
+    deleted_counts: dict[str, int] = {}
+    try:
+        for table_name, model in reversed(BACKUP_TABLE_MODELS):
+            deleted = db.query(model).delete(synchronize_session=False)
+            deleted_counts[table_name] = int(deleted)
+        db.flush()
+
+        # Temiz varsayılan UserPreference kaydını yeniden oluştur
+        clean_pref = UserPreference(
+            daily_water_target_ml=2500,
+            default_pomodoro_preset="50/10",
+            workout_days_json='["wed","fri","sun"]',
+            flex_energy_threshold=2,
+            flex_sleep_threshold=6.0,
+            flex_stress_threshold=4,
+            flex_mode_enabled=False,
+        )
+        db.add(clean_pref)
+        db.commit()
+        db.refresh(clean_pref)
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Veriler sıfırlanırken beklenmeyen bir hata oluştu: {exc}",
+        ) from exc
+
+    remaining_counts: dict[str, int] = {}
+    for table_name, model in BACKUP_TABLE_MODELS:
+        remaining_counts[table_name] = int(
+            db.execute(select(func.count()).select_from(model)).scalar_one()
+        )
+
+    total_deleted = sum(deleted_counts.values())
+    prefs_read = get_preferences(db)
+    backup_note = (
+        f" Silme öncesi yedek alındı: {backup_result.backup.filename}"
+        if backup_result.backup is not None
+        else ""
+    )
+
+    return WipeAllResponse(
+        status="wiped",
+        deleted_counts=deleted_counts,
+        remaining_counts=remaining_counts,
+        total_deleted=total_deleted,
+        backup=backup_result,
+        preferences=prefs_read,
+        message=f"Tüm veriler temizlendi ({total_deleted} kayıt silindi) ve varsayılan tercihler sıfırlandı.{backup_note}",
     )

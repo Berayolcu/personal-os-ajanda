@@ -390,6 +390,25 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
         </div>
       </div>
 
+      ${
+        !isLoading && total === 0
+          ? `
+        <div class="notice-banner" style="margin-bottom:20px;">
+          <div>
+            <div class="notice-banner__title">Henüz bu gün için bir görev eklemedin</div>
+            <div class="notice-banner__text">
+              Kendi düzenini kurmaya buradan başla! Aşağıdaki zaman bloklarına doğrudan görev yazabilir veya detaylı görev ekleyebilirsin.
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-agenda-action="new-task">
+            ${iconSvg('plus', 14)}
+            <span>İlk Görevini Ekle</span>
+          </button>
+        </div>
+      `
+          : ''
+      }
+
       <div class="agenda-grid">
         ${MAIN_BLOCKS.map(renderBlockSection).join('')}
       </div>

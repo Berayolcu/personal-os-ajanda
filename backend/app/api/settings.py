@@ -17,6 +17,8 @@ from app.schemas import (
     ImportBackupResponse,
     UserPreferencesRead,
     UserPreferencesUpdate,
+    WipeAllRequest,
+    WipeAllResponse,
 )
 from app.services import backup_service, settings_service
 
@@ -116,3 +118,15 @@ def list_daily_backups() -> BackupListResponse:
 )
 def run_backup_now() -> BackupRunResponse:
     return backup_service.run_daily_backup(force=True)
+
+
+@router.post(
+    "/wipe-all",
+    response_model=WipeAllResponse,
+    summary="Tüm 16 tablodaki verileri güvenlik onayıyla temizle ve varsayılan tercihlerle sıfırla",
+)
+def wipe_all_data(
+    payload: WipeAllRequest,
+    db: Session = Depends(get_db),
+) -> WipeAllResponse:
+    return settings_service.wipe_all_data(db, payload)

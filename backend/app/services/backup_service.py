@@ -7,7 +7,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from app.core.config import PROJECT_ROOT, settings
 from app.schemas import BackupFileItem, BackupListResponse, BackupRunResponse
@@ -15,7 +15,7 @@ from app.schemas import BackupFileItem, BackupListResponse, BackupRunResponse
 DEFAULT_BACKUP_DIR = PROJECT_ROOT / "backups"
 DEFAULT_RETENTION_DAYS = 30
 _BACKUP_NAME_RE = re.compile(
-    r"^personal_os_(\d{4}-\d{2}-\d{2})(?:_(\d{6}))?\.db$"
+    r"^personal_os_(\d{4}-\d{2}-\d{2})(?:_(\d{6}))?(?:_([a-z0-9_-]+))?\.db$"
 )
 
 
@@ -38,6 +38,24 @@ def get_active_sqlite_path() -> Optional[Path]:
     return Path(raw_path).resolve()
 
 
+def resolve_sqlite_path_from_session(db: Any) -> Optional[Path]:
+    """Resolve the SQLite file path bound to an active SQLAlchemy Session, or None for in-memory/non-SQLite."""
+    try:
+        bind = db.get_bind()
+    except Exception:
+        return get_active_sqlite_path()
+    url = getattr(bind, "url", None)
+    if url is None:
+        return get_active_sqlite_path()
+    driver = str(getattr(url, "drivername", "")).split("+")[0]
+    if driver != "sqlite":
+        return None
+    database = getattr(url, "database", None)
+    if not database or database == ":memory:":
+        return None
+    return Path(database).resolve()
+
+
 def _parse_backup_item(file_path: Path) -> Optional[BackupFileItem]:
     match = _BACKUP_NAME_RE.match(file_path.name)
     if not match or not file_path.is_file():
@@ -45,13 +63,15 @@ def _parse_backup_item(file_path: Path) -> Optional[BackupFileItem]:
     stat = file_path.stat()
     date_part = match.group(1)
     time_part = match.group(2)
+    label_part = match.group(3)
     return BackupFileItem(
         filename=file_path.name,
         backup_date=date_part,
         size_bytes=stat.st_size,
         size_human=_format_size(stat.st_size),
         created_at=datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc),
-        is_manual=bool(time_part),
+        is_manual=bool(time_part or label_part),
+        label=label_part,
     )
 
 
@@ -117,6 +137,7 @@ def list_backups(
 def run_daily_backup(
     *,
     force: bool = False,
+    label: Optional[str] = None,
     backup_dir: Optional[Path] = None,
     source_db_path: Optional[Path] = None,
     retention_days: int = DEFAULT_RETENTION_DAYS,
@@ -128,6 +149,8 @@ def run_daily_backup(
       only if today's daily backup does not yet exist (idempotent).
     - When `force=True` (manual 'Şimdi Yedek Al'), creates today's daily file if missing,
       or creates a timestamped `personal_os_YYYY-MM-DD_HHMMSS.db` snapshot.
+    - When `label` is set (e.g. `label="pre_wipe"`), always creates a dedicated snapshot
+      named `personal_os_YYYY-MM-DD_HHMMSS_<label>.db` without overwriting daily backups.
     """
     src_path = source_db_path or get_active_sqlite_path()
     if src_path is None or not src_path.exists():
@@ -142,8 +165,13 @@ def run_daily_backup(
     resolved_dir.mkdir(parents=True, exist_ok=True)
     today = reference_date or date.today()
     daily_target = resolved_dir / f"personal_os_{today.isoformat()}.db"
+    clean_label = (
+        re.sub(r"[^a-z0-9_-]+", "_", label.strip().lower()).strip("_")
+        if label
+        else None
+    )
 
-    if daily_target.exists() and daily_target.stat().st_size > 0 and not force:
+    if not clean_label and daily_target.exists() and daily_target.stat().st_size > 0 and not force:
         pruned = _prune_old_backups(
             resolved_dir,
             retention_days=retention_days,
@@ -158,7 +186,18 @@ def run_daily_backup(
             message=f"Bugünün otomatik yedeği zaten mevcut: {daily_target.name}",
         )
 
-    if daily_target.exists() and force:
+    if clean_label:
+        stamp = datetime.now().strftime("%H%M%S")
+        candidate = resolved_dir / f"personal_os_{today.isoformat()}_{stamp}_{clean_label}.db"
+        counter = 2
+        while candidate.exists():
+            candidate = (
+                resolved_dir
+                / f"personal_os_{today.isoformat()}_{stamp}_{clean_label}_{counter}.db"
+            )
+            counter += 1
+        target_path = candidate
+    elif daily_target.exists() and force:
         stamp = datetime.now().strftime("%H%M%S")
         target_path = resolved_dir / f"personal_os_{today.isoformat()}_{stamp}.db"
     else:

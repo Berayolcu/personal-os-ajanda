@@ -167,6 +167,7 @@ class BackupFileItem(BaseModel):
     size_human: str
     created_at: datetime
     is_manual: bool = False
+    label: Optional[str] = None
 
 
 class BackupListResponse(BaseModel):
@@ -181,4 +182,25 @@ class BackupRunResponse(BaseModel):
     status: Literal["created", "already_exists", "skipped"]
     backup: Optional[BackupFileItem] = None
     pruned_count: int = 0
+    message: str
+
+
+class WipeAllRequest(BaseModel):
+    confirm: bool = Field(
+        default=False,
+        description="Tüm verilerin silinmesini onaylamak için true olmalıdır.",
+    )
+    confirmation_text: str = Field(
+        default="",
+        description='Güvenlik doğrulaması için tam olarak "SIFIRLA" gönderilmelidir.',
+    )
+
+
+class WipeAllResponse(BaseModel):
+    status: Literal["wiped"]
+    deleted_counts: dict[str, int]
+    remaining_counts: dict[str, int]
+    total_deleted: int
+    backup: Optional[BackupRunResponse] = None
+    preferences: UserPreferencesRead
     message: str

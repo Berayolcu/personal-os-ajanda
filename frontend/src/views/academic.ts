@@ -349,8 +349,8 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
       btn.textContent = '+ İlk Dersini Ekle';
       emptyCard.appendChild(
         createEmptyState(
-          'Henüz ders kaydı yok',
-          'Bütünleme veya dönem derslerini ekleyip konu listeni ve çıkmış soru durumunu takip etmeye başla.',
+          'Henüz bir ders eklemedin',
+          'Kendi düzenini kurmaya buradan başla! Bütünleme veya dönem derslerini, konu haritanı ve sınav tarihlerini ekle.',
           btn
         )
       );

@@ -197,7 +197,10 @@ function renderProgressRing(
   `;
 }
 
-export function renderAnalyticsView(container: HTMLElement): ViewCleanup {
+export function renderAnalyticsView(
+  container: HTMLElement,
+  onNavigate?: (path: string) => void
+): ViewCleanup {
   let selectedDays: 7 | 14 | 30 = 30;
   let data: AnalyticsSummaryResponse | null = null;
   let isLoading = true;
@@ -258,6 +261,39 @@ export function renderAnalyticsView(container: HTMLElement): ViewCleanup {
       );
       container.appendChild(errCard);
       return;
+    }
+
+    const hasCorrelationData = data.correlation_series.some(
+      (p) =>
+        p.sleep_hours != null ||
+        p.energy_level != null ||
+        p.mood_score != null ||
+        p.stress_level != null
+    );
+    const hasAnyAnalyticsData =
+      data.total_study_minutes > 0 ||
+      data.workouts.planned_count > 0 ||
+      hasCorrelationData ||
+      data.consistency.habits_possible_total > 0 ||
+      data.consistency.avg_water_ml > 0;
+
+    if (!hasAnyAnalyticsData) {
+      const emptyBanner = document.createElement('div');
+      emptyBanner.className = 'notice-banner';
+      emptyBanner.innerHTML = `
+        <div>
+          <div class="notice-banner__title">Henüz analiz edilecek kişisel veri birikmedi</div>
+          <div class="notice-banner__text">
+            Kendi düzenini kurmaya buradan başla! Odak oturumu, görev, alışkanlık veya uyku kaydı ekledikçe son ${selectedDays} günün grafikleri otomatik olarak şekillenecek.
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-an-nav="/focus">Odak Başlat →</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-an-nav="/agenda">Günlük Ajanda →</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-an-nav="/habits">Alışkanlıklar →</button>
+        </div>
+      `;
+      container.appendChild(emptyBanner);
     }
 
     // 1. 4'lü Özet KPI Şeridi
@@ -447,6 +483,16 @@ export function renderAnalyticsView(container: HTMLElement): ViewCleanup {
       if (next !== selectedDays) {
         selectedDays = next;
         void loadAnalytics();
+      }
+      return;
+    }
+
+    const navBtn = target?.closest<HTMLElement>('[data-an-nav]');
+    if (navBtn?.dataset.anNav) {
+      if (onNavigate) {
+        onNavigate(navBtn.dataset.anNav);
+      } else {
+        window.location.hash = `#${navBtn.dataset.anNav}`;
       }
     }
   };

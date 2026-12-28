@@ -818,6 +818,7 @@ export interface BackupFileItem {
   size_human: string;
   created_at: string;
   is_manual: boolean;
+  label?: string | null;
 }
 
 export interface BackupListResponse {
@@ -832,6 +833,21 @@ export interface BackupRunResponse {
   status: 'created' | 'already_exists' | 'skipped';
   backup: BackupFileItem | null;
   pruned_count: number;
+  message: string;
+}
+
+export interface WipeAllRequest {
+  confirm: boolean;
+  confirmation_text: string;
+}
+
+export interface WipeAllResponse {
+  status: 'wiped';
+  deleted_counts: Record<string, number>;
+  remaining_counts: Record<string, number>;
+  total_deleted: number;
+  backup: BackupRunResponse | null;
+  preferences: UserPreferences;
   message: string;
 }
 
@@ -1317,6 +1333,8 @@ export const personalOsApi = {
     apiClient.get<BackupListResponse>('/system/backups'),
   createDailyBackupNow: (): Promise<BackupRunResponse> =>
     apiClient.post<BackupRunResponse>('/system/backups/now'),
+  wipeAllData: (payload: WipeAllRequest): Promise<WipeAllResponse> =>
+    apiClient.post<WipeAllResponse>('/system/wipe-all', payload),
 
   // Hızlı Aksiyonlar
   addWater: (targetDate: string, deltaMl = 250): Promise<WaterAddResponse> =>

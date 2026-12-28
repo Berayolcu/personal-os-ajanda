@@ -129,7 +129,11 @@ def _ensure_sqlite_additive_columns() -> None:
 
 
 def init_db() -> list[str]:
-    """Import all ORM models and create missing database tables idempotently."""
+    """Import all ORM models and create missing database tables idempotently.
+
+    Never auto-seeds sample records: an empty database stays clean so users
+    can build their own personal setup from scratch.
+    """
     # Tüm model sınıflarının Base.metadata'ya kaydolduğundan emin ol
     import app.models  # noqa: F401
 
