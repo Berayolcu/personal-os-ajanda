@@ -1,8 +1,7 @@
 /**
  * Modül 20: Veri Yedekleme, Dışa Aktarma & Sistem Ayarları
- * 1) Genel Tercihler (Tema, Su Hedefi, Pomodoro, Spor Günleri, Esneme Eşiği)
- * 2) Veri Yedekleme & Dışa Aktarma (Tam JSON, Tablo Bazlı UTF-8 BOM CSV, JSON Geri Yükleme)
- * 3) Sistem Bilgisi (20/20 Modül Aktif) & Onaylı Seed Sıfırlama
+ * Lila · Mor · Altın · Gümüş Kontrol Merkezi:
+ * 1) Genel Tercihler · 2) Otomatik Günlük Yedekler & Dışa Aktarma · 3) Sistem Bilgisi & "SIFIRLA" Onayı
  */
 
 import { createCard, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -116,14 +115,14 @@ export function renderSettingsView(
 
     const matched = wipeConfirmationText.trim() === 'SIFIRLA';
     wipeModalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title" style="color:var(--status-danger);">
+          <div class="modal__title font-display" style="color:var(--status-danger);">
             ${iconSvg('alert-triangle', 17)}
             <span>Tüm Verileri Temizle (Boş Sayfa Aç)</span>
           </div>
-          <button type="button" class="btn-icon" data-wipe-modal-close="true" aria-label="Kapat" ${isWipingAll ? 'disabled' : ''}>
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-wipe-modal-close="true" aria-label="Kapat" ${isWipingAll ? 'disabled' : ''}>
+            ${iconSvg('x', 16)}
           </button>
         </div>
 
@@ -138,7 +137,7 @@ export function renderSettingsView(
             </div>
 
             <div class="wipe-backup-note">
-              <span style="color:var(--accent-sage);flex-shrink:0;margin-top:1px;">${iconSvg('shield', 15)}</span>
+              <span style="color:var(--accent-gold);flex-shrink:0;margin-top:1px;">${iconSvg('shield', 15)}</span>
               <span>
                 <strong>Güvenlik Ağı:</strong> Silme işleminden hemen önce otomatik bir
                 <code class="font-mono">pre_wipe</code> SQLite yedeği alınır; istersen daha sonra
@@ -175,12 +174,12 @@ export function renderSettingsView(
           <div class="modal__footer">
             <span class="field-label">Temizlendikten sonra Ana Panele yönlendirilirsin.</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-wipe-modal-close="true" ${isWipingAll ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm well-pill-btn" data-wipe-modal-close="true" ${isWipingAll ? 'disabled' : ''}>
                 Vazgeç
               </button>
               <button
                 type="submit"
-                class="btn btn-danger btn-sm"
+                class="btn btn-danger btn-sm well-pill-btn"
                 data-wipe-submit="true"
                 ${!matched || isWipingAll ? 'disabled' : ''}
               >
@@ -210,12 +209,15 @@ export function renderSettingsView(
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 20 · Sistem Kontrol Merkezi</span>
-          <span class="badge badge--sage">20/20 Modül Aktif</span>
+          <span class="badge-lilac">Modül 20 · Sistem Kontrol Merkezi</span>
+          <span class="badge-gold">✦ 20/20 Modül Aktif</span>
         </div>
-        <h2 class="page-header__title">Veri Yedekleme & Ayarlar</h2>
+        <h2 class="page-header__title font-display an-header__title">
+          <span>Veri Yedekleme & Ayarlar</span>
+          <span class="an-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Kişisel hedeflerini, varsayılan çalışma/spor düzenini, Esneme Modu eşiklerini ve yerel SQLite veri yedeklerini yönet.
+          Kişisel hedeflerini, gündüz/gece temanı, çalışma/spor düzenini, Esneme Modu eşiklerini ve yerel SQLite veri yedeklerini yönet.
         </p>
       </div>
     `;
@@ -236,14 +238,14 @@ export function renderSettingsView(
       <div class="modal__row">
         <div class="field-group">
           <label class="field-label">Görünüm Teması</label>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn ${state.theme === 'light' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-set-theme="light">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn ${state.theme === 'light' ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-set-theme="light">
               ${iconSvg('sun', 14)}
-              <span>Aydınlık (Kağıt)</span>
+              <span>Gündüz (Pudra Lila)</span>
             </button>
-            <button type="button" class="btn ${state.theme === 'dark' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-set-theme="dark">
+            <button type="button" class="btn ${state.theme === 'dark' ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-set-theme="dark">
               ${iconSvg('moon', 14)}
-              <span>Karanlık (Grafit)</span>
+              <span>Gece (Kadife Mor)</span>
             </button>
           </div>
         </div>
@@ -251,7 +253,7 @@ export function renderSettingsView(
         <div class="field-group">
           <label class="field-label">Akıllı Esneme Modu (M19)</label>
           <div>
-            <button type="button" class="btn ${state.flexMode ? 'btn-primary' : 'btn-secondary'} btn-sm" data-set-action="toggle-flex">
+            <button type="button" class="btn ${state.flexMode ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-set-action="toggle-flex">
               🌿 ${state.flexMode ? 'Esneme Modu Açık (Kapat)' : 'Esneme Modunu Aç'}
             </button>
           </div>
@@ -284,7 +286,7 @@ export function renderSettingsView(
                 class="weekday-chip${active ? ' weekday-chip--active' : ''}"
                 data-toggle-wday="${d.key}"
               >
-                ${d.label}
+                ${active ? '✦ ' : ''}${d.label}
               </button>
             `;
           }).join('')}
@@ -321,7 +323,7 @@ export function renderSettingsView(
       </div>
 
       <div style="display:flex;justify-content:flex-end;">
-        <button type="submit" class="btn btn-primary" ${isSavingPrefs ? 'disabled' : ''}>
+        <button type="submit" class="btn btn-primary well-cta-btn glow-hover" ${isSavingPrefs ? 'disabled' : ''}>
           ${iconSvg('check', 15)}
           <span>${isSavingPrefs ? 'Kaydediliyor...' : 'Tercihleri Kaydet'}</span>
         </button>
@@ -330,14 +332,20 @@ export function renderSettingsView(
 
     stack.appendChild(
       createCard({
-        title: '1. Genel Tercihler',
+        title: '✦ 1. Genel Tercihler',
         subtitle: 'SQLite üzerinde kalıcı saklanır ve Dashboard, Odak, Beslenme & Akıllı Öneri motoruyla senkronize olur',
+        className: 'settings-card border-gold-soft',
         body: prefsForm,
       })
     );
 
+    const div1 = document.createElement('div');
+    div1.className = 'sparkle-divider settings-divider';
+    div1.setAttribute('aria-hidden', 'true');
+    stack.appendChild(div1);
+
     // -----------------------------------------------------------------------
-    // 2. Veri Yedekleme & Dışa Aktarma
+    // 2. Otomatik Günlük Yedekler & Dışa Aktarma
     // -----------------------------------------------------------------------
     const backupBody = document.createElement('div');
     backupBody.style.display = 'flex';
@@ -345,7 +353,7 @@ export function renderSettingsView(
     backupBody.style.gap = '16px';
     backupBody.innerHTML = `
       <div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;">
           <div>
             <div class="field-label" style="margin-bottom:2px;">Otomatik Günlük Yedekler (SQLite · Son ${dailyBackups?.retention_days ?? 30} Gün)</div>
             <div style="font-size:11.5px;color:var(--text-muted);" class="font-mono">
@@ -354,7 +362,7 @@ export function renderSettingsView(
           </div>
           <button
             type="button"
-            class="btn btn-primary btn-sm"
+            class="btn btn-primary btn-sm well-cta-btn glow-hover"
             data-set-action="backup-now"
             ${isRunningBackupNow ? 'disabled' : ''}
           >
@@ -365,27 +373,27 @@ export function renderSettingsView(
         ${
           dailyBackups && dailyBackups.backups.length > 0
             ? `
-          <div class="checklist" style="max-height:220px;overflow-y:auto;">
+          <div class="checklist" style="max-height:240px;overflow-y:auto;">
             ${dailyBackups.backups
               .map((b) => {
                 const isPreWipe = b.label === 'pre_wipe' || b.filename.includes('pre_wipe');
                 const badgeClass = isPreWipe
-                  ? 'badge--terracotta'
+                  ? 'badge-gold'
                   : b.is_manual
-                    ? 'badge--indigo'
-                    : 'badge--sage';
+                    ? 'badge-lilac'
+                    : 'badge-silver';
                 const badgeText = isPreWipe
-                  ? 'Silme Öncesi Yedek'
+                  ? '✦ Silme Öncesi (pre_wipe)'
                   : b.is_manual
                     ? 'Anlık Yedek'
                     : 'Günlük Otomatik';
                 return `
-              <div class="check-row" style="align-items:center;padding:8px 12px;">
-                <span style="color:var(--accent-sage);display:grid;place-items:center;">${iconSvg('database', 14)}</span>
+              <div class="settings-backup-row">
+                <span class="settings-backup-row__icon" aria-hidden="true">${iconSvg('database', 14)}</span>
                 <div class="check-row__content">
                   <div class="check-row__title font-mono" style="font-size:var(--text-xs);">${escapeHtml(b.filename)}</div>
                   <div class="check-row__meta">
-                    <span class="badge ${badgeClass}">${badgeText}</span>
+                    <span class="${badgeClass}">${badgeText}</span>
                     <span class="tabular-nums">${escapeHtml(b.backup_date)}</span>
                     <span class="tabular-nums">${escapeHtml(b.size_human)}</span>
                   </div>
@@ -396,14 +404,16 @@ export function renderSettingsView(
               .join('')}
           </div>
         `
-            : `<p style="font-size:var(--text-xs);color:var(--text-muted);padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-surface-subtle);">Henüz alınmış günlük SQLite yedeği yok. Uygulama açılışında otomatik alınır veya "Şimdi Yedek Al" butonuna tıklayabilirsin.</p>`
+            : `<p class="settings-empty-note">Henüz alınmış günlük SQLite yedeği yok. Uygulama açılışında otomatik alınır veya "Şimdi Yedek Al" butonuna tıklayabilirsin.</p>`
         }
       </div>
 
-      <div style="border-top:1px solid var(--border-subtle);padding-top:16px;">
+      <div class="sparkle-divider" style="margin:2px 0;" aria-hidden="true"></div>
+
+      <div>
         <div class="field-label" style="margin-bottom:8px;">Tam Veritabanı Yedeği (JSON)</div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-          <button type="button" class="btn btn-primary" data-set-action="export-json" ${isExportingJson ? 'disabled' : ''}>
+          <button type="button" class="btn btn-primary well-cta-btn glow-hover" data-set-action="export-json" ${isExportingJson ? 'disabled' : ''}>
             ${iconSvg('download', 15)}
             <span>${isExportingJson ? 'Hazırlanıyor...' : 'Tüm Veriyi İndir (JSON)'}</span>
           </button>
@@ -421,7 +431,7 @@ export function renderSettingsView(
             <a
               href="${escapeHtml(personalOsApi.getCsvExportUrl(item.table))}"
               download
-              class="btn btn-secondary btn-sm"
+              class="btn btn-secondary btn-sm well-pill-btn"
             >
               ${iconSvg('download', 13)}
               <span>${item.label}</span>
@@ -442,7 +452,7 @@ export function renderSettingsView(
               Mevcut veriler yedekteki kayıtlarla güvenli işlem (transaction) içinde değiştirilir.
             </div>
           </div>
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          <label class="btn btn-secondary btn-sm well-pill-btn" style="cursor:pointer;">
             ${iconSvg('upload', 14)}
             <span>${isImporting ? 'Geri Yükleniyor...' : 'JSON Dosyası Seç'}</span>
             <input type="file" accept=".json,application/json" data-import-file="true" style="display:none;" ${isImporting ? 'disabled' : ''} />
@@ -453,11 +463,17 @@ export function renderSettingsView(
 
     stack.appendChild(
       createCard({
-        title: '2. Veri Yedekleme & Dışa Aktarma',
+        title: '✦ 2. Otomatik Günlük Yedekler & Dışa Aktarma',
         subtitle: 'Verilerin %100 yerel ve sana aittir — istediğin an indir veya geri yükle',
+        className: 'settings-card',
         body: backupBody,
       })
     );
+
+    const div2 = document.createElement('div');
+    div2.className = 'sparkle-divider settings-divider';
+    div2.setAttribute('aria-hidden', 'true');
+    stack.appendChild(div2);
 
     // -----------------------------------------------------------------------
     // 3. Sistem Bilgisi & Sıfırlama
@@ -481,10 +497,10 @@ export function renderSettingsView(
 
     sysBody.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <span class="badge badge--sage">Aktif Modül: 20 / 20</span>
-        <span class="badge badge--indigo tabular-nums">API v${escapeHtml(health?.version ?? '1.0.0')}</span>
-        <span class="badge badge--neutral tabular-nums">Veritabanı: ${escapeHtml(health?.database_engine ?? 'sqlite')} (${health?.tables.length ?? 16} tablo)</span>
-        <a href="${escapeHtml(getSwaggerDocsUrl())}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+        <span class="badge-gold">✦ Aktif Modül: 20 / 20</span>
+        <span class="badge-lilac tabular-nums">API v${escapeHtml(health?.version ?? '1.0.0')}</span>
+        <span class="badge-silver tabular-nums">Veritabanı: ${escapeHtml(health?.database_engine ?? 'sqlite')} (${health?.tables.length ?? 16} tablo)</span>
+        <a href="${escapeHtml(getSwaggerDocsUrl())}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm well-pill-btn">
           <span>Swagger API Docs</span>
           ${iconSvg('external-link', 13)}
         </a>
@@ -493,6 +509,8 @@ export function renderSettingsView(
       <div class="table-count-grid">
         ${tableCardsHtml || '<span style="font-size:var(--text-xs);color:var(--text-muted);">Tablo bilgisi için API bağlantısı bekleniyor.</span>'}
       </div>
+
+      <div class="sparkle-divider" style="margin:2px 0;" aria-hidden="true"></div>
 
       <div class="data-control-stack">
         <div class="danger-zone-box">
@@ -505,7 +523,7 @@ export function renderSettingsView(
               16 tablodaki örnek ve mevcut tüm verileri siler, tercihleri varsayılanlara sıfırlar ve sıfırdan kendi düzenini kurman için boş sayfa açar. Silmeden önce otomatik <code class="font-mono">pre_wipe</code> yedeği alınır.
             </div>
           </div>
-          <button type="button" class="btn btn-danger btn-sm" data-set-action="open-wipe-modal">
+          <button type="button" class="btn btn-danger btn-sm well-pill-btn" data-set-action="open-wipe-modal">
             ${iconSvg('trash', 14)}
             <span>Tüm Verileri Temizle (Boş Sayfa Aç)</span>
           </button>
@@ -518,7 +536,7 @@ export function renderSettingsView(
               Sadece test etmek veya sistemi tanımak istersen 14 günlük örnek faz, ders, görev ve alışkanlık verilerini yükler.
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-set-action="reseed-confirm" ${isSeeding ? 'disabled' : ''}>
+          <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-set-action="reseed-confirm" ${isSeeding ? 'disabled' : ''}>
             ${iconSvg('sparkles', 14)}
             <span>${isSeeding ? 'Yükleniyor...' : 'Örnek Verileri Yükle'}</span>
           </button>
@@ -528,8 +546,9 @@ export function renderSettingsView(
 
     stack.appendChild(
       createCard({
-        title: '3. Sistem Bilgisi & Sıfırlama',
+        title: '✦ 3. Sistem Bilgisi & Sıfırlama',
         subtitle: 'Yerel SQLite sağlığı, tablo kayıt sayıları ve başlangıç verisi yönetimi',
+        className: 'settings-card',
         body: sysBody,
       })
     );

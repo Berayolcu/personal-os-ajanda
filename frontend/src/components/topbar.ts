@@ -239,7 +239,7 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
           type="button"
           class="btn-icon topbar-icon-btn"
           data-action="toggle-theme"
-          title="${state.theme === 'dark' ? 'Aydınlık temaya geç' : 'Karanlık temaya geç'}"
+          title="${state.theme === 'dark' ? 'Gündüz (Pudra Lila) temaya geç' : 'Gece (Kadife Mor) temaya geç'}"
           aria-label="Tema değiştir"
         >
           ${iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 16)}
