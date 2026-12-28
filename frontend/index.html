@@ -5,11 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Personal OS — Resetlenme, Akademik (Büt), Spor, Beslenme ve Mental Takip Ajandası"
+      content="ResetOS — Lila, Mor, Altın ve Gümüş Zarafetinde Kişisel Yaşam Ajandası"
     />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FAF6FC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161124" media="(prefers-color-scheme: dark)" />
     <title>Personal OS — Kişisel Yaşam Ajandası</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234D7C6F'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23FBFBF9' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23FBFBF9'/%3E%3C/svg%3E" />
+
+    <!-- Zarif Dijital Ajanda Tipografisi: Playfair Display + Plus Jakarta Sans (Offline sistem fallback destekli) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Lila-Mor & Altın Işıltı Amblemi -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%239B72CF'/%3E%3Cstop offset='100%25' stop-color='%238B5CF6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Cpath d='M16 6.5 L18.1 13.9 L25.5 16 L18.1 18.1 L16 25.5 L13.9 18.1 L6.5 16 L13.9 13.9 Z' fill='%23F3E3B8'/%3E%3Ccircle cx='23.5' cy='8.5' r='1.4' fill='%23FFFFFF' opacity='0.85'/%3E%3C/svg%3E"
+    />
+
     <script>
       // İlk boyamada (FOUC) tema kırpışmasını önle
       (function () {

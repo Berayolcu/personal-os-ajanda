@@ -1,140 +1,302 @@
 /* ==========================================================================
-   Personal OS — Light & Dark Semantic Themes (Modül 3)
+   ResetOS / Personal OS — Light & Dark Semantic Themes (Adım 2)
+   Gündüz: İnci · Krem-Lila · Şampanya Altın · Gümüş
+   Gece:   Kadife Gece Moru · Ay Işığı Gümüşü · Parlak Şampanya Altın
    ========================================================================== */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Neutral Surfaces — Warm Editorial Paper */
-  --bg-app: #fbfbf9;
-  --bg-sidebar: #f5f4f0;
-  --bg-surface: #ffffff;
-  --bg-surface-subtle: #f7f6f2;
-  --bg-surface-hover: #f0eee8;
-  --bg-surface-active: #eae6dd;
-  --bg-elevated: #ffffff;
-  --bg-topbar: rgba(251, 251, 249, 0.84);
-  --bg-backdrop: rgba(24, 23, 20, 0.34);
+  /* Signature Palette — Lilac, Purple, Champagne Gold & Pearl Silver */
+  --lilac-50: #faf6fc;
+  --lilac-100: #f3e8ff;
+  --lilac-200: #ede4f8;
+  --lilac-300: #dcc9f2;
+  --purple-500: #9b72cf;
+  --purple-600: #8b5cf6;
+  --purple-700: #7546db;
 
-  /* Borders */
-  --border-subtle: #e9e6df;
-  --border-default: #dfdace;
-  --border-strong: #cbc4b6;
+  --gold-300: #f3e3b8;
+  --gold-400: #dfc48e;
+  --gold-500: #c9a25b;
+  --gold-600: #9e7735;
+  --gold-soft: rgba(201, 162, 91, 0.14);
+  --gold-border: #dfc48e;
 
-  /* Typography Ink */
-  --text-primary: #1f1e1b;
-  --text-secondary: #5c5850;
-  --text-muted: #8b857a;
-  --text-inverse: #fbfbf9;
+  --silver-300: #e6ddf0;
+  --silver-400: #d8d4e2;
+  --silver-500: #a8a4b8;
+  --silver-600: #706b82;
+  --silver-soft: rgba(168, 164, 184, 0.16);
+  --silver-border: #d8d4e2;
 
-  /* Semantic Domain Accents (Muted & Calm) */
-  --accent-sage: #4a786b;
-  --accent-sage-soft: #eaf3f0;
-  --accent-sage-border: #cde0da;
+  --rose-400: #e5a5be;
+  --rose-500: #d98aa9;
+  --rose-600: #b85f83;
+  --rose-soft: #fdf0f5;
+  --rose-border: #f0cad9;
 
-  --accent-indigo: #4c5b91;
-  --accent-indigo-soft: #eef0f9;
-  --accent-indigo-border: #d4daf0;
+  /* Luminous Gradients */
+  --gradient-gold: linear-gradient(135deg, #d9b878 0%, #f3e3b8 54%, #dfc48e 100%);
+  --gradient-lilac: linear-gradient(135deg, #9b72cf 0%, #8b5cf6 100%);
+  --gradient-pearl: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(243, 232, 255, 0.68) 100%
+  );
 
-  --accent-terracotta: #b56840;
-  --accent-terracotta-soft: #f9efe9;
-  --accent-terracotta-border: #ebd2c3;
+  /* Surfaces — Warm Pearl / Cream-Lilac & Frosted Milk-White Glass */
+  --bg-app: #faf6fc;
+  --bg-app-ambient:
+    radial-gradient(64rem 44rem at 6% -6%, rgba(237, 228, 248, 0.92) 0%, rgba(250, 246, 252, 0) 62%),
+    radial-gradient(52rem 38rem at 96% 4%, rgba(250, 232, 243, 0.78) 0%, rgba(250, 246, 252, 0) 58%),
+    radial-gradient(46rem 34rem at 86% 96%, rgba(243, 227, 184, 0.36) 0%, rgba(250, 246, 252, 0) 60%),
+    #faf6fc;
+  --bg-sidebar: rgba(248, 242, 253, 0.84);
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-surface-solid: #ffffff;
+  --bg-surface-subtle: rgba(247, 241, 252, 0.78);
+  --bg-surface-hover: #f2eafb;
+  --bg-surface-active: #ede4f8;
+  --bg-elevated: rgba(255, 255, 255, 0.96);
+  --bg-topbar: rgba(250, 246, 252, 0.80);
+  --bg-backdrop: rgba(44, 29, 68, 0.28);
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-glass-hover: rgba(255, 255, 255, 0.96);
 
-  --accent-olive: #607843;
-  --accent-olive-soft: #eff4e8;
-  --accent-olive-border: #d5e2c6;
+  /* Borders — Fine Silver-Lilac & Champagne Gold */
+  --border-subtle: #e6ddf0;
+  --border-default: #dcd1ea;
+  --border-strong: #c8b8df;
+  --border-gold-soft: #dfc48e;
+  --border-silver-soft: #d8d4e2;
+  --inner-sheen: rgba(255, 255, 255, 0.72);
 
-  --accent-plum: #795c8a;
-  --accent-plum-soft: #f4eef7;
-  --accent-plum-border: #e0d1e9;
+  /* Typography Ink — Soft Deep Plum (never harsh black) */
+  --text-primary: #2d2140;
+  --text-secondary: #685980;
+  --text-muted: #988bad;
+  --text-inverse: #ffffff;
+
+  /* Pastel Category Palette (Academic, Fitness, Nutrition, Mental, Social) */
+  --cat-academic: #8b72cf;
+  --cat-academic-soft: #f2ecfd;
+  --cat-academic-border: #dcd0f7;
+
+  --cat-fitness: #d98aa9;
+  --cat-fitness-soft: #fdf0f5;
+  --cat-fitness-border: #f0cad9;
+
+  --cat-nutrition: #7bb59d;
+  --cat-nutrition-soft: #edf8f3;
+  --cat-nutrition-border: #cbe7da;
+
+  --cat-mental: #b79ce8;
+  --cat-mental-soft: #f5effe;
+  --cat-mental-border: #e1d4f8;
+
+  --cat-social: #e2a86e;
+  --cat-social-soft: #fdf4ea;
+  --cat-social-border: #f2d8bc;
+
+  /* Mapped Semantic Domain Accents (backward-compatible across all 20 modules) */
+  --accent-sage: #8459c7;
+  --accent-sage-soft: #ede4f8;
+  --accent-sage-border: #dac9f1;
+
+  --accent-indigo: #765bc2;
+  --accent-indigo-soft: #f2ecfd;
+  --accent-indigo-border: #dcd0f7;
+
+  --accent-terracotta: #ba6487;
+  --accent-terracotta-soft: #fdf0f5;
+  --accent-terracotta-border: #f0cad9;
+
+  --accent-olive: #549077;
+  --accent-olive-soft: #edf8f3;
+  --accent-olive-border: #cbe7da;
+
+  --accent-plum: #8565c8;
+  --accent-plum-soft: #f5effe;
+  --accent-plum-border: #e1d4f8;
+
+  --accent-gold: #c9a25b;
+  --accent-silver: #a8a4b8;
 
   /* Brand & System States */
-  --accent-primary: var(--accent-sage);
-  --accent-primary-hover: #3d665a;
-  --accent-primary-soft: var(--accent-sage-soft);
+  --accent-primary: #8b5cf6;
+  --accent-primary-hover: #7a4ae8;
+  --accent-primary-soft: #f3e8ff;
 
-  --status-success: #3e7a5a;
-  --status-success-soft: #e9f5ee;
-  --status-warning: #ad7724;
-  --status-warning-soft: #faf3e4;
-  --status-danger: #b54848;
-  --status-danger-soft: #fbecec;
+  --status-success: #5d9c82;
+  --status-success-soft: #ecf7f2;
+  --status-warning: #c9a25b;
+  --status-warning-soft: #fbf4e4;
+  --status-danger: #c9647a;
+  --status-danger-soft: #fceef2;
 
-  /* Shadows — Very soft, tactile paper elevation */
-  --shadow-xs: 0 1px 2px rgba(24, 22, 18, 0.04);
-  --shadow-sm: 0 2px 8px rgba(24, 22, 18, 0.045), 0 1px 2px rgba(24, 22, 18, 0.03);
-  --shadow-md: 0 10px 28px rgba(24, 22, 18, 0.08), 0 2px 6px rgba(24, 22, 18, 0.04);
-  --shadow-lg: 0 24px 56px rgba(24, 22, 18, 0.14), 0 4px 12px rgba(24, 22, 18, 0.06);
+  /* Soft Lilac-Purple Diffused Shadows */
+  --shadow-xs: 0 2px 6px rgba(139, 92, 246, 0.05), 0 1px 2px rgba(155, 114, 207, 0.04);
+  --shadow-sm: 0 6px 20px rgba(139, 92, 246, 0.07), 0 2px 6px rgba(155, 114, 207, 0.04);
+  --shadow-md: 0 10px 30px rgba(139, 92, 246, 0.08), 0 4px 12px rgba(201, 162, 91, 0.06);
+  --shadow-lg: 0 22px 54px rgba(120, 74, 215, 0.13), 0 6px 18px rgba(201, 162, 91, 0.08);
+  --shadow-glow: 0 14px 34px rgba(139, 92, 246, 0.14), 0 0 0 1px rgba(223, 196, 142, 0.62);
 
   /* Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(74, 120, 107, 0.22);
+  --focus-ring: 0 0 0 3px rgba(139, 92, 246, 0.22);
+
+  /* Minimalist Inline Floral & Sparkle Corner Watermarks (Light) */
+  --floral-opacity: 0.56;
+  --sparkle-star-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 18 14' fill='none'%3E%3Ccircle cx='2.5' cy='7' r='1.1' fill='%23A8A4B8' opacity='0.8'/%3E%3Cpath d='M9 1.5 L10.3 5.7 L14.5 7 L10.3 8.3 L9 12.5 L7.7 8.3 L3.5 7 L7.7 5.7 Z' fill='%23C9A25B'/%3E%3Ccircle cx='15.5' cy='7' r='1.1' fill='%23A8A4B8' opacity='0.8'/%3E%3C/svg%3E");
+  --bg-floral-top-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg opacity='0.65'%3E%3Cpath d='M352 12 C304 42, 268 92, 248 164 C241 188, 224 214, 204 232' stroke='%239B72CF' stroke-width='1.2' stroke-linecap='round' opacity='0.42'/%3E%3Cpath d='M308 58 C292 48, 276 52, 268 64 C282 72, 298 69, 308 58 Z' fill='%23EDE4F8' stroke='%239B72CF' stroke-width='0.95' opacity='0.65'/%3E%3Cpath d='M286 92 C304 94, 316 106, 312 120 C296 118, 285 106, 286 92 Z' fill='%23F3E8FF' stroke='%239B72CF' stroke-width='0.95' opacity='0.62'/%3E%3Cpath d='M267 122 C249 115, 234 123, 230 137 C246 142, 261 135, 267 122 Z' fill='%23EDE4F8' stroke='%239B72CF' stroke-width='0.95' opacity='0.58'/%3E%3Cpath d='M254 156 C272 161, 280 174, 273 187 C257 183, 249 170, 254 156 Z' fill='%23F3E8FF' stroke='%239B72CF' stroke-width='0.95' opacity='0.52'/%3E%3Cpath d='M235 190 C218 187, 205 196, 203 209 C218 212, 231 203, 235 190 Z' fill='%23EDE4F8' stroke='%239B72CF' stroke-width='0.9' opacity='0.48'/%3E%3Cpath d='M214 54 L216.2 61.8 L224 64 L216.2 66.2 L214 74 L211.8 66.2 L204 64 L211.8 61.8 Z' fill='%23C9A25B' opacity='0.55'/%3E%3Cpath d='M324 168 L325.4 172.6 L330 174 L325.4 175.4 L324 180 L322.6 175.4 L318 174 L322.6 172.6 Z' fill='%23C9A25B' opacity='0.52'/%3E%3Cpath d='M168 124 L169.1 127.9 L173 129 L169.1 130.1 L168 134 L166.9 130.1 L163 129 L166.9 127.9 Z' fill='%23A8A4B8' opacity='0.55'/%3E%3Ccircle cx='252' cy='38' r='2' fill='%23DFC48E' opacity='0.6'/%3E%3Ccircle cx='336' cy='128' r='1.7' fill='%23A8A4B8' opacity='0.55'/%3E%3Ccircle cx='188' cy='178' r='1.8' fill='%23C9A25B' opacity='0.48'/%3E%3Ccircle cx='294' cy='218' r='1.5' fill='%239B72CF' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+  --bg-floral-bottom-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cg opacity='0.62'%3E%3Cpath d='M10 308 C52 276, 86 232, 108 168 C115 148, 128 128, 146 114' stroke='%239B72CF' stroke-width='1.15' stroke-linecap='round' opacity='0.38'/%3E%3Cpath d='M52 264 C68 272, 82 267, 88 254 C74 247, 59 251, 52 264 Z' fill='%23FDF0F5' stroke='%23D98AA9' stroke-width='0.9' opacity='0.55'/%3E%3Cpath d='M78 232 C61 226, 51 214, 56 201 C72 205, 81 218, 78 232 Z' fill='%23EDE4F8' stroke='%239B72CF' stroke-width='0.9' opacity='0.55'/%3E%3Cpath d='M96 198 C112 202, 125 193, 127 180 C112 177, 100 185, 96 198 Z' fill='%23F3E8FF' stroke='%239B72CF' stroke-width='0.9' opacity='0.5'/%3E%3Cpath d='M114 156 C100 148, 95 135, 103 124 C116 131, 121 144, 114 156 Z' fill='%23FDF0F5' stroke='%23D98AA9' stroke-width='0.85' opacity='0.46'/%3E%3Cpath d='M154 252 L156 259 L163 261 L156 263 L154 270 L152 263 L145 261 L152 259 Z' fill='%23C9A25B' opacity='0.54'/%3E%3Cpath d='M44 148 L45.3 152.7 L50 154 L45.3 155.3 L44 160 L42.7 155.3 L38 154 L42.7 152.7 Z' fill='%23A8A4B8' opacity='0.52'/%3E%3Ccircle cx='128' cy='286' r='2' fill='%23DFC48E' opacity='0.55'/%3E%3Ccircle cx='172' cy='198' r='1.6' fill='%23A8A4B8' opacity='0.5'/%3E%3Ccircle cx='34' cy='196' r='1.7' fill='%23C9A25B' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Neutral Surfaces — Deep Quiet Graphite */
-  --bg-app: #121315;
-  --bg-sidebar: #16181b;
-  --bg-surface: #1b1d21;
-  --bg-surface-subtle: #202328;
-  --bg-surface-hover: #262a30;
-  --bg-surface-active: #2e323a;
-  --bg-elevated: #21242a;
-  --bg-topbar: rgba(18, 19, 21, 0.82);
-  --bg-backdrop: rgba(6, 7, 9, 0.64);
+  /* Signature Palette — Deep Velvet Night Purple, Champagne Gold & Moonlight Silver */
+  --lilac-50: #161124;
+  --lilac-100: rgba(181, 146, 248, 0.14);
+  --lilac-200: rgba(181, 146, 248, 0.2);
+  --lilac-300: rgba(216, 200, 240, 0.34);
+  --purple-500: #b592f8;
+  --purple-600: #a67ef6;
+  --purple-700: #8b5cf6;
 
-  /* Borders */
-  --border-subtle: #262930;
-  --border-default: #31353e;
-  --border-strong: #444956;
+  --gold-300: #f7e7bf;
+  --gold-400: #e3c582;
+  --gold-500: #e3c582;
+  --gold-600: #f0d79b;
+  --gold-soft: rgba(227, 197, 130, 0.15);
+  --gold-border: rgba(227, 197, 130, 0.42);
 
-  /* Typography Ink */
-  --text-primary: #eceae4;
-  --text-secondary: #a8a49c;
-  --text-muted: #76736c;
-  --text-inverse: #141517;
+  --silver-300: #e6e1f2;
+  --silver-400: #d6d0e6;
+  --silver-500: #d6d0e6;
+  --silver-600: #e6e1f2;
+  --silver-soft: rgba(214, 208, 230, 0.13);
+  --silver-border: rgba(214, 208, 230, 0.30);
 
-  /* Semantic Domain Accents — Softly luminous for dark surfaces */
-  --accent-sage: #76b4a2;
-  --accent-sage-soft: rgba(118, 180, 162, 0.14);
-  --accent-sage-border: rgba(118, 180, 162, 0.3);
+  --rose-400: #f0bbd0;
+  --rose-500: #e9a6c0;
+  --rose-600: #f1bcd1;
+  --rose-soft: rgba(233, 166, 192, 0.15);
+  --rose-border: rgba(233, 166, 192, 0.34);
 
-  --accent-indigo: #8d9ed9;
-  --accent-indigo-soft: rgba(141, 158, 217, 0.14);
-  --accent-indigo-border: rgba(141, 158, 217, 0.3);
+  /* Luminous Night Gradients */
+  --gradient-gold: linear-gradient(135deg, #e3c582 0%, #f7e7bf 52%, #cfa95e 100%);
+  --gradient-lilac: linear-gradient(135deg, #a981f6 0%, #8b5cf6 100%);
+  --gradient-pearl: linear-gradient(
+    135deg,
+    rgba(46, 33, 72, 0.90) 0%,
+    rgba(36, 26, 56, 0.80) 100%
+  );
 
-  --accent-terracotta: #dc926b;
-  --accent-terracotta-soft: rgba(220, 146, 107, 0.14);
-  --accent-terracotta-border: rgba(220, 146, 107, 0.3);
+  /* Surfaces — Deep Velvet Night Purple & Frosted Plum Glass */
+  --bg-app: #161124;
+  --bg-app-ambient:
+    radial-gradient(60rem 42rem at 8% -6%, rgba(139, 92, 246, 0.19) 0%, rgba(22, 17, 36, 0) 60%),
+    radial-gradient(50rem 36rem at 94% 6%, rgba(190, 120, 178, 0.14) 0%, rgba(22, 17, 36, 0) 56%),
+    radial-gradient(46rem 34rem at 84% 96%, rgba(227, 197, 130, 0.10) 0%, rgba(22, 17, 36, 0) 58%),
+    #161124;
+  --bg-sidebar: rgba(27, 20, 44, 0.88);
+  --bg-surface: rgba(36, 26, 56, 0.82);
+  --bg-surface-solid: #241a38;
+  --bg-surface-subtle: rgba(45, 33, 70, 0.72);
+  --bg-surface-hover: rgba(60, 45, 92, 0.80);
+  --bg-surface-active: rgba(74, 56, 114, 0.88);
+  --bg-elevated: rgba(40, 29, 64, 0.95);
+  --bg-topbar: rgba(22, 17, 36, 0.80);
+  --bg-backdrop: rgba(10, 6, 18, 0.68);
+  --bg-glass: rgba(36, 26, 56, 0.82);
+  --bg-glass-hover: rgba(46, 34, 72, 0.90);
 
-  --accent-olive: #98b472;
-  --accent-olive-soft: rgba(152, 180, 114, 0.14);
-  --accent-olive-border: rgba(152, 180, 114, 0.3);
+  /* Borders — Silver-Lilac & Champagne Gold Hairlines */
+  --border-subtle: rgba(216, 200, 240, 0.16);
+  --border-default: rgba(216, 200, 240, 0.24);
+  --border-strong: rgba(216, 200, 240, 0.38);
+  --border-gold-soft: rgba(227, 197, 130, 0.44);
+  --border-silver-soft: rgba(214, 208, 230, 0.30);
+  --inner-sheen: rgba(245, 239, 251, 0.08);
 
-  --accent-plum: #b595c8;
-  --accent-plum-soft: rgba(181, 149, 200, 0.14);
-  --accent-plum-border: rgba(181, 149, 200, 0.3);
+  /* Typography Ink — Soft Pearl White & Silver-Lilac */
+  --text-primary: #f5effb;
+  --text-secondary: #c2b6d6;
+  --text-muted: #9385ae;
+  --text-inverse: #161124;
+
+  /* Luminous Pastel Category Palette (Dark Mode) */
+  --cat-academic: #b59df2;
+  --cat-academic-soft: rgba(181, 157, 242, 0.16);
+  --cat-academic-border: rgba(181, 157, 242, 0.36);
+
+  --cat-fitness: #e9a6c0;
+  --cat-fitness-soft: rgba(233, 166, 192, 0.16);
+  --cat-fitness-border: rgba(233, 166, 192, 0.36);
+
+  --cat-nutrition: #9ad2ba;
+  --cat-nutrition-soft: rgba(154, 210, 186, 0.16);
+  --cat-nutrition-border: rgba(154, 210, 186, 0.34);
+
+  --cat-mental: #cfb8f8;
+  --cat-mental-soft: rgba(207, 184, 248, 0.16);
+  --cat-mental-border: rgba(207, 184, 248, 0.34);
+
+  --cat-social: #edc08f;
+  --cat-social-soft: rgba(237, 192, 143, 0.16);
+  --cat-social-border: rgba(237, 192, 143, 0.34);
+
+  /* Mapped Semantic Domain Accents (Dark Mode) */
+  --accent-sage: #c3a4f7;
+  --accent-sage-soft: rgba(195, 164, 247, 0.16);
+  --accent-sage-border: rgba(195, 164, 247, 0.34);
+
+  --accent-indigo: #b59df2;
+  --accent-indigo-soft: rgba(181, 157, 242, 0.16);
+  --accent-indigo-border: rgba(181, 157, 242, 0.34);
+
+  --accent-terracotta: #e9a6c0;
+  --accent-terracotta-soft: rgba(233, 166, 192, 0.16);
+  --accent-terracotta-border: rgba(233, 166, 192, 0.34);
+
+  --accent-olive: #9ad2ba;
+  --accent-olive-soft: rgba(154, 210, 186, 0.16);
+  --accent-olive-border: rgba(154, 210, 186, 0.34);
+
+  --accent-plum: #cfb8f8;
+  --accent-plum-soft: rgba(207, 184, 248, 0.16);
+  --accent-plum-border: rgba(207, 184, 248, 0.34);
+
+  --accent-gold: #e3c582;
+  --accent-silver: #d6d0e6;
 
   /* Brand & System States */
-  --accent-primary: var(--accent-sage);
-  --accent-primary-hover: #8ac4b3;
-  --accent-primary-soft: var(--accent-sage-soft);
+  --accent-primary: #b592f8;
+  --accent-primary-hover: #c5a7fa;
+  --accent-primary-soft: rgba(181, 146, 248, 0.17);
 
-  --status-success: #68b88c;
-  --status-success-soft: rgba(104, 184, 140, 0.14);
-  --status-warning: #d8a552;
-  --status-warning-soft: rgba(216, 165, 82, 0.14);
-  --status-danger: #de7878;
-  --status-danger-soft: rgba(222, 120, 120, 0.15);
+  --status-success: #9ad2ba;
+  --status-success-soft: rgba(154, 210, 186, 0.16);
+  --status-warning: #e3c582;
+  --status-warning-soft: rgba(227, 197, 130, 0.16);
+  --status-danger: #ec8fa4;
+  --status-danger-soft: rgba(236, 143, 164, 0.16);
 
-  /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+  /* Velvet Night Shadows + Soft Lilac-Gold Halo */
+  --shadow-xs: 0 2px 8px rgba(8, 5, 18, 0.34);
+  --shadow-sm: 0 8px 22px rgba(8, 5, 18, 0.44), 0 0 0 1px rgba(216, 200, 240, 0.06);
+  --shadow-md: 0 14px 36px rgba(8, 5, 18, 0.54), 0 0 22px rgba(139, 92, 246, 0.11);
+  --shadow-lg: 0 24px 64px rgba(6, 4, 15, 0.68), 0 0 30px rgba(139, 92, 246, 0.15);
+  --shadow-glow: 0 14px 36px rgba(139, 92, 246, 0.24), 0 0 0 1px rgba(227, 197, 130, 0.42);
 
   /* Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(118, 180, 162, 0.26);
+  --focus-ring: 0 0 0 3px rgba(181, 146, 248, 0.32);
+
+  /* Minimalist Inline Floral & Sparkle Corner Watermarks (Dark — Gold & Moonlight Silver) */
+  --floral-opacity: 0.44;
+  --sparkle-star-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 18 14' fill='none'%3E%3Ccircle cx='2.5' cy='7' r='1.1' fill='%23D6D0E6' opacity='0.85'/%3E%3Cpath d='M9 1.5 L10.3 5.7 L14.5 7 L10.3 8.3 L9 12.5 L7.7 8.3 L3.5 7 L7.7 5.7 Z' fill='%23E3C582'/%3E%3Ccircle cx='15.5' cy='7' r='1.1' fill='%23D6D0E6' opacity='0.85'/%3E%3C/svg%3E");
+  --bg-floral-top-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg opacity='0.72'%3E%3Cpath d='M352 12 C304 42, 268 92, 248 164 C241 188, 224 214, 204 232' stroke='%23D6D0E6' stroke-width='1.1' stroke-linecap='round' opacity='0.34'/%3E%3Cpath d='M308 58 C292 48, 276 52, 268 64 C282 72, 298 69, 308 58 Z' fill='%23B592F8' fill-opacity='0.14' stroke='%23D6D0E6' stroke-width='0.9' opacity='0.52'/%3E%3Cpath d='M286 92 C304 94, 316 106, 312 120 C296 118, 285 106, 286 92 Z' fill='%23B592F8' fill-opacity='0.12' stroke='%23D6D0E6' stroke-width='0.9' opacity='0.48'/%3E%3Cpath d='M267 122 C249 115, 234 123, 230 137 C246 142, 261 135, 267 122 Z' fill='%23E3C582' fill-opacity='0.1' stroke='%23D6D0E6' stroke-width='0.85' opacity='0.44'/%3E%3Cpath d='M254 156 C272 161, 280 174, 273 187 C257 183, 249 170, 254 156 Z' fill='%23B592F8' fill-opacity='0.12' stroke='%23D6D0E6' stroke-width='0.85' opacity='0.4'/%3E%3Cpath d='M214 54 L216.2 61.8 L224 64 L216.2 66.2 L214 74 L211.8 66.2 L204 64 L211.8 61.8 Z' fill='%23E3C582' opacity='0.78'/%3E%3Cpath d='M324 168 L325.4 172.6 L330 174 L325.4 175.4 L324 180 L322.6 175.4 L318 174 L322.6 172.6 Z' fill='%23E3C582' opacity='0.68'/%3E%3Cpath d='M168 124 L169.1 127.9 L173 129 L169.1 130.1 L168 134 L166.9 130.1 L163 129 L166.9 127.9 Z' fill='%23D6D0E6' opacity='0.62'/%3E%3Ccircle cx='252' cy='38' r='2' fill='%23E3C582' opacity='0.65'/%3E%3Ccircle cx='336' cy='128' r='1.7' fill='%23D6D0E6' opacity='0.58'/%3E%3Ccircle cx='188' cy='178' r='1.8' fill='%23E3C582' opacity='0.52'/%3E%3C/g%3E%3C/svg%3E");
+  --bg-floral-bottom-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cg opacity='0.68'%3E%3Cpath d='M10 308 C52 276, 86 232, 108 168 C115 148, 128 128, 146 114' stroke='%23D6D0E6' stroke-width='1.05' stroke-linecap='round' opacity='0.32'/%3E%3Cpath d='M52 264 C68 272, 82 267, 88 254 C74 247, 59 251, 52 264 Z' fill='%23E9A6C0' fill-opacity='0.14' stroke='%23E9A6C0' stroke-width='0.85' opacity='0.48'/%3E%3Cpath d='M78 232 C61 226, 51 214, 56 201 C72 205, 81 218, 78 232 Z' fill='%23B592F8' fill-opacity='0.14' stroke='%23D6D0E6' stroke-width='0.85' opacity='0.46'/%3E%3Cpath d='M96 198 C112 202, 125 193, 127 180 C112 177, 100 185, 96 198 Z' fill='%23B592F8' fill-opacity='0.12' stroke='%23D6D0E6' stroke-width='0.85' opacity='0.42'/%3E%3Cpath d='M154 252 L156 259 L163 261 L156 263 L154 270 L152 263 L145 261 L152 259 Z' fill='%23E3C582' opacity='0.72'/%3E%3Cpath d='M44 148 L45.3 152.7 L50 154 L45.3 155.3 L44 160 L42.7 155.3 L38 154 L42.7 152.7 Z' fill='%23D6D0E6' opacity='0.6'/%3E%3Ccircle cx='128' cy='286' r='2' fill='%23E3C582' opacity='0.6'/%3E%3Ccircle cx='172' cy='198' r='1.6' fill='%23D6D0E6' opacity='0.52'/%3E%3C/g%3E%3C/svg%3E");
 }
