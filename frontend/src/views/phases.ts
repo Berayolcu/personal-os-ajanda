@@ -1,7 +1,7 @@
 /**
  * Modül 5: Faz & Dönem Yönetimi (Makro Planlayıcı)
- * Yatay zaman çizelgesi, dönem kartları, kalan/geçen gün ilerlemesi,
- * anında işaretlenebilir kilometre taşları ve faz ekleme/düzenleme modalı.
+ * Lila · Mor · Altın · Gümüş tasarım sistemiyle yatay dönem şeridi,
+ * inci cam faz kartları, kilometre taşları ve cam oluşturma/düzenleme modalı.
  */
 
 import { createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -14,13 +14,31 @@ import {
 import type { ViewCleanup } from '@/core/router';
 import { actions, getTodayIsoDate } from '@/core/store';
 
-const TONE_COLOR_MAP: Record<string, string> = {
-  sage: 'var(--accent-sage)',
-  indigo: 'var(--accent-indigo)',
-  terracotta: 'var(--accent-terracotta)',
-  olive: 'var(--accent-olive)',
-  plum: 'var(--accent-plum)',
+const CODE_BADGE_MAP: Record<string, string> = {
+  sage: 'badge-lilac',
+  indigo: 'badge--indigo',
+  terracotta: 'badge-rose',
+  olive: 'badge--olive',
+  plum: 'badge--plum',
 };
+
+const PHASE_GLOW_TONE_MAP: Record<string, string> = {
+  sage: 'lilac',
+  indigo: 'lilac',
+  terracotta: 'rose',
+  olive: 'mint',
+  plum: 'gold',
+};
+
+const EMPTY_FLORAL_SVG = `
+  <svg class="phase-empty__floral" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+    <path d="M170 8 C142 26, 122 54, 110 94" stroke="var(--purple-500)" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+    <path d="M142 32 C130 26, 119 29, 114 39 C125 45, 136 42, 142 32 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.9" opacity="0.65"/>
+    <path d="M126 58 C139 61, 146 70, 142 80 C130 78, 123 69, 126 58 Z" fill="var(--rose-soft)" stroke="var(--rose-400)" stroke-width="0.9" opacity="0.62"/>
+    <path d="M88 28 L90 34 L96 36 L90 38 L88 44 L86 38 L80 36 L86 34 Z" fill="var(--accent-gold)" opacity="0.72"/>
+    <circle cx="152" cy="98" r="2" fill="var(--accent-gold)" opacity="0.6"/>
+  </svg>
+`;
 
 function parseIsoDay(iso: string | null): Date | null {
   if (!iso) return null;
@@ -110,14 +128,14 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
 
     const p = editingPhase;
     modalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('compass', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>${p ? 'Fazı Düzenle' : 'Yeni Yaşam Fazı Oluştur'}</span>
           </div>
-          <button type="button" class="btn-icon" data-phase-modal-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-phase-modal-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
 
@@ -172,11 +190,11 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
               <div class="field-group">
                 <label class="field-label" for="pm-color">Renk Tonu</label>
                 <select id="pm-color" name="color_token" class="select">
-                  <option value="sage"${(p?.color_token ?? 'sage') === 'sage' ? ' selected' : ''}>Adaçayı (Reset)</option>
-                  <option value="indigo"${p?.color_token === 'indigo' ? ' selected' : ''}>İndigo (Akademik)</option>
-                  <option value="terracotta"${p?.color_token === 'terracotta' ? ' selected' : ''}>Toprak (Sosyal/Spor)</option>
-                  <option value="olive"${p?.color_token === 'olive' ? ' selected' : ''}>Zeytin (Denge)</option>
-                  <option value="plum"${p?.color_token === 'plum' ? ' selected' : ''}>Mürdüm (Zihin)</option>
+                  <option value="sage"${(p?.color_token ?? 'sage') === 'sage' ? ' selected' : ''}>Lila (Reset)</option>
+                  <option value="indigo"${p?.color_token === 'indigo' ? ' selected' : ''}>Lavanta Mor (Akademik)</option>
+                  <option value="terracotta"${p?.color_token === 'terracotta' ? ' selected' : ''}>Pudra Gül (Sosyal / Spor)</option>
+                  <option value="olive"${p?.color_token === 'olive' ? ' selected' : ''}>İnci Nane (Denge)</option>
+                  <option value="plum"${p?.color_token === 'plum' ? ' selected' : ''}>Mürdüm Lavanta (Zihin)</option>
                 </select>
               </div>
             </div>
@@ -212,8 +230,8 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
           <div class="modal__footer">
             <span class="field-label">Aktif faz üst bar ve günlük hedefleri belirler.</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-phase-modal-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm" ${isSavingModal ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm phase-pill-btn" data-phase-modal-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm phase-cta-btn glow-hover" ${isSavingModal ? 'disabled' : ''}>
                 ${isSavingModal ? 'Kaydediliyor...' : p ? 'Değişiklikleri Kaydet' : 'Faz Oluştur'}
               </button>
             </div>
@@ -231,16 +249,19 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 5 · Makro Planlayıcı</span>
-          <span class="badge badge--sage tabular-nums">${phases.length} Dönem</span>
+          <span class="badge-lilac">Modül 5 · Makro Planlayıcı</span>
+          <span class="badge-gold tabular-nums">${phases.length} Dönem</span>
         </div>
-        <h2 class="page-header__title">Faz & Dönem Yönetimi</h2>
+        <h2 class="page-header__title font-display phase-header__title">
+          <span>Faz & Dönem Yönetimi</span>
+          <span class="phase-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
           Hayatının mevcut dönemine göre günlük odak, uyku ve su hedeflerini tek hamlede uyarla; kilometre taşlarını adım adım takip et.
         </p>
       </div>
       <div class="page-header__actions">
-        <button type="button" class="btn btn-primary" data-phase-action="open-create">
+        <button type="button" class="btn btn-primary phase-cta-btn glow-hover" data-phase-action="open-create">
           ${iconSvg('plus', 15)}
           <span>Yeni Faz Ekle</span>
         </button>
@@ -250,7 +271,7 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
 
     if (isLoading && phases.length === 0) {
       const loadingCard = document.createElement('div');
-      loadingCard.className = 'card';
+      loadingCard.className = 'card surface-glass';
       loadingCard.appendChild(
         createEmptyState('Fazlar yükleniyor...', 'Dönem verileri FastAPI sunucusundan alınıyor.')
       );
@@ -260,10 +281,11 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
 
     if (phases.length === 0) {
       const emptyWrap = document.createElement('div');
-      emptyWrap.className = 'card';
+      emptyWrap.className = 'card surface-glass border-gold-soft phase-empty-card';
+      emptyWrap.innerHTML = EMPTY_FLORAL_SVG;
       const cta = document.createElement('button');
       cta.type = 'button';
-      cta.className = 'btn btn-primary btn-sm';
+      cta.className = 'btn btn-primary btn-sm phase-cta-btn glow-hover';
       cta.dataset.phaseAction = 'open-create';
       cta.textContent = '+ İlk Fazını Oluştur';
       emptyWrap.appendChild(
@@ -277,53 +299,56 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
       return;
     }
 
-    // 1. Yatay Zaman Çizelgesi
+    // 1. Yatay Dönem Şeridi (Timeline Strip)
     const timeline = document.createElement('section');
     timeline.className = 'phase-timeline';
     timeline.setAttribute('aria-label', 'Dönem zaman çizelgesi');
     timeline.innerHTML = phases
       .map((phase, index) => {
-        const tone = TONE_COLOR_MAP[phase.color_token] ?? 'var(--accent-sage)';
+        const codeBadge = CODE_BADGE_MAP[phase.color_token] ?? 'badge-lilac';
         const progress = computePhaseProgress(phase);
         const doneMilestones = phase.milestones.filter((m) => m.is_completed).length;
         return `
-          <div class="phase-timeline__node${phase.is_active ? ' phase-timeline__node--active' : ''}">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span class="font-mono" style="font-size:11px;color:${tone};font-weight:600;">
+          <article class="phase-timeline__node surface-glass glow-hover${
+            phase.is_active ? ' phase-timeline__node--active border-gold-soft' : ''
+          }">
+            <div class="phase-timeline__top">
+              <span class="${codeBadge} font-mono" style="font-size:10.5px;">
                 0${index + 1} · ${escapeHtml(phase.code)}
               </span>
               ${
                 phase.is_active
-                  ? '<span class="badge badge--sage"><span class="dot"></span>Aktif</span>'
-                  : `<span style="font-size:11px;color:var(--text-muted);">${escapeHtml(progress.durationLabel)}</span>`
+                  ? '<span class="badge-gold"><span>✦</span><span>Aktif</span></span>'
+                  : `<span class="badge-silver tabular-nums">${escapeHtml(progress.durationLabel)}</span>`
               }
             </div>
-            <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">
+            <div class="phase-timeline__name font-display">
               ${escapeHtml(phase.name)}
             </div>
-            <div style="font-size:11.5px;color:var(--text-muted);" class="tabular-nums">
+            <div class="phase-timeline__range tabular-nums">
               ${escapeHtml(formatShortRange(phase.start_date, phase.end_date))}
             </div>
             <div class="phase-timeline__bar">
-              <div class="progress-fill" style="width:${progress.percent}%;background:${tone};"></div>
+              <div class="phase-progress-fill" style="width:${progress.percent}%;"></div>
             </div>
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);" class="tabular-nums">
+            <div class="phase-timeline__meta tabular-nums">
               <span>${escapeHtml(progress.statusText)}</span>
               <span>${doneMilestones}/${phase.milestones.length} hedef</span>
             </div>
-          </div>
+          </article>
         `;
       })
       .join('');
     container.appendChild(timeline);
 
-    // 2. Faz Kartları Grid'i
+    // 2. Dönem Kartları Grid'i
     const grid = document.createElement('section');
     grid.className = 'phase-grid';
 
     grid.innerHTML = phases
       .map((phase) => {
-        const tone = TONE_COLOR_MAP[phase.color_token] ?? 'var(--accent-sage)';
+        const codeBadge = CODE_BADGE_MAP[phase.color_token] ?? 'badge-lilac';
+        const glowTone = PHASE_GLOW_TONE_MAP[phase.color_token] ?? 'lilac';
         const progress = computePhaseProgress(phase);
         const milestonesHtml =
           phase.milestones.length > 0
@@ -333,8 +358,7 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
                 <div class="milestone-row${m.is_completed ? ' milestone-row--done' : ''}">
                   <button
                     type="button"
-                    class="check-btn${m.is_completed ? ' check-btn--checked' : ''}"
-                    style="width:17px;height:17px;"
+                    class="check-btn milestone-check-btn${m.is_completed ? ' check-btn--checked milestone-check-btn--checked' : ''}"
                     data-toggle-milestone="${m.id}"
                     aria-label="Kilometre taşını işaretle"
                   >
@@ -344,14 +368,13 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
                     <div>${escapeHtml(m.title)}</div>
                     ${
                       m.due_date
-                        ? `<div class="tabular-nums" style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">Hedef: ${escapeHtml(m.due_date)}</div>`
+                        ? `<div class="tabular-nums milestone-row__date">Hedef: ${escapeHtml(m.due_date)}</div>`
                         : ''
                     }
                   </div>
                   <button
                     type="button"
-                    class="btn-icon"
-                    style="width:24px;height:24px;"
+                    class="btn-icon milestone-row__del"
                     data-delete-milestone="${m.id}"
                     title="Kilometre taşını sil"
                     aria-label="Kilometre taşını sil"
@@ -362,97 +385,114 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
               `
                 )
                 .join('')
-            : `<p style="font-size:var(--text-xs);color:var(--text-muted);padding:6px 2px;">Henüz kilometre taşı eklenmemiş.</p>`;
+            : `<p class="milestone-empty-note">Henüz kilometre taşı eklenmemiş — aşağıdan ilk adımını yazabilirsin.</p>`;
 
         return `
-          <article class="card phase-card">
-            <div class="phase-card__accent" style="background:${tone};"></div>
-            <div class="card__header">
+          <article class="card surface-glass phase-card phase-card--glow-${glowTone} glow-hover${
+            phase.is_active ? ' phase-card--active border-gold-soft' : ''
+          }">
+            <div class="phase-card__accent"></div>
+            <div class="card__header phase-card__header">
               <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                  <span class="badge badge--${escapeHtml(phase.color_token)}">${escapeHtml(phase.code)}</span>
+                <div class="phase-card__badges">
+                  <span class="${codeBadge} font-mono">${escapeHtml(phase.code)}</span>
                   ${
                     phase.is_active
-                      ? '<span class="badge badge--sage"><span class="dot"></span>Aktif Dönem</span>'
+                      ? '<span class="badge-gold"><span>✦</span><span>Aktif Dönem</span></span>'
                       : ''
                   }
                 </div>
-                <h3 class="card__title">${escapeHtml(phase.name)}</h3>
+                <h3 class="card__title font-display phase-card__title">${escapeHtml(phase.name)}</h3>
                 <p class="card__subtitle tabular-nums">
                   ${escapeHtml(formatShortRange(phase.start_date, phase.end_date))}
                 </p>
               </div>
-              <div style="display:flex;align-items:center;gap:2px;">
-                <button type="button" class="btn-icon" data-edit-phase="${phase.id}" title="Düzenle" aria-label="Fazı düzenle">
+              <div class="phase-card__tools">
+                <button type="button" class="btn-icon phase-tool-btn" data-edit-phase="${phase.id}" title="Düzenle" aria-label="Fazı düzenle">
                   ${iconSvg('edit', 14)}
                 </button>
-                <button type="button" class="btn-icon" data-delete-phase="${phase.id}" title="Sil" aria-label="Fazı sil">
+                <button type="button" class="btn-icon phase-tool-btn" data-delete-phase="${phase.id}" title="Sil" aria-label="Fazı sil">
                   ${iconSvg('trash', 14)}
                 </button>
               </div>
             </div>
 
-            <div class="card__body">
+            <div class="card__body phase-card__body">
               ${
                 phase.description
-                  ? `<p style="font-size:var(--text-xs);color:var(--text-secondary);margin-bottom:12px;">${escapeHtml(phase.description)}</p>`
+                  ? `<p class="phase-card__desc">${escapeHtml(phase.description)}</p>`
                   : ''
               }
 
-              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-bottom:6px;" class="tabular-nums">
+              <div class="phase-progress-meta tabular-nums">
                 <span>${escapeHtml(progress.statusText)}</span>
-                <strong>%${progress.percent}</strong>
+                <span class="badge-silver">%${progress.percent}</span>
               </div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${progress.percent}%;background:${tone};"></div>
+              <div class="phase-progress-track">
+                <div class="phase-progress-fill" style="width:${progress.percent}%;"></div>
               </div>
 
               <div class="phase-card__targets">
                 <div class="phase-target-pill">
-                  <span class="phase-target-pill__label">Günlük Odak</span>
-                  <span class="phase-target-pill__val tabular-nums">${phase.target_focus_hours_daily} saat</span>
+                  <span class="phase-target-pill__label">
+                    <span class="phase-target-pill__icon">${iconSvg('clock', 12)}</span>
+                    <span>Günlük Odak</span>
+                  </span>
+                  <span class="phase-target-pill__val font-display tabular-nums">${phase.target_focus_hours_daily} saat</span>
                 </div>
                 <div class="phase-target-pill">
-                  <span class="phase-target-pill__label">Uyku Hedefi</span>
-                  <span class="phase-target-pill__val tabular-nums">${phase.target_sleep_hours} saat</span>
+                  <span class="phase-target-pill__label">
+                    <span class="phase-target-pill__icon">${iconSvg('moon', 12)}</span>
+                    <span>Uyku Hedefi</span>
+                  </span>
+                  <span class="phase-target-pill__val font-display tabular-nums">${phase.target_sleep_hours} saat</span>
                 </div>
                 <div class="phase-target-pill">
-                  <span class="phase-target-pill__label">Su Hedefi</span>
-                  <span class="phase-target-pill__val tabular-nums">${phase.target_water_ml} ml</span>
+                  <span class="phase-target-pill__label">
+                    <span class="phase-target-pill__icon">${iconSvg('droplet', 12)}</span>
+                    <span>Su Hedefi</span>
+                  </span>
+                  <span class="phase-target-pill__val font-display tabular-nums">${phase.target_water_ml} ml</span>
                 </div>
                 <div class="phase-target-pill">
-                  <span class="phase-target-pill__label">Kalori</span>
-                  <span class="phase-target-pill__val tabular-nums">${phase.target_calories} kcal</span>
+                  <span class="phase-target-pill__label">
+                    <span class="phase-target-pill__icon">${iconSvg('sparkles', 12)}</span>
+                    <span>Kalori</span>
+                  </span>
+                  <span class="phase-target-pill__val font-display tabular-nums">${phase.target_calories} kcal</span>
                 </div>
               </div>
 
+              <div class="sparkle-divider phase-card__divider" aria-hidden="true"></div>
+
               <div>
-                <div style="font-size:11.5px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">
-                  Kilometre Taşları
+                <div class="phase-milestones-head">
+                  <span class="phase-milestones-label">Kilometre Taşları</span>
+                  <span class="badge-lilac tabular-nums">${phase.milestones.filter((m) => m.is_completed).length}/${phase.milestones.length}</span>
                 </div>
                 <div class="milestone-list">
                   ${milestonesHtml}
                 </div>
-                <form class="inline-add-form" data-add-milestone-form="${phase.id}">
+                <form class="inline-add-form phase-milestone-form" data-add-milestone-form="${phase.id}">
                   <input
                     type="text"
                     name="title"
-                    class="input"
+                    class="input phase-milestone-input"
                     placeholder="Yeni kilometre taşı ekle..."
                     autocomplete="off"
                     required
                   />
-                  <button type="submit" class="btn btn-secondary btn-sm">Ekle</button>
+                  <button type="submit" class="btn btn-secondary btn-sm phase-pill-btn">Ekle</button>
                 </form>
               </div>
             </div>
 
-            <div class="card__footer">
+            <div class="card__footer phase-card__footer">
               <span class="tabular-nums">${phase.milestones.filter((m) => m.is_completed).length}/${phase.milestones.length} kilometre taşı tamam</span>
               ${
                 phase.is_active
-                  ? '<span style="color:var(--accent-primary);font-weight:600;">Şu an aktif</span>'
-                  : `<button type="button" class="btn btn-primary btn-sm" data-activate-phase="${phase.id}">Aktif Yap</button>`
+                  ? '<span class="badge-gold">✦ Şu an aktif</span>'
+                  : `<button type="button" class="btn btn-sm phase-activate-btn glow-hover" data-activate-phase="${phase.id}">✦ Aktif Yap</button>`
               }
             </div>
           </article>

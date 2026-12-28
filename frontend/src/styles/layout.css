@@ -1462,40 +1462,132 @@
 }
 
 /* --------------------------------------------------------------------------
-   Modül 5: Faz & Dönem Yönetimi
+   Modül 5: Faz & Dönem Yönetimi — Lila · Mor · Altın · Gümüş Makro Planlayıcı
    -------------------------------------------------------------------------- */
+.phase-header__title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.phase-title-spark {
+  color: var(--accent-gold);
+  font-size: 1.08rem;
+}
+
+.phase-pill-btn {
+  border-radius: var(--radius-pill);
+}
+
+.phase-cta-btn {
+  border-radius: var(--radius-pill);
+  padding: 0 18px;
+  background: linear-gradient(
+    135deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 72%,
+    var(--gold-500) 128%
+  );
+  border: 1px solid rgba(243, 227, 184, 0.42);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.24);
+}
+
+.phase-empty-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-4);
+}
+
+.phase-empty__floral {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 175px;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
 .phase-timeline {
   display: flex;
   align-items: stretch;
-  gap: var(--space-3);
+  gap: var(--space-4);
   overflow-x: auto;
-  padding-bottom: var(--space-2);
+  padding: 4px 2px var(--space-3);
   margin-bottom: var(--space-6);
 }
 
 .phase-timeline__node {
-  flex: 1 0 220px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  flex: 1 0 240px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-silver-soft);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   position: relative;
+  overflow: hidden;
 }
 
 .phase-timeline__node--active {
-  border-color: var(--accent-primary);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(
+    135deg,
+    var(--bg-glass) 0%,
+    var(--lilac-100) 64%,
+    var(--gold-soft) 100%
+  );
+  border-color: var(--border-gold-soft);
+  box-shadow: var(--shadow-glow);
 }
 
-.phase-timeline__bar {
-  height: 4px;
+.phase-timeline__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.phase-timeline__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.phase-timeline__range {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.phase-timeline__bar,
+.phase-progress-track {
+  height: 7px;
   border-radius: var(--radius-pill);
   width: 100%;
-  background: var(--bg-surface-hover);
+  background: var(--silver-soft);
+  border: 1px solid var(--border-subtle);
   overflow: hidden;
+}
+
+.phase-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 56%,
+    var(--gold-400) 100%
+  );
+  box-shadow: 0 0 10px rgba(201, 162, 91, 0.3);
+  transition: width var(--duration-slow) var(--ease-calm);
+}
+
+.phase-timeline__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
 .phase-grid {
@@ -1506,59 +1598,210 @@
 }
 
 .phase-card {
+  position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--border-silver-soft);
+}
+
+.phase-card::before {
+  content: "";
+  position: absolute;
+  top: -36px;
+  right: -32px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.62;
+  z-index: 0;
+}
+
+.phase-card--glow-lilac::before {
+  background: radial-gradient(circle, var(--lilac-200) 0%, transparent 72%);
+}
+
+.phase-card--glow-rose::before {
+  background: radial-gradient(circle, var(--rose-soft) 0%, transparent 72%);
+}
+
+.phase-card--glow-mint::before {
+  background: radial-gradient(circle, var(--cat-nutrition-soft) 0%, transparent 72%);
+}
+
+.phase-card--glow-gold::before {
+  background: radial-gradient(circle, var(--gold-soft) 0%, transparent 72%);
+}
+
+.phase-card--active {
+  border-color: var(--border-gold-soft);
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(223, 196, 142, 0.24);
 }
 
 .phase-card__accent {
-  height: 4px;
+  height: 3px;
   width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--lilac-300) 0%,
+    var(--purple-500) 50%,
+    var(--gold-400) 100%
+  );
+  opacity: 0.72;
+}
+
+.phase-card--active .phase-card__accent {
+  height: 4px;
+  opacity: 1;
+}
+
+.phase-card__header,
+.phase-card__body,
+.phase-card__footer {
+  position: relative;
+  z-index: 1;
+}
+
+.phase-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.phase-card__title {
+  font-size: 1.12rem;
+  line-height: 1.28;
+}
+
+.phase-card__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.phase-tool-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+
+.phase-tool-btn:hover {
+  border-color: var(--border-silver-soft);
+  background: var(--bg-surface-hover);
+  color: var(--accent-primary);
+}
+
+.phase-card__desc {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: var(--leading-normal);
+  margin-bottom: 14px;
+}
+
+.phase-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
 }
 
 .phase-card__targets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: var(--space-4) 0;
+  gap: 9px;
+  margin: var(--space-4) 0 0;
 }
 
 .phase-target-pill {
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface-subtle);
-  border: 1px solid var(--border-subtle);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-silver-soft);
+  box-shadow: inset 0 1px 0 var(--inner-sheen);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  transition: border-color var(--duration-fast) var(--ease-snappy);
+}
+
+.phase-target-pill:hover {
+  border-color: var(--border-gold-soft);
 }
 
 .phase-target-pill__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 11px;
   color: var(--text-muted);
 }
 
+.phase-target-pill__icon {
+  color: var(--accent-gold);
+  display: grid;
+  place-items: center;
+}
+
 .phase-target-pill__val {
-  font-size: var(--text-sm);
+  font-size: 1.02rem;
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
+}
+
+.phase-card__divider {
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.phase-milestones-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.phase-milestones-label {
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  color: var(--silver-600);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
 }
 
 .milestone-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   margin-top: var(--space-2);
 }
 
 .milestone-row {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
   background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
   font-size: var(--text-xs);
+  transition: border-color var(--duration-fast) var(--ease-snappy),
+    opacity var(--duration-base) var(--ease-calm),
+    background-color var(--duration-fast) var(--ease-snappy);
+}
+
+.milestone-row:hover {
+  border-color: var(--border-gold-soft);
+  background: var(--bg-surface-hover);
+}
+
+.milestone-row--done {
+  opacity: 0.62;
 }
 
 .milestone-row--done .milestone-row__title {
@@ -1566,10 +1809,66 @@
   color: var(--text-muted);
 }
 
+.milestone-check-btn {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  margin-top: 1px;
+}
+
+.milestone-check-btn--checked {
+  background: linear-gradient(135deg, var(--purple-500) 0%, var(--gold-500) 100%);
+  border-color: var(--border-gold-soft);
+  box-shadow: 0 2px 8px rgba(201, 162, 91, 0.28);
+}
+
 .milestone-row__title {
   flex: 1;
   color: var(--text-primary);
-  line-height: 1.4;
+  line-height: 1.42;
+}
+
+.milestone-row__date {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.milestone-row__del {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.milestone-empty-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  padding: 8px 4px;
+}
+
+.phase-milestone-input {
+  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+}
+
+.phase-activate-btn {
+  border-radius: var(--radius-pill);
+  padding: 0 14px;
+  background: linear-gradient(
+    135deg,
+    var(--lilac-200) 0%,
+    var(--gold-soft) 100%
+  );
+  color: var(--text-primary);
+  border: 1px solid var(--border-gold-soft);
+  font-weight: var(--weight-semibold);
+}
+
+.phase-activate-btn:hover {
+  background: var(--gradient-lilac);
+  color: var(--text-inverse);
+  border-color: var(--border-gold-soft);
 }
 
 .inline-add-form {
@@ -1582,6 +1881,11 @@
 .inline-add-form .input {
   padding: 7px 10px;
   font-size: var(--text-xs);
+}
+
+.phase-milestone-form .phase-milestone-input {
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
 }
 
 /* --------------------------------------------------------------------------
