@@ -811,6 +811,30 @@ export interface ImportBackupResponse {
   message: string;
 }
 
+export interface BackupFileItem {
+  filename: string;
+  backup_date: string;
+  size_bytes: number;
+  size_human: string;
+  created_at: string;
+  is_manual: boolean;
+}
+
+export interface BackupListResponse {
+  backup_dir: string;
+  retention_days: number;
+  total_count: number;
+  total_size_bytes: number;
+  backups: BackupFileItem[];
+}
+
+export interface BackupRunResponse {
+  status: 'created' | 'already_exists' | 'skipped';
+  backup: BackupFileItem | null;
+  pruned_count: number;
+  message: string;
+}
+
 export interface OverviewResponse {
   target_date: string;
   active_phase: Phase | null;
@@ -912,6 +936,9 @@ export function getApiBaseUrl(): string {
 export function getSwaggerDocsUrl(): string {
   if (DEFAULT_API_BASE.startsWith('http://') || DEFAULT_API_BASE.startsWith('https://')) {
     return `${DEFAULT_API_BASE.replace(/\/api\/v1$/, '')}/docs`;
+  }
+  if (typeof window !== 'undefined' && window.location.port !== '5173') {
+    return `${window.location.origin}/docs`;
   }
   return 'http://127.0.0.1:8000/docs';
 }
@@ -1286,6 +1313,10 @@ export const personalOsApi = {
     backup: { schema_version?: number; data: Record<string, Array<Record<string, unknown>>> }
   ): Promise<ImportBackupResponse> =>
     apiClient.post<ImportBackupResponse>('/system/import', backup),
+  listDailyBackups: (): Promise<BackupListResponse> =>
+    apiClient.get<BackupListResponse>('/system/backups'),
+  createDailyBackupNow: (): Promise<BackupRunResponse> =>
+    apiClient.post<BackupRunResponse>('/system/backups/now'),
 
   // Hızlı Aksiyonlar
   addWater: (targetDate: string, deltaMl = 250): Promise<WaterAddResponse> =>

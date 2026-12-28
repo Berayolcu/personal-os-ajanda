@@ -155,3 +155,30 @@ class ImportBackupResponse(BaseModel):
     restored_counts: dict[str, int]
     total_records: int
     message: str
+
+
+# ---------------------------------------------------------------------------
+# Faz 6: Automated Daily SQLite Backups (30-Day Retention)
+# ---------------------------------------------------------------------------
+class BackupFileItem(BaseModel):
+    filename: str
+    backup_date: str
+    size_bytes: int
+    size_human: str
+    created_at: datetime
+    is_manual: bool = False
+
+
+class BackupListResponse(BaseModel):
+    backup_dir: str
+    retention_days: int
+    total_count: int
+    total_size_bytes: int
+    backups: list[BackupFileItem]
+
+
+class BackupRunResponse(BaseModel):
+    status: Literal["created", "already_exists", "skipped"]
+    backup: Optional[BackupFileItem] = None
+    pruned_count: int = 0
+    message: str

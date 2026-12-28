@@ -76,6 +76,26 @@ npm run build
 
 ---
 
+## Masaüstü Uygulaması Olarak Kullanım (macOS Offline Mod)
+
+Personal OS, M1/Apple Silicon MacBook'larda **tamamen offline**, `npm run dev` gerektirmeden tek bir Python süreci ve native macOS WebKit penceresiyle çalışır:
+
+### Tek Tıkla Açılış (`ResetOS.command`)
+1. Kurulum adımlarında `backend/.venv` içine bağımlılıkları (`pip install -r requirements.txt`) yükleyin ve tek seferlik `cd frontend && npm install && npm run build` komutunu çalıştırın.
+2. Proje kök dizinindeki **`ResetOS.command`** dosyasına çift tıklayın (ilk açılışta macOS Gatekeeper sorarsa *Sağ Tık → Aç* seçebilirsiniz).
+3. `desktop.py`, `127.0.0.1` üzerinde boş bir portta FastAPI sunucusunu (statik `frontend/dist` arayüzüyle birlikte) başlatır, günlük yedeği alır ve **"ResetOS — Personal OS"** penceresini açar. Pencere kapatıldığında arka plan sunucusu temizce kapanır.
+
+### Dock veya Masaüstüne Sabitleme İpucu
+- **Masaüstü kısayolu:** Finder'da `ResetOS.command` dosyasına sağ tıklayıp **"Takma Ad Oluştur (Make Alias)"** deyin ve oluşan kısayolu Masaüstüne sürükleyin (adını `ResetOS` yapabilirsiniz).
+- **Dock'a ekleme:** `ResetOS.command` dosyasını (veya takma adını) Dock'un sağ tarafındaki (Çöp Kutusu'nun solundaki) dosya/klasör bölümüne sürükleyip bırakın — tek tıkla açılır.
+
+### Otomatik Günlük Yedekleme (30 Günlük Koruma)
+- Uygulama her açıldığında SQLite'ın WAL uyumlu çevrimiçi `backup()` API'si ile aktif veritabanı otomatik olarak `backups/personal_os_YYYY-MM-DD.db` dosyasına kopyalanır (günde bir kez, idempotent).
+- **30 günden eski** yedekler disk dolmasını önlemek için otomatik temizlenir.
+- **Yedek & Ayarlar (M20)** ekranındaki **"Otomatik Günlük Yedekler"** bölümünden mevcut `.db` yedeklerini görebilir veya **"Şimdi Yedek Al"** butonuyla anlık kopya oluşturabilirsiniz.
+
+---
+
 ## Öne Çıkan Özellikler ve Kısayollar
 
 - **`⌘K` / `Ctrl+K`:** Her ekrandan Hızlı Kayıt Ekleme (Görev, Çalışma, Su/Spor, Mental Not)

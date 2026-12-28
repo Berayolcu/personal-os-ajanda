@@ -10,13 +10,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.schemas import (
+    BackupListResponse,
     BackupPayload,
+    BackupRunResponse,
     ImportBackupRequest,
     ImportBackupResponse,
     UserPreferencesRead,
     UserPreferencesUpdate,
 )
-from app.services import settings_service
+from app.services import backup_service, settings_service
 
 router = APIRouter(prefix="/system", tags=["System — Backup, Export & Preferences"])
 
@@ -96,3 +98,21 @@ def import_backup(
     db: Session = Depends(get_db),
 ) -> ImportBackupResponse:
     return settings_service.import_full_json(db, payload)
+
+
+@router.get(
+    "/backups",
+    response_model=BackupListResponse,
+    summary="Otomatik günlük SQLite yedeklerini listele (son 30 gün)",
+)
+def list_daily_backups() -> BackupListResponse:
+    return backup_service.list_backups()
+
+
+@router.post(
+    "/backups/now",
+    response_model=BackupRunResponse,
+    summary="Anlık güvenli SQLite yedeği al ve 30 günden eskileri temizle",
+)
+def run_backup_now() -> BackupRunResponse:
+    return backup_service.run_daily_backup(force=True)

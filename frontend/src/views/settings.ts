@@ -10,6 +10,7 @@ import {
   ApiError,
   getSwaggerDocsUrl,
   personalOsApi,
+  type BackupListResponse,
   type PomodoroPreset,
   type UserPreferences,
   type WeekdayKey,
@@ -70,6 +71,8 @@ export function renderSettingsView(container: HTMLElement): ViewCleanup {
   let isSavingPrefs = false;
   let isImporting = false;
   let isExportingJson = false;
+  let dailyBackups: BackupListResponse | null = null;
+  let isRunningBackupNow = false;
 
   const render = (): void => {
     container.innerHTML = '';
@@ -217,6 +220,51 @@ export function renderSettingsView(container: HTMLElement): ViewCleanup {
     backupBody.style.gap = '16px';
     backupBody.innerHTML = `
       <div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div>
+            <div class="field-label" style="margin-bottom:2px;">Otomatik Günlük Yedekler (SQLite · Son ${dailyBackups?.retention_days ?? 30} Gün)</div>
+            <div style="font-size:11.5px;color:var(--text-muted);" class="font-mono">
+              ${escapeHtml(dailyBackups?.backup_dir ?? 'personal-os/backups')}
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-set-action="backup-now"
+            ${isRunningBackupNow ? 'disabled' : ''}
+          >
+            ${iconSvg('database', 13)}
+            <span>${isRunningBackupNow ? 'Yedek Alınıyor...' : 'Şimdi Yedek Al'}</span>
+          </button>
+        </div>
+        ${
+          dailyBackups && dailyBackups.backups.length > 0
+            ? `
+          <div class="checklist" style="max-height:220px;overflow-y:auto;">
+            ${dailyBackups.backups
+              .map(
+                (b) => `
+              <div class="check-row" style="align-items:center;padding:8px 12px;">
+                <span style="color:var(--accent-sage);display:grid;place-items:center;">${iconSvg('database', 14)}</span>
+                <div class="check-row__content">
+                  <div class="check-row__title font-mono" style="font-size:var(--text-xs);">${escapeHtml(b.filename)}</div>
+                  <div class="check-row__meta">
+                    <span class="badge ${b.is_manual ? 'badge--indigo' : 'badge--sage'}">${b.is_manual ? 'Anlık Yedek' : 'Günlük Otomatik'}</span>
+                    <span class="tabular-nums">${escapeHtml(b.backup_date)}</span>
+                    <span class="tabular-nums">${escapeHtml(b.size_human)}</span>
+                  </div>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `
+            : `<p style="font-size:var(--text-xs);color:var(--text-muted);padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-surface-subtle);">Henüz alınmış günlük SQLite yedeği yok. Uygulama açılışında otomatik alınır veya "Şimdi Yedek Al" butonuna tıklayabilirsin.</p>`
+        }
+      </div>
+
+      <div style="border-top:1px solid var(--border-subtle);padding-top:16px;">
         <div class="field-label" style="margin-bottom:8px;">Tam Veritabanı Yedeği (JSON)</div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
           <button type="button" class="btn btn-primary" data-set-action="export-json" ${isExportingJson ? 'disabled' : ''}>
@@ -337,7 +385,12 @@ export function renderSettingsView(container: HTMLElement): ViewCleanup {
 
   const loadPreferences = async (): Promise<void> => {
     try {
-      prefs = await personalOsApi.getPreferences();
+      const [fetchedPrefs, fetchedBackups] = await Promise.all([
+        personalOsApi.getPreferences(),
+        personalOsApi.listDailyBackups(),
+      ]);
+      prefs = fetchedPrefs;
+      dailyBackups = fetchedBackups;
       store.setState({ preferences: prefs });
     } catch {
       // Keep local defaults if API offline
@@ -384,6 +437,25 @@ export function renderSettingsView(container: HTMLElement): ViewCleanup {
         enabled ? 'Sakin ve hafif tempo görünümü etkin.' : 'Standart plan temposuna dönüldü.'
       );
       render();
+      return;
+    }
+
+    if (action === 'backup-now') {
+      isRunningBackupNow = true;
+      render();
+      void personalOsApi
+        .createDailyBackupNow()
+        .then(async (res) => {
+          dailyBackups = await personalOsApi.listDailyBackups();
+          toast.success('SQLite yedeği alındı', res.message);
+        })
+        .catch(() =>
+          toast.error('Yedek alınamadı', 'Backend API sunucusu erişilebilir değil.')
+        )
+        .finally(() => {
+          isRunningBackupNow = false;
+          render();
+        });
       return;
     }
 

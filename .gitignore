@@ -19,6 +19,7 @@ ENV/
 *.sqlite
 *.sqlite3
 backend/data/
+backups/
 
 # Environment variables
 .env
