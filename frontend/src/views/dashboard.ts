@@ -1,6 +1,7 @@
 /**
- * Main Dashboard View (Modül 4) — Synced with Faz 2 (Modül 5–9) backend metrics,
- * live time-blocks preview, study focus totals, habit streaks, and exam radar.
+ * Modül 17: Ana Kontrol Paneli (Final Cilalama) & Modül 19: Akıllı Esneme Modu Şeridi
+ * Tek ekranda sakin "Günün Özeti": Aktif faz ilerleme çubuğu, Akıllı Esneme önerisi,
+ * 4'lü KPI şeridi, 2 sütunlu hızlı görünüm ve tek tık modül kısayolları.
  */
 
 import {
@@ -46,16 +47,21 @@ const BLOCK_SHORT_LABELS: Record<TimeBlock, string> = {
   anytime: 'Esnek',
 };
 
-function formatExamShortDate(isoDateTime: string): string {
-  const date = new Date(isoDateTime);
-  if (Number.isNaN(date.getTime())) return isoDateTime;
-  return new Intl.DateTimeFormat('tr-TR', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
+const QUICK_SHORTCUTS: ReadonlyArray<{ path: string; label: string; icon: string }> = [
+  { path: '/phases', label: 'Fazlar', icon: 'compass' },
+  { path: '/agenda', label: 'Günlük Ajanda', icon: 'check-square' },
+  { path: '/academic', label: 'Akademik & Büt', icon: 'book' },
+  { path: '/focus', label: 'Odak Sayacı', icon: 'clock' },
+  { path: '/habits', label: 'Alışkanlıklar', icon: 'repeat' },
+  { path: '/workouts', label: 'Spor Planı', icon: 'activity' },
+  { path: '/nutrition', label: 'Beslenme & Su', icon: 'droplet' },
+  { path: '/biometrics', label: 'Uyku & Enerji', icon: 'moon' },
+  { path: '/mood', label: 'Ruh Hali', icon: 'heart' },
+  { path: '/social', label: 'Sosyal & Hobi', icon: 'users' },
+  { path: '/journal', label: 'Günlük', icon: 'feather' },
+  { path: '/analytics', label: 'Analitik', icon: 'bar-chart' },
+  { path: '/settings', label: 'Yedek & Ayarlar', icon: 'settings' },
+];
 
 export function renderDashboardView(
   container: HTMLElement,
@@ -67,16 +73,13 @@ export function renderDashboardView(
     const overview = state.overview;
     const metrics = overview?.metrics;
     const activePhase = state.activePhase;
+    const insights = overview?.insights;
 
     // 1. Editorial Page Header
     const header = document.createElement('header');
     header.className = 'page-header';
-
     const greeting = getTurkishGreeting();
     const formattedDate = formatTurkishDate(state.selectedDate, true);
-    const phaseDescription =
-      activePhase?.description ||
-      'Sakin ritim, zaman bloklu planlama, bütünleme odağı ve tutarlı rutinler için kişisel kontrol panelin.';
 
     header.innerHTML = `
       <div>
@@ -84,12 +87,22 @@ export function renderDashboardView(
           <span>${escapeHtml(formattedDate)}</span>
           ${
             activePhase
-              ? `<button type="button" class="badge badge--sage" data-dash-nav="/phases" title="Faz yönetimine git"><span class="dot"></span>${escapeHtml(activePhase.name)}</button>`
+              ? `<button type="button" class="badge badge--sage" data-dash-nav="/phases"><span class="dot"></span>${escapeHtml(activePhase.name)}</button>`
+              : ''
+          }
+          ${
+            state.flexMode
+              ? '<span class="badge badge--sage">🌿 Esneme Modu Aktif</span>'
               : ''
           }
         </div>
         <h2 class="page-header__title">${escapeHtml(greeting)}</h2>
-        <p class="page-header__subtitle">${escapeHtml(phaseDescription)}</p>
+        <p class="page-header__subtitle">
+          ${escapeHtml(
+            activePhase?.description ||
+              'Günün özeti: sakin ritim, zaman bloklu odak, fiziksel denge ve zihinsel berraklık.'
+          )}
+        </p>
       </div>
       <div class="page-header__actions">
         <button type="button" class="btn btn-secondary" data-dash-nav="/focus">
@@ -104,7 +117,37 @@ export function renderDashboardView(
     `;
     container.appendChild(header);
 
-    // 2. Onboarding / Connection Banner
+    // 2. Aktif Faz İlerleme Şeridi (Modül 17)
+    if (activePhase) {
+      const phasePct = overview?.active_phase_progress_percent ?? 0;
+      const daysLeft = overview?.active_phase_days_remaining;
+      const phaseStrip = document.createElement('section');
+      phaseStrip.className = 'card dash-phase-strip';
+      phaseStrip.innerHTML = `
+        <div style="flex:1;min-width:220px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+            <span style="font-size:var(--text-xs);font-weight:600;color:var(--text-primary);">
+              Aktif Dönem: ${escapeHtml(activePhase.name)}
+            </span>
+            <span class="tabular-nums" style="font-size:var(--text-xs);color:var(--text-secondary);">
+              ${daysLeft != null ? `${daysLeft} gün kaldı · ` : ''}%${phasePct}
+            </span>
+          </div>
+          <div class="progress-track" style="height:6px;">
+            <div class="progress-fill" style="width:${phasePct}%;background:var(--accent-${escapeHtml(activePhase.color_token)});"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" data-dash-nav="/phases">Fazları Yönet →</button>
+          <button type="button" class="btn ${state.flexMode ? 'btn-primary' : 'btn-ghost'} btn-sm" data-dash-action="toggle-flex">
+            🌿 ${state.flexMode ? 'Esneme Açık' : 'Esneme Modu'}
+          </button>
+        </div>
+      `;
+      container.appendChild(phaseStrip);
+    }
+
+    // 3. Seed / Offline veya Akıllı Esneme Modu Öneri Şeridi (Modül 19)
     if (state.backendOnline === true && overview && !overview.is_seeded) {
       const seedBanner = document.createElement('div');
       seedBanner.className = 'notice-banner';
@@ -112,7 +155,7 @@ export function renderDashboardView(
         <div>
           <div class="notice-banner__title">Veritabanı hazır — henüz kayıt yok</div>
           <div class="notice-banner__text">
-            3 ana yaşam fazı, 3 bütünleme dersi, konu listeleri, zaman bloklu görevler ve alışkanlık serilerini tek tıkla yükleyebilirsin.
+            3 dönem, büt dersleri, 14 günlük uyku/ruh hali/spor kayıtları ve sosyal planları tek tıkla yükleyebilirsin.
           </div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-dash-action="seed">
@@ -130,33 +173,67 @@ export function renderDashboardView(
         <div>
           <div class="notice-banner__title">Backend API çevrimdışı (Önizleme Modu)</div>
           <div class="notice-banner__text">
-            Canlı SQLite verilerini görmek için <code class="font-mono">backend/</code> klasöründe <code class="font-mono">python run.py</code> komutunu çalıştırın.
+            Canlı veriler için <code class="font-mono">backend/</code> klasöründe <code class="font-mono">python run.py</code> çalıştırın.
           </div>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" data-dash-action="refresh">
-          Tekrar Dene
-        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-dash-action="refresh">Tekrar Dene</button>
       `;
       container.appendChild(offlineBanner);
+    } else if (state.flexMode || insights?.suggest_flex_mode || (insights && insights.recommendations.length > 0)) {
+      const topRec = insights?.recommendations[0];
+      const flexBanner = document.createElement('div');
+      flexBanner.className = `flex-banner${state.flexMode || !insights?.suggest_flex_mode ? ' flex-banner--active' : ''}`;
+      flexBanner.innerHTML = `
+        <div style="flex:1;min-width:240px;">
+          <div class="notice-banner__title">
+            ${
+              state.flexMode
+                ? '🌿 Esneme Modu Aktif — Bugün Hafif Tempo Günü'
+                : escapeHtml(topRec?.title ?? 'Akıllı Günlük Öneri')
+            }
+          </div>
+          <div class="notice-banner__text">
+            ${
+              state.flexMode
+                ? 'Büt bloklarını 25/5 veya 15/3 temposunda tutup yalnızca en önemli 1–2 göreve ve toparlanmaya odaklan.'
+                : escapeHtml(topRec?.message ?? '')
+            }
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${
+            topRec
+              ? `<button type="button" class="btn btn-secondary btn-sm" data-dash-nav="${escapeHtml(topRec.target_route)}">${escapeHtml(topRec.action_label)}</button>`
+              : ''
+          }
+          <button type="button" class="btn ${state.flexMode ? 'btn-secondary' : 'btn-primary'} btn-sm" data-dash-action="toggle-flex">
+            ${state.flexMode ? 'Normal Tempona Dön' : 'Esneme Modu (Hafiflet)'}
+          </button>
+        </div>
+      `;
+      container.appendChild(flexBanner);
     }
 
-    // 3. Four Live KPI Cards
+    // 4. 4'lü KPI Şeridi: Odak Süresi, Büt Geri Sayım, Su & Spor Durumu, Alışkanlık Serisi
     const kpiGrid = document.createElement('section');
     kpiGrid.className = 'kpi-grid';
-    kpiGrid.setAttribute('aria-label', 'Günlük özet metrikleri');
-
-    const tasksCompleted = metrics?.tasks_completed ?? 0;
-    const tasksTotal = metrics?.tasks_total ?? 0;
-    const taskPct = tasksTotal > 0 ? (tasksCompleted / tasksTotal) * 100 : 0;
+    kpiGrid.setAttribute('aria-label', 'Günün temel metrikleri');
 
     const studyMinutes = metrics?.study_minutes ?? 0;
     const weeklyStudyMinutes = metrics?.weekly_study_minutes ?? 0;
     const targetStudyMinutes = metrics?.target_study_minutes ?? 240;
     const studyPct = targetStudyMinutes > 0 ? (studyMinutes / targetStudyMinutes) * 100 : 0;
 
+    const nextExam = overview?.next_exam ?? overview?.upcoming_exams[0] ?? null;
+
     const waterMl = metrics?.water_ml ?? 0;
     const targetWaterMl = metrics?.target_water_ml ?? 2500;
-    const waterPct = targetWaterMl > 0 ? (waterMl / targetWaterMl) * 100 : 0;
+    const waterPct = metrics?.water_percent ?? 0;
+    const workoutLabel = metrics?.today_workout_completed
+      ? `Spor: Tamam (${metrics.workout_minutes} dk)`
+      : metrics?.today_workout_planned
+        ? `Planlı: ${metrics.today_workout_title ?? 'Full Body'}`
+        : 'Esnek / dinlenme günü';
 
     const habitsCompleted = metrics?.habits_completed ?? 0;
     const habitsTotal = metrics?.habits_total ?? 0;
@@ -173,110 +250,64 @@ export function renderDashboardView(
 
     kpiGrid.appendChild(
       createKpiCard({
-        label: 'Günlük Ajanda',
-        value: `${tasksCompleted}/${tasksTotal}`,
-        target: tasksTotal > 0 ? `%${Math.round(taskPct)}` : 'Blok bekliyor',
-        icon: 'check-square',
-        tone: 'sage',
-        progressPercent: taskPct,
-        footnote: `${overview?.time_blocks.filter((b) => b.total > 0).length ?? 0} aktif zaman bloğu`,
-      })
-    );
-
-    kpiGrid.appendChild(
-      createKpiCard({
-        label: 'Derin Odak',
+        label: 'Odak Süresi',
         value: `${studyMinutes} dk`,
         target: `/ ${targetStudyMinutes} dk`,
         icon: 'clock',
         tone: 'indigo',
         progressPercent: studyPct,
-        footnote: `Son 7 gün toplam: ${weeklyStudyMinutes} dk`,
+        footnote: `Haftalık toplam: ${weeklyStudyMinutes} dk`,
       })
     );
 
     kpiGrid.appendChild(
       createKpiCard({
-        label: 'Hidrasyon & Uyku',
-        value: `${(waterMl / 1000).toFixed(2)} L`,
-        target: `/ ${(targetWaterMl / 1000).toFixed(1)} L`,
+        label: 'Büt Geri Sayım',
+        value: nextExam
+          ? nextExam.days_remaining > 0
+            ? `${nextExam.days_remaining} gün`
+            : nextExam.days_remaining === 0
+              ? 'BUGÜN'
+              : 'Geçti'
+          : '—',
+        target: nextExam ? nextExam.course_code : 'Sınav yok',
+        icon: 'book',
+        tone: 'terracotta',
+        progressPercent: nextExam?.course_progress ?? 0,
+        footnote: nextExam
+          ? `${nextExam.course_name} · %${nextExam.course_progress} hazır`
+          : 'Yaklaşan sınav planlanmadı',
+      })
+    );
+
+    kpiGrid.appendChild(
+      createKpiCard({
+        label: 'Su & Spor Durumu',
+        value: `%${waterPct}`,
+        target: `${(waterMl / 1000).toFixed(2)} / ${(targetWaterMl / 1000).toFixed(1)} L`,
         icon: 'droplet',
         tone: 'olive',
         progressPercent: waterPct,
-        footnote:
-          metrics?.sleep_hours != null
-            ? `Uyku: ${metrics.sleep_hours} saat`
-            : `Hedef uyku: ${metrics?.target_sleep_hours ?? 7.5} s`,
+        footnote: workoutLabel,
         actionButton: addWaterBtn,
       })
     );
 
     kpiGrid.appendChild(
       createKpiCard({
-        label: 'Rutin & Seri',
-        value: `${habitsCompleted}/${habitsTotal}`,
-        target:
-          (metrics?.top_habit_streak ?? 0) > 0
-            ? `🔥 ${metrics?.top_habit_streak}g seri`
-            : 'Rutin açık',
+        label: 'Alışkanlık Serisi',
+        value: `🔥 ${metrics?.top_habit_streak ?? 0}g`,
+        target: `${habitsCompleted}/${habitsTotal} bugün`,
         icon: 'repeat',
-        tone: 'plum',
+        tone: 'sage',
         progressPercent: habitPct,
-        footnote:
-          metrics?.latest_mood_score != null
-            ? `Mental: ${metrics.latest_mood_score}/5 · Stres ${metrics.latest_stress_score ?? '-'}/5`
-            : 'Bugün mental check-in yok',
+        footnote: `Görevler: ${metrics?.tasks_completed ?? 0}/${metrics?.tasks_total ?? 0} tamam`,
       })
     );
 
     container.appendChild(kpiGrid);
 
-    // 4. Bugünün Zaman Blokları Önizlemesi (Modül 6 Senkronizasyonu)
-    const timeBlocks = overview?.time_blocks ?? [];
-    if (timeBlocks.length > 0) {
-      const blocksWrap = document.createElement('section');
-      blocksWrap.setAttribute('aria-label', 'Bugünün zaman blokları önizlemesi');
-      blocksWrap.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-          <span style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">
-            Bugünün Zaman Blokları Önizlemesi
-          </span>
-          <button type="button" class="btn btn-ghost btn-sm" data-dash-nav="/agenda">
-            Tüm Ajandayı Aç →
-          </button>
-        </div>
-        <div class="block-preview-grid">
-          ${timeBlocks
-            .map((b) => {
-              const bPct = b.total > 0 ? Math.round((b.completed / b.total) * 100) : 0;
-              return `
-                <button type="button" class="block-preview" data-dash-nav="/agenda">
-                  <div class="block-preview__top">
-                    <span class="block-preview__label">${escapeHtml(b.label)}</span>
-                    <span class="block-preview__count tabular-nums">${b.completed}/${b.total}</span>
-                  </div>
-                  <div class="progress-track" style="height:4px;">
-                    <div class="progress-fill" style="width:${bPct}%;background:var(--accent-primary);"></div>
-                  </div>
-                  <div class="block-preview__next">
-                    ${
-                      b.next_task_title
-                        ? escapeHtml(b.next_task_title)
-                        : b.total > 0
-                          ? 'Tüm görevler tamamlandı ✓'
-                          : 'Boş blok'
-                    }
-                  </div>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-      `;
-      container.appendChild(blocksWrap);
-    }
-
-    // 5. Bento Two-Column Workspace Grid
+    // 5. 2 Sütunlu Hızlı Görünüm
     const bento = document.createElement('div');
     bento.className = 'bento-grid';
 
@@ -286,177 +317,132 @@ export function renderDashboardView(
     const rightStack = document.createElement('div');
     rightStack.className = 'bento-stack';
 
-    // -- Card A: Today's Tasks --
-    const tasksListWrap = document.createElement('div');
+    // Sol 1: Bugünün Zaman Blokları Önizlemesi + Görev Kontrol Listesi
+    const agendaBody = document.createElement('div');
+    const timeBlocks = overview?.time_blocks ?? [];
+    const blocksMiniHtml =
+      timeBlocks.length > 0
+        ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-bottom:14px;">
+          ${timeBlocks
+            .map((b) => {
+              const bPct = b.total > 0 ? Math.round((b.completed / b.total) * 100) : 0;
+              return `
+                <button type="button" class="block-preview" style="padding:9px 11px;" data-dash-nav="/agenda">
+                  <div class="block-preview__top">
+                    <span class="block-preview__label">${escapeHtml(BLOCK_SHORT_LABELS[b.block] ?? b.label)}</span>
+                    <span class="block-preview__count tabular-nums">${b.completed}/${b.total}</span>
+                  </div>
+                  <div class="progress-track" style="height:4px;">
+                    <div class="progress-fill" style="width:${bPct}%;background:var(--accent-primary);"></div>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+        : '';
+
     const tasks = overview?.tasks ?? [];
     if (tasks.length === 0) {
-      const addTaskCta = document.createElement('button');
-      addTaskCta.type = 'button';
-      addTaskCta.className = 'btn btn-secondary btn-sm';
-      addTaskCta.dataset.dashAction = 'quick-add';
-      addTaskCta.textContent = '+ İlk görevi ekle';
-      tasksListWrap.appendChild(
+      agendaBody.innerHTML = blocksMiniHtml;
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn btn-secondary btn-sm';
+      addBtn.dataset.dashAction = 'quick-add';
+      addBtn.textContent = '+ İlk görevi ekle';
+      agendaBody.appendChild(
         createEmptyState(
-          'Bugün için açık görev bulunmuyor',
-          'Günlük Ajanda veya Hızlı Ekle (⌘K) üzerinden bugünün bloklarını planla.',
-          addTaskCta
+          'Bugün için açık görev yok',
+          'Hızlı Ekle (⌘K) veya Günlük Ajanda ile günün bloklarını oluştur.',
+          addBtn
         )
       );
     } else {
-      const list = document.createElement('div');
-      list.className = 'checklist';
-      list.innerHTML = tasks
-        .map((task) => {
-          const isDone = task.status === 'done';
-          const cat = CATEGORY_META[task.category] ?? CATEGORY_META.personal;
-          const blockLabel = BLOCK_SHORT_LABELS[task.time_block] ?? 'Esnek';
-          return `
-            <div class="check-row${isDone ? ' check-row--done' : ''}">
-              <button
-                type="button"
-                class="check-btn${isDone ? ' check-btn--checked' : ''}"
-                data-toggle-task="${task.id}"
-                aria-label="Görevi tamamlandı olarak işaretle"
-              >
-                ${isDone ? iconSvg('check', 12) : ''}
-              </button>
-              <div class="check-row__content">
-                <div class="check-row__title">${escapeHtml(task.title)}</div>
-                <div class="check-row__meta">
-                  <span class="badge ${cat.badge}">${cat.label}</span>
-                  <span class="badge badge--neutral">${blockLabel}</span>
-                  ${
-                    task.is_frog
-                      ? '<span class="badge badge--terracotta">Günün Odağı</span>'
-                      : ''
-                  }
-                  ${
-                    task.scheduled_time
-                      ? `<span class="tabular-nums">${escapeHtml(task.scheduled_time)}</span>`
-                      : ''
-                  }
-                  ${
-                    task.estimated_minutes
-                      ? `<span class="tabular-nums">${task.estimated_minutes} dk</span>`
-                      : ''
-                  }
+      agendaBody.innerHTML = `
+        ${blocksMiniHtml}
+        <div class="checklist">
+          ${tasks
+            .slice(0, 6)
+            .map((task) => {
+              const isDone = task.status === 'done';
+              const cat = CATEGORY_META[task.category] ?? CATEGORY_META.personal;
+              return `
+                <div class="check-row${isDone ? ' check-row--done' : ''}">
+                  <button
+                    type="button"
+                    class="check-btn${isDone ? ' check-btn--checked' : ''}"
+                    data-toggle-task="${task.id}"
+                    aria-label="Görevi tamamlandı işaretle"
+                  >
+                    ${isDone ? iconSvg('check', 12) : ''}
+                  </button>
+                  <div class="check-row__content">
+                    <div class="check-row__title">${escapeHtml(task.title)}</div>
+                    <div class="check-row__meta">
+                      <span class="badge ${cat.badge}">${cat.label}</span>
+                      <span class="badge badge--neutral">${BLOCK_SHORT_LABELS[task.time_block] ?? 'Esnek'}</span>
+                      ${task.is_frog ? '<span class="badge badge--terracotta">Günün Odağı</span>' : ''}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-      tasksListWrap.appendChild(list);
+              `;
+            })
+            .join('')}
+        </div>
+      `;
     }
 
-    const tasksHeaderBtn = document.createElement('button');
-    tasksHeaderBtn.type = 'button';
-    tasksHeaderBtn.className = 'btn btn-ghost btn-sm';
-    tasksHeaderBtn.textContent = 'Ajandaya Git →';
-    tasksHeaderBtn.addEventListener('click', () => onNavigate('/agenda'));
+    const agendaBtn = document.createElement('button');
+    agendaBtn.type = 'button';
+    agendaBtn.className = 'btn btn-ghost btn-sm';
+    agendaBtn.textContent = 'Ajandayı Aç →';
+    agendaBtn.addEventListener('click', () => onNavigate('/agenda'));
 
     leftStack.appendChild(
       createCard({
-        title: 'Günün Odağı & Görevler',
-        subtitle: 'Tamamlamak için kutucuğa tıkla · Bloklama için Günlük Ajanda',
-        headerAction: tasksHeaderBtn,
-        body: tasksListWrap,
+        title: 'Bugünün Zaman Blokları & Görevleri',
+        subtitle: `${metrics?.tasks_completed ?? 0}/${metrics?.tasks_total ?? 0} tamamlandı`,
+        headerAction: agendaBtn,
+        body: agendaBody,
       })
     );
 
-    // -- Card B: Academic (Büt) Radar --
-    const examWrap = document.createElement('div');
-    const exams = overview?.upcoming_exams ?? [];
-    if (exams.length === 0) {
-      examWrap.appendChild(
-        createEmptyState(
-          'Yaklaşan bütünleme veya sınav yok',
-          'Akademik & Büt modülünden ders ve sınav ekleyerek geri sayımı başlatabilirsin.'
-        )
-      );
-    } else {
-      const list = document.createElement('div');
-      list.className = 'checklist';
-      list.innerHTML = exams
-        .map((exam) => {
-          const daysText =
-            exam.days_remaining > 0
-              ? `${exam.days_remaining} gün`
-              : exam.days_remaining === 0
-                ? 'Bugün'
-                : `${Math.abs(exam.days_remaining)} gün önce`;
-          return `
-            <div class="exam-row">
-              <div class="exam-row__left">
-                <div class="exam-row__code">${escapeHtml(exam.course_code)} · %${exam.course_progress} hazır</div>
-                <div class="exam-row__title">${escapeHtml(exam.course_name)}</div>
-                <div class="progress-track" style="margin-top:8px;max-width:240px;">
-                  <div class="progress-fill" style="width:${exam.course_progress}%;background:var(--accent-indigo);"></div>
-                </div>
-              </div>
-              <div class="exam-row__countdown">
-                <div class="exam-row__days tabular-nums">${daysText}</div>
-                <div class="exam-row__date tabular-nums">${escapeHtml(formatExamShortDate(exam.exam_date))}</div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-      examWrap.appendChild(list);
-    }
-
-    const academicBtn = document.createElement('button');
-    academicBtn.type = 'button';
-    academicBtn.className = 'btn btn-ghost btn-sm';
-    academicBtn.textContent = 'Akademik & Büt →';
-    academicBtn.addEventListener('click', () => onNavigate('/academic'));
-
-    leftStack.appendChild(
-      createCard({
-        title: 'Akademik (Büt) Radarı',
-        subtitle: 'Yaklaşan sınavlar ve konu bazlı otomatik hazırlık yüzdesi',
-        headerAction: academicBtn,
-        body: examWrap,
-      })
-    );
-
-    // -- Card C: Daily Habits Pulse with Streaks --
-    const habitsWrap = document.createElement('div');
+    // Sol 2: Alışkanlık Nabzı
+    const habitsBody = document.createElement('div');
     const habits = overview?.habits ?? [];
     if (habits.length === 0) {
-      habitsWrap.appendChild(
-        createEmptyState(
-          'Aktif alışkanlık tanımlanmadı',
-          'Alışkanlıklar modülünden yeni rutin ekleyebilir veya örnek veriyi yükleyebilirsin.'
-        )
+      habitsBody.appendChild(
+        createEmptyState('Aktif alışkanlık yok', 'Alışkanlıklar ekranından günlük rutinlerini tanımlayabilirsin.')
       );
     } else {
-      const list = document.createElement('div');
-      list.className = 'checklist';
-      list.innerHTML = habits
-        .map(
-          (habit) => `
-          <div class="check-row${habit.is_completed_today ? ' check-row--done' : ''}" style="align-items:center;">
-            <button
-              type="button"
-              class="check-btn${habit.is_completed_today ? ' check-btn--checked' : ''}"
-              style="margin-top:0;"
-              data-toggle-habit="${habit.id}"
-              aria-label="${escapeHtml(habit.title)}"
-            >
-              ${habit.is_completed_today ? iconSvg('check', 12) : ''}
-            </button>
-            <div class="check-row__content">
-              <div class="check-row__title">${escapeHtml(habit.title)}</div>
+      habitsBody.innerHTML = `
+        <div class="checklist">
+          ${habits
+            .map(
+              (h) => `
+            <div class="check-row${h.is_completed_today ? ' check-row--done' : ''}" style="align-items:center;">
+              <button
+                type="button"
+                class="check-btn${h.is_completed_today ? ' check-btn--checked' : ''}"
+                style="margin-top:0;"
+                data-toggle-habit="${h.id}"
+              >
+                ${h.is_completed_today ? iconSvg('check', 12) : ''}
+              </button>
+              <div class="check-row__content">
+                <div class="check-row__title">${escapeHtml(h.title)}</div>
+              </div>
+              <span class="streak-badge tabular-nums${h.current_streak === 0 ? ' streak-badge--zero' : ''}" style="padding:2px 7px;font-size:11px;">
+                🔥 ${h.current_streak}
+              </span>
             </div>
-            <span class="streak-badge tabular-nums${habit.current_streak === 0 ? ' streak-badge--zero' : ''}" style="padding:2px 7px;font-size:11px;">
-              🔥 ${habit.current_streak}
-            </span>
-          </div>
-        `
-        )
-        .join('');
-      habitsWrap.appendChild(list);
+          `
+            )
+            .join('')}
+        </div>
+      `;
     }
 
     const habitsBtn = document.createElement('button');
@@ -465,71 +451,147 @@ export function renderDashboardView(
     habitsBtn.textContent = '7 Günlük Matris →';
     habitsBtn.addEventListener('click', () => onNavigate('/habits'));
 
-    rightStack.appendChild(
+    leftStack.appendChild(
       createCard({
-        title: 'Alışkanlık & Rutin Nabzı',
-        subtitle: 'Canlı seri (streak) göstergeli günlük tutarlılık adımları',
+        title: 'Günlük Rutin & Seri Nabzı',
+        subtitle: 'Tek tıkla check-in yap',
         headerAction: habitsBtn,
-        body: habitsWrap,
+        body: habitsBody,
       })
     );
 
-    // -- Card D: Mental & Journal Reflection --
-    const journalWrap = document.createElement('div');
-    const journal = overview?.latest_journal;
+    // Sağ 1: Hızlı Ruh Hali, Uyku & Enerji Özeti
     const mood = overview?.latest_mood;
+    const nextSocial = overview?.next_social_event;
+    const journal = overview?.latest_journal;
 
-    if (journal) {
-      journalWrap.innerHTML = `
-        <div class="reflection-box">
-          ${
-            journal.title
-              ? `<div style="font-size:var(--text-xs);font-weight:600;color:var(--accent-plum);margin-bottom:6px;">${escapeHtml(journal.title)}</div>`
-              : ''
-          }
-          <p class="reflection-box__quote">“${escapeHtml(journal.content)}”</p>
-          <div class="reflection-box__meta">
-            <span class="tabular-nums">${escapeHtml(journal.entry_date)}</span>
-            ${
-              journal.win_of_day
-                ? `<span>Kazanım: ${escapeHtml(journal.win_of_day)}</span>`
-                : ''
-            }
+    const wellbeingBody = document.createElement('div');
+    wellbeingBody.style.display = 'flex';
+    wellbeingBody.style.flexDirection = 'column';
+    wellbeingBody.style.gap = '10px';
+    wellbeingBody.innerHTML = `
+      <div class="exam-row" style="cursor:pointer;" data-dash-nav="/biometrics">
+        <div class="exam-row__left">
+          <div style="font-size:11px;font-weight:600;color:var(--accent-indigo);text-transform:uppercase;">Son Uyku & Enerji</div>
+          <div class="exam-row__title tabular-nums">
+            ${metrics?.sleep_hours != null ? `${metrics.sleep_hours} saat uyku` : 'Uyku kaydı bekliyor'}${
+              metrics?.sleep_quality != null ? ` · Kalite ${metrics.sleep_quality}/5` : ''
+            }${metrics?.biometric_energy_level != null ? ` · Enerji ${metrics.biometric_energy_level}/5` : ''}
           </div>
         </div>
-        ${
-          mood
-            ? `
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
-            <span class="badge badge--plum tabular-nums">Duygu ${mood.mood_score}/5</span>
-            <span class="badge badge--sage tabular-nums">Enerji ${mood.energy_score}/5</span>
-            <span class="badge badge--neutral tabular-nums">Stres ${mood.stress_score}/5</span>
-          </div>
-        `
-            : ''
-        }
-      `;
-    } else {
-      journalWrap.appendChild(
-        createEmptyState(
-          'Henüz bir günlük yansıması yok',
-          'Zihnini boşaltmak için ⌘K / Ctrl+K ile “Mental Not” sekmesinden kısa bir kayıt bırak.'
-        )
-      );
-    }
+        <span class="badge badge--indigo">M13 →</span>
+      </div>
 
-    const journalBtn = document.createElement('button');
-    journalBtn.type = 'button';
-    journalBtn.className = 'btn btn-ghost btn-sm';
-    journalBtn.textContent = 'Günlük →';
-    journalBtn.addEventListener('click', () => onNavigate('/journal'));
+      <div class="exam-row" style="cursor:pointer;" data-dash-nav="/mood">
+        <div class="exam-row__left">
+          <div style="font-size:11px;font-weight:600;color:var(--accent-plum);text-transform:uppercase;">Ruh Hali & Stres</div>
+          <div class="exam-row__title">
+            ${
+              mood
+                ? `${mood.mood_tag ? `${escapeHtml(mood.mood_tag)} · ` : ''}Ruh Hali ${mood.mood_score}/5 · Stres ${mood.stress_level ?? mood.stress_score}/5`
+                : 'Bugün henüz ruh hali check-in yok'
+            }
+          </div>
+          ${
+            mood?.good_thing_note
+              ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">İyi gelen: ${escapeHtml(mood.good_thing_note)}</div>`
+              : ''
+          }
+        </div>
+        <span class="badge badge--plum">M14 →</span>
+      </div>
+
+      <div class="exam-row" style="cursor:pointer;" data-dash-nav="/workouts">
+        <div class="exam-row__left">
+          <div style="font-size:11px;font-weight:600;color:var(--accent-terracotta);text-transform:uppercase;">Bugünün Sporu</div>
+          <div class="exam-row__title">${escapeHtml(metrics?.today_workout_title ?? 'Esnek / Aktif Dinlenme Günü')}</div>
+        </div>
+        <span class="badge ${metrics?.today_workout_completed ? 'badge--sage' : 'badge--terracotta'}">
+          ${metrics?.today_workout_completed ? 'Tamam ✓' : metrics?.today_workout_planned ? 'Planlı' : 'Açık'}
+        </span>
+      </div>
+    `;
+
+    const analyticsBtn = document.createElement('button');
+    analyticsBtn.type = 'button';
+    analyticsBtn.className = 'btn btn-ghost btn-sm';
+    analyticsBtn.textContent = 'Analitik →';
+    analyticsBtn.addEventListener('click', () => onNavigate('/analytics'));
 
     rightStack.appendChild(
       createCard({
-        title: 'Zihin & Yansıma',
-        subtitle: 'Apple Journal hissiyatlı sakin check-in özeti',
-        headerAction: journalBtn,
-        body: journalWrap,
+        title: 'Ruh Hali, Uyku & Beden Özeti',
+        subtitle: 'Fiziksel toparlanma ve zihin dengesi canlı göstergeleri',
+        headerAction: analyticsBtn,
+        body: wellbeingBody,
+      })
+    );
+
+    // Sağ 2: Yaklaşan Sosyal / Hobi Kartı + Son Günlük Satırı
+    const socialJournalBody = document.createElement('div');
+    socialJournalBody.style.display = 'flex';
+    socialJournalBody.style.flexDirection = 'column';
+    socialJournalBody.style.gap = '12px';
+
+    socialJournalBody.innerHTML = `
+      ${
+        nextSocial
+          ? `
+        <div class="exam-row" style="cursor:pointer;" data-dash-nav="/social">
+          <div class="exam-row__left">
+            <div style="font-size:11px;font-weight:600;color:var(--accent-terracotta);text-transform:uppercase;">
+              ${nextSocial.is_post_exam ? 'Büt Sonrası Ödül Planı' : 'Yaklaşan Sosyal / Hobi'}
+            </div>
+            <div class="exam-row__title">${escapeHtml(nextSocial.title)}</div>
+            <div class="tabular-nums" style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(nextSocial.event_date)}</div>
+          </div>
+          <span class="badge badge--terracotta tabular-nums">
+            ${nextSocial.days_remaining > 0 ? `${nextSocial.days_remaining} gün` : nextSocial.days_remaining === 0 ? 'Bugün' : 'Yakın'}
+          </span>
+        </div>
+      `
+          : `
+        <div class="exam-row" style="cursor:pointer;" data-dash-nav="/social">
+          <div class="exam-row__left">
+            <div style="font-size:11px;font-weight:600;color:var(--accent-terracotta);text-transform:uppercase;">Sosyal & Hobi</div>
+            <div class="exam-row__title">Büt sonrası bir buluşma veya hobi planla</div>
+          </div>
+          <span class="badge badge--terracotta">Planla →</span>
+        </div>
+      `
+      }
+      ${
+        journal
+          ? `
+        <div class="reflection-box">
+          ${
+            journal.title
+              ? `<div style="font-size:var(--text-xs);font-weight:600;color:var(--accent-plum);margin-bottom:5px;">${escapeHtml(journal.title)}</div>`
+              : ''
+          }
+          <p class="reflection-box__quote">“${escapeHtml(journal.content.slice(0, 200))}${journal.content.length > 200 ? '…' : ''}”</p>
+          <div class="reflection-box__meta">
+            <span class="tabular-nums">${escapeHtml(journal.entry_date)}</span>
+            <button type="button" class="system-strip__link" data-dash-nav="/journal">Günlüğü Aç →</button>
+          </div>
+        </div>
+      `
+          : ''
+      }
+    `;
+
+    const socialBtn = document.createElement('button');
+    socialBtn.type = 'button';
+    socialBtn.className = 'btn btn-ghost btn-sm';
+    socialBtn.textContent = 'Sosyal & Hobi →';
+    socialBtn.addEventListener('click', () => onNavigate('/social'));
+
+    rightStack.appendChild(
+      createCard({
+        title: 'Yaklaşan Sosyal / Hobi & Yansıma',
+        subtitle: 'Kendine ayırdığın zamanlar ve son günlük satırın',
+        headerAction: socialBtn,
+        body: socialJournalBody,
       })
     );
 
@@ -537,24 +599,34 @@ export function renderDashboardView(
     bento.appendChild(rightStack);
     container.appendChild(bento);
 
-    // 6. System Strip
+    // 6. Hızlı Modül Kısayolları
+    const shortcuts = document.createElement('nav');
+    shortcuts.className = 'shortcut-grid';
+    shortcuts.setAttribute('aria-label', 'Modül kısayolları');
+    shortcuts.innerHTML = QUICK_SHORTCUTS.map(
+      (s) => `
+      <button type="button" class="shortcut-pill" data-dash-nav="${s.path}">
+        ${iconSvg(s.icon, 13)}
+        <span>${escapeHtml(s.label)}</span>
+      </button>
+    `
+    ).join('');
+    container.appendChild(shortcuts);
+
+    // 7. Final 20/20 System Strip
     const strip = document.createElement('footer');
     strip.className = 'system-strip';
-    const tableCount = state.health?.tables.length ?? 14;
+    const tableCount = state.health?.tables.length ?? 16;
     const swaggerUrl = getSwaggerDocsUrl();
 
     strip.innerHTML = `
       <div class="system-strip__items">
-        <span><strong>Personal OS:</strong> Faz 1 + Faz 2 (Modül 1–9 aktif · 20 modül iskeleti)</span>
+        <span><strong>Personal OS v1.0:</strong> 20 / 20 Modül Aktif</span>
         <span class="tabular-nums">SQLite ORM: ${tableCount} tablo</span>
         <span>${state.backendOnline ? 'FastAPI Bağlı' : 'API Bekleniyor'}</span>
       </div>
       <div class="system-strip__items">
-        ${
-          state.backendOnline && overview?.is_seeded
-            ? `<button type="button" class="system-strip__link" data-dash-action="reseed">Örnek Veriyi Sıfırla</button>`
-            : ''
-        }
+        <button type="button" class="system-strip__link" data-dash-nav="/settings">Yedek & Ayarlar</button>
         <a href="${escapeHtml(swaggerUrl)}" target="_blank" rel="noopener noreferrer" class="system-strip__link" style="display:inline-flex;align-items:center;gap:4px;">
           <span>Swagger API Docs</span>
           ${iconSvg('external-link', 12)}
@@ -579,34 +651,29 @@ export function renderDashboardView(
       const action = actionEl.dataset.dashAction;
       if (action === 'quick-add') {
         actions.setQuickAddOpen(true);
+      } else if (action === 'toggle-flex') {
+        const enabled = actions.toggleFlexMode();
+        toast.info(
+          enabled ? 'Esneme Modu aktif edildi' : 'Esneme Modu kapatıldı',
+          enabled
+            ? 'Bugün hafifletilmiş sakin tempo modundasın.'
+            : 'Normal plan temposuna geri dönüldü.'
+        );
       } else if (action === 'refresh') {
         void actions.refreshOverview().then((ok) => {
-          if (ok) {
-            toast.info('Veriler güncellendi');
-          } else {
-            toast.warning(
-              'Sunucuya ulaşılamadı',
-              'Backend için python run.py komutunu çalıştırdığınızdan emin olun.'
-            );
-          }
+          if (ok) toast.info('Veriler güncellendi');
+          else toast.warning('Sunucuya ulaşılamadı', 'Backend için python run.py çalıştırın.');
         });
-      } else if (action === 'seed' || action === 'reseed') {
-        const force = action === 'reseed';
+      } else if (action === 'seed') {
         void actions
-          .seedStarterData(force)
+          .seedStarterData(false)
           .then((message) => toast.success('Başlangıç verileri hazır', message))
-          .catch(() =>
-            toast.error('Seed işlemi başarısız', 'Backend sunucusu erişilebilir değil.')
-          );
+          .catch(() => toast.error('Seed başarısız', 'Backend sunucusu erişilebilir değil.'));
       } else if (action === 'add-water') {
         void actions
           .incrementWater(250)
-          .then((waterMl) =>
-            toast.success('+250 ml su eklendi', `Bugünkü toplam: ${waterMl} ml`)
-          )
-          .catch(() =>
-            toast.error('Su kaydı güncellenemedi', 'API bağlantısını kontrol edin.')
-          );
+          .then((waterMl) => toast.success('+250 ml su eklendi', `Bugünkü toplam: ${waterMl} ml`))
+          .catch(() => toast.error('Su güncellenemedi', 'API bağlantısını kontrol edin.'));
       }
       return;
     }
@@ -617,9 +684,7 @@ export function renderDashboardView(
       if (Number.isFinite(taskId)) {
         void actions
           .toggleTask(taskId)
-          .catch(() =>
-            toast.error('Görev güncellenemedi', 'API bağlantısını kontrol edin.')
-          );
+          .catch(() => toast.error('Görev güncellenemedi', 'API bağlantısını kontrol edin.'));
       }
       return;
     }
@@ -630,9 +695,7 @@ export function renderDashboardView(
       if (Number.isFinite(habitId)) {
         void actions
           .toggleHabit(habitId)
-          .catch(() =>
-            toast.error('Alışkanlık güncellenemedi', 'API bağlantısını kontrol edin.')
-          );
+          .catch(() => toast.error('Alışkanlık güncellenemedi', 'API bağlantısını kontrol edin.'));
       }
     }
   };
@@ -645,7 +708,8 @@ export function renderDashboardView(
       next.overview !== prev.overview ||
       next.backendOnline !== prev.backendOnline ||
       next.selectedDate !== prev.selectedDate ||
-      next.activePhase !== prev.activePhase
+      next.activePhase !== prev.activePhase ||
+      next.flexMode !== prev.flexMode
     ) {
       render(next);
     }

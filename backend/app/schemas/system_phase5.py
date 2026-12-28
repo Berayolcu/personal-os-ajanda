@@ -1,0 +1,157 @@
+"""Pydantic v2 schemas for Analytics (M18), Smart Insights (M19), and Preferences/Export/Import (M20)."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, Field
+
+PomodoroPreset = Literal["50/10", "25/5", "15/3"]
+WeekdayKey = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+InsightSeverity = Literal["info", "gentle", "attention"]
+InsightActionType = Literal[
+    "flex_mode",
+    "brain_dump",
+    "workout",
+    "hydration",
+    "academic",
+    "celebrate",
+]
+
+
+# ---------------------------------------------------------------------------
+# Modül 18: Analytics Summary
+# ---------------------------------------------------------------------------
+class AnalyticsStudyDay(BaseModel):
+    date: date
+    day_short: str
+    day_number: int
+    minutes: int
+
+
+class AnalyticsCourseShare(BaseModel):
+    course_id: Optional[int] = None
+    course_code: str
+    course_name: str
+    color_token: str
+    total_minutes: int
+    percent: int
+
+
+class AnalyticsCorrelationPoint(BaseModel):
+    date: date
+    day_short: str
+    day_number: int
+    sleep_hours: Optional[float] = None
+    energy_level: Optional[int] = None
+    mood_score: Optional[int] = None
+    stress_level: Optional[int] = None
+
+
+class AnalyticsWorkoutTypeItem(BaseModel):
+    workout_type: str
+    label: str
+    count: int
+    total_minutes: int
+
+
+class AnalyticsWorkoutMetrics(BaseModel):
+    completed_count: int
+    planned_count: int
+    completion_rate: int
+    total_minutes: int
+    avg_rpe: Optional[float] = None
+    by_type: list[AnalyticsWorkoutTypeItem] = Field(default_factory=list)
+
+
+class AnalyticsConsistencyMetrics(BaseModel):
+    habit_completion_rate: int
+    habits_completed_total: int
+    habits_possible_total: int
+    hydration_target_rate: int
+    hydration_ok_days: int
+    avg_water_ml: int
+    target_water_ml: int
+
+
+class AnalyticsSummaryResponse(BaseModel):
+    days_count: int
+    start_date: date
+    end_date: date
+    total_study_minutes: int
+    avg_daily_study_minutes: int
+    study_series: list[AnalyticsStudyDay]
+    by_course: list[AnalyticsCourseShare]
+    workouts: AnalyticsWorkoutMetrics
+    correlation_series: list[AnalyticsCorrelationPoint]
+    avg_sleep_hours: Optional[float] = None
+    avg_energy_level: Optional[float] = None
+    avg_mood_score: Optional[float] = None
+    avg_stress_level: Optional[float] = None
+    consistency: AnalyticsConsistencyMetrics
+
+
+# ---------------------------------------------------------------------------
+# Modül 19: Smart Notifications & Flex Mode
+# ---------------------------------------------------------------------------
+class InsightRecommendation(BaseModel):
+    id: str
+    severity: InsightSeverity
+    action_type: InsightActionType
+    title: str
+    message: str
+    action_label: str
+    target_route: str
+
+
+class InsightsResponse(BaseModel):
+    target_date: date
+    suggest_flex_mode: bool
+    flex_reason: Optional[str] = None
+    summary_tone: Literal["calm", "gentle_flex", "energized"]
+    recommendations: list[InsightRecommendation]
+
+
+# ---------------------------------------------------------------------------
+# Modül 20: Preferences, Backup Export & Restore Import
+# ---------------------------------------------------------------------------
+class UserPreferencesRead(BaseModel):
+    daily_water_target_ml: int = Field(default=2500, ge=1000, le=6000)
+    default_pomodoro_preset: PomodoroPreset = "50/10"
+    workout_days: list[WeekdayKey] = Field(default_factory=lambda: ["wed", "fri", "sun"])
+    flex_energy_threshold: int = Field(default=2, ge=1, le=4)
+    flex_sleep_threshold: float = Field(default=6.0, ge=4.0, le=8.5)
+    flex_stress_threshold: int = Field(default=4, ge=2, le=5)
+    flex_mode_enabled: bool = False
+
+
+class UserPreferencesUpdate(BaseModel):
+    daily_water_target_ml: Optional[int] = Field(default=None, ge=1000, le=6000)
+    default_pomodoro_preset: Optional[PomodoroPreset] = None
+    workout_days: Optional[list[WeekdayKey]] = None
+    flex_energy_threshold: Optional[int] = Field(default=None, ge=1, le=4)
+    flex_sleep_threshold: Optional[float] = Field(default=None, ge=4.0, le=8.5)
+    flex_stress_threshold: Optional[int] = Field(default=None, ge=2, le=5)
+    flex_mode_enabled: Optional[bool] = None
+
+
+class BackupPayload(BaseModel):
+    app_name: str = "Personal OS"
+    app_version: str = "1.0.0"
+    schema_version: int = 1
+    exported_at: datetime
+    table_counts: dict[str, int]
+    data: dict[str, list[dict[str, Any]]]
+
+
+class ImportBackupRequest(BaseModel):
+    schema_version: Optional[int] = 1
+    data: dict[str, list[dict[str, Any]]]
+
+
+class ImportBackupResponse(BaseModel):
+    status: Literal["restored"]
+    restored_counts: dict[str, int]
+    total_records: int
+    message: str

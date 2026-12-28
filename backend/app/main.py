@@ -1,4 +1,4 @@
-"""FastAPI application entry point for Personal OS."""
+"""FastAPI application entry point for Personal OS (20/20 Modül Aktif)."""
 
 from __future__ import annotations
 
@@ -10,12 +10,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     academic_router,
+    analytics_router,
     focus_router,
     habits_router,
     health_router,
+    insights_router,
+    journal_router,
     phases_router,
     quick_add_router,
+    settings_router,
     tasks_router,
+    wellness_router,
 )
 from app.core.config import settings
 from app.core.database import init_db
@@ -32,10 +37,10 @@ def create_app() -> FastAPI:
     """Application factory enabling clean testing and modular growth."""
     application = FastAPI(
         title=f"{settings.app_name} API",
-        version=settings.app_version,
+        version="1.0.0",
         description=(
             "Resetlenme, Akademik (Büt), Spor, Beslenme ve Mental Takip Ajandası "
-            "(Personal OS) için modüler FastAPI servisi (Modül 1–9 aktif)."
+            "(Personal OS) için modüler FastAPI servisi — 20/20 modül aktif."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -59,13 +64,18 @@ def create_app() -> FastAPI:
     application.include_router(academic_router, prefix=prefix)
     application.include_router(focus_router, prefix=prefix)
     application.include_router(habits_router, prefix=prefix)
+    application.include_router(wellness_router, prefix=prefix)
+    application.include_router(journal_router, prefix=prefix)
+    application.include_router(analytics_router, prefix=prefix)
+    application.include_router(insights_router, prefix=prefix)
+    application.include_router(settings_router, prefix=prefix)
     application.include_router(quick_add_router, prefix=prefix)
 
     @application.get("/", tags=["Root"], summary="API giriş bilgisi")
     def root() -> dict[str, str]:
         return {
             "app": settings.app_name,
-            "version": settings.app_version,
+            "version": "1.0.0",
             "docs": "/docs",
             "health": f"{settings.api_v1_prefix}/health",
         }

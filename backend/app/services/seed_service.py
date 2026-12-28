@@ -20,6 +20,7 @@ from app.models import (
     NutritionLog,
     Phase,
     PhaseMilestone,
+    SocialEvent,
     StudySession,
     Task,
     WorkoutLog,
@@ -58,6 +59,7 @@ def seed_default_data(db: Session, force: bool = False) -> tuple[bool, dict[str,
             NutritionLog,
             DailyBiometric,
             MoodEntry,
+            SocialEvent,
             JournalEntry,
         ):
             db.query(model).delete()
@@ -577,66 +579,329 @@ def seed_default_data(db: Session, force: bool = False) -> tuple[bool, dict[str,
     ]
     db.add_all(study_sessions)
 
-    # 6. Wellness
-    workout = WorkoutLog(
-        log_date=today,
-        title="Açık Hava Tempolu Yürüyüş + Esneme",
-        workout_type="walk",
-        duration_minutes=40,
-        intensity="moderate",
-        calories_burned=230,
-        perceived_exertion=5,
-        notes="Öğle molasında zihni açtı.",
-    )
-    nutrition = NutritionLog(
-        log_date=today,
-        meal_type="breakfast",
-        title="Yumurtalı yulaf tabağı, avokado ve filtre kahve",
-        calories=540,
-        protein_g=32.0,
-        carbs_g=48.0,
-        fat_g=22.0,
-        quality_score=5,
-    )
-    biometric = DailyBiometric(
-        log_date=today,
-        sleep_hours=7.5,
-        sleep_quality=4,
-        bed_time="23:30",
-        wake_time="07:00",
-        water_ml=1750,
-        steps=6420,
-        caffeine_mg=120,
-        screen_free_evening=False,
-        notes="Sabah dinç uyanıldı.",
-    )
-    db.add_all([workout, nutrition, biometric])
+    # 6. Wellness — 2 Haftalık Full Body (Çar/Cum/Paz), 7 Günlük Beslenme ve 14 Günlük Uyku/Enerji
+    this_monday = today - timedelta(days=today.weekday())
+    prev_monday = this_monday - timedelta(days=7)
 
-    # 7. Mood & Journal
-    mood = MoodEntry(
-        entry_date=today,
-        recorded_at=now_utc - timedelta(hours=2),
-        mood_score=4,
-        energy_score=4,
-        stress_score=2,
-        clarity_score=4,
-        emotion_tags="sakin,odaklı,umutlu",
-        coping_action="Derin çalışma öncesi kısa yürüyüş",
-    )
-    journal = JournalEntry(
-        entry_date=today,
-        entry_type="reset_reflection",
-        title="Dinlenme & Sistem Kurma 4. Gün — Ritmi Yakalamak",
-        content=(
-            "Bugün ekran süresini azaltıp günü zaman bloklarına bölmek kaygımı belirgin "
-            "şekilde düşürdü. Küçük ama tutarlı bloklar panik hissini yok ediyor."
+    workout_seeds: list[WorkoutLog] = [
+        # Geçen hafta tamamlanan 3 Full Body seansı
+        WorkoutLog(
+            log_date=prev_monday + timedelta(days=2),
+            scheduled_date=prev_monday + timedelta(days=2),
+            plan_day="wed",
+            template_key="full_body_a",
+            is_completed=True,
+            title="Full Body A (Kuvvet Odaklı)",
+            workout_type="full_body",
+            duration_minutes=55,
+            intensity="high",
+            perceived_exertion=8,
+            notes="Squat 4x8 (60kg) • Dumbbell Bench 4x10 • Row 4x10 • Plank 3x60sn. Form çok iyiydi.",
         ),
-        gratitude_items="Sakin bir sabah, düzenli uyku, temiz çalışma masası",
-        win_of_day="BLM204 graf tekrarını bölünmeden bitirdim.",
-        tomorrow_intention="MAT201 Laplace sorularını öğle bloğunda tamamlamak.",
-        is_pinned=True,
-    )
-    db.add_all([mood, journal])
+        WorkoutLog(
+            log_date=prev_monday + timedelta(days=4),
+            scheduled_date=prev_monday + timedelta(days=4),
+            plan_day="fri",
+            template_key="full_body_b",
+            is_completed=True,
+            title="Full Body B (Kondisyon / MetCon + Kum Torbası)",
+            workout_type="punching_bag",
+            duration_minutes=50,
+            intensity="high",
+            perceived_exertion=8,
+            notes="4x3 dk kum torbası kombinasyonları + 4 tur kettlebell swing & burpee devresi. Ter attırdı.",
+        ),
+        WorkoutLog(
+            log_date=prev_monday + timedelta(days=6),
+            scheduled_date=prev_monday + timedelta(days=6),
+            plan_day="sun",
+            template_key="full_body_c",
+            is_completed=True,
+            title="Full Body C (Denge & Ağırlık)",
+            workout_type="full_body",
+            duration_minutes=50,
+            intensity="moderate",
+            perceived_exertion=7,
+            notes="Romanian Deadlift 4x10 • Bulgarian Split Squat 3x10 • Pull-up 4x6 • 10 dk mobilite.",
+        ),
+        # Bu haftanın 3 Full Body planı (geçmiş günler tamamlandı, bugün/gelecek planlı)
+        WorkoutLog(
+            log_date=this_monday + timedelta(days=2),
+            scheduled_date=this_monday + timedelta(days=2),
+            plan_day="wed",
+            template_key="full_body_a",
+            is_completed=(this_monday + timedelta(days=2)) < today,
+            title="Full Body A (Kuvvet Odaklı)",
+            workout_type="full_body",
+            duration_minutes=55,
+            intensity="high",
+            perceived_exertion=7 if (this_monday + timedelta(days=2)) < today else None,
+            notes="Squat 4x8 • Bench Press 4x10 • Row 4x10 • Overhead Press 3x10 • Plank 3x60sn",
+        ),
+        WorkoutLog(
+            log_date=this_monday + timedelta(days=4),
+            scheduled_date=this_monday + timedelta(days=4),
+            plan_day="fri",
+            template_key="full_body_b",
+            is_completed=(this_monday + timedelta(days=4)) < today,
+            title="Full Body B (Kondisyon / MetCon + Kum Torbası)",
+            workout_type="punching_bag",
+            duration_minutes=50,
+            intensity="high",
+            perceived_exertion=8 if (this_monday + timedelta(days=4)) < today else None,
+            notes="Kum torbası 4x3 dk + MetCon 4 tur (Kettlebell Swing, Squat Jump, Şınav) + soğuma",
+        ),
+        WorkoutLog(
+            log_date=this_monday + timedelta(days=6),
+            scheduled_date=this_monday + timedelta(days=6),
+            plan_day="sun",
+            template_key="full_body_c",
+            is_completed=(this_monday + timedelta(days=6)) < today,
+            title="Full Body C (Denge & Ağırlık)",
+            workout_type="full_body",
+            duration_minutes=50,
+            intensity="moderate",
+            perceived_exertion=7 if (this_monday + timedelta(days=6)) < today else None,
+            notes="Romanian Deadlift 4x10 • Split Squat 3x10 • Pull-up 4x8 • Core & Kalça Mobilitesi",
+        ),
+    ]
+    # Bugün Çar/Cum/Paz değilse bugüne hafif bir yürüyüş & mobilite kaydı da ekle
+    if today.weekday() not in (2, 4, 6):
+        workout_seeds.append(
+            WorkoutLog(
+                log_date=today,
+                scheduled_date=today,
+                plan_day="custom",
+                is_completed=True,
+                title="Açık Hava Tempolu Yürüyüş + Omuz Mobilitesi",
+                workout_type="walk",
+                duration_minutes=35,
+                intensity="low",
+                perceived_exertion=4,
+                notes="Dinlenme gününde zihni açan sakin yürüyüş.",
+            )
+        )
+
+    nutrition_seeds: list[NutritionLog] = [
+        NutritionLog(
+            log_date=today,
+            meal_type="breakfast",
+            title="Yumurtalı yulaf tabağı, avokado ve filtre kahve",
+            protein_focus=True,
+            veggie_focus=True,
+            calories=540,
+            protein_g=32.0,
+            quality_score=5,
+            notes="3 yumurta + yeşillik + tam buğday ekmek",
+        ),
+        NutritionLog(
+            log_date=today,
+            meal_type="lunch",
+            title="Izgara tavuklu kinoa & bol yeşillikli kase",
+            protein_focus=True,
+            veggie_focus=True,
+            calories=660,
+            protein_g=46.0,
+            quality_score=5,
+            notes="Zeytinyağlı brokoli ve roka eklendi",
+        ),
+        NutritionLog(
+            log_date=today,
+            meal_type="snack",
+            title="Süzme yoğurt, ceviz ve yaban mersini",
+            protein_focus=True,
+            veggie_focus=False,
+            calories=260,
+            protein_g=16.0,
+            quality_score=4,
+        ),
+    ]
+    # Son 6 güne dengeli öğün kayıtları
+    for day_offset in range(1, 7):
+        past_day = today - timedelta(days=day_offset)
+        nutrition_seeds.append(
+            NutritionLog(
+                log_date=past_day,
+                meal_type="lunch",
+                title="Protein ağırlıklı dengeli öğle tabağı",
+                protein_focus=True,
+                veggie_focus=(day_offset % 2 == 1),
+                quality_score=4,
+            )
+        )
+        if day_offset % 2 == 0:
+            nutrition_seeds.append(
+                NutritionLog(
+                    log_date=past_day,
+                    meal_type="dinner",
+                    title="Zeytinyağlı sebze & mercimek çorbası",
+                    protein_focus=False,
+                    veggie_focus=True,
+                    quality_score=4,
+                )
+            )
+
+    # Son 14 günün uyku, enerji ve su biyometrisi (trend grafiği için)
+    sleep_pattern = [
+        ("23:30", "07:00", 7.5, 4, 4, 1750, "Sabah dinç uyanıldı."),
+        ("23:15", "07:00", 7.8, 4, 4, 2450, "Akşam ekranı erken kapattım."),
+        ("00:10", "07:10", 7.0, 3, 3, 2100, "Geç yattığım için öğlen hafif yorgunluk."),
+        ("23:20", "07:20", 8.0, 5, 5, 2600, "Harika toparlanma."),
+        ("23:45", "07:15", 7.5, 4, 4, 2300, None),
+        ("00:30", "07:00", 6.5, 3, 3, 1900, "Sınav stresiyle uyku bölündü."),
+        ("23:10", "07:10", 8.0, 5, 4, 2550, "Spor sonrası derin uyku."),
+        ("23:30", "07:15", 7.8, 4, 4, 2400, None),
+        ("23:50", "07:05", 7.3, 4, 3, 2150, None),
+        ("23:00", "07:00", 8.0, 5, 5, 2700, "En yüksek odak günü."),
+        ("00:20", "07:00", 6.7, 3, 3, 1850, None),
+        ("23:35", "07:20", 7.8, 4, 4, 2350, None),
+        ("23:25", "07:10", 7.8, 4, 4, 2500, None),
+        ("23:40", "07:00", 7.3, 4, 3, 2200, "Reset başlangıç günü."),
+    ]
+    biometric_seeds: list[DailyBiometric] = []
+    for idx, (s_time, w_time, s_hours, s_qual, energy, water, note) in enumerate(sleep_pattern):
+        b_day = today - timedelta(days=idx)
+        biometric_seeds.append(
+            DailyBiometric(
+                log_date=b_day,
+                sleep_time=s_time,
+                bed_time=s_time,
+                wake_time=w_time,
+                sleep_hours=s_hours,
+                sleep_quality=s_qual,
+                energy_level=energy,
+                water_ml=water,
+                steps=6420 if idx == 0 else 5800 + (idx * 220) % 3200,
+                caffeine_mg=120 if idx == 0 else None,
+                screen_free_evening=(s_qual >= 4),
+                notes=note,
+            )
+        )
+
+    db.add_all(workout_seeds)
+    db.add_all(nutrition_seeds)
+    db.add_all(biometric_seeds)
+
+    # 7. Mood (12 Günlük), Social/Hobby Planları & Journal (3 Tür)
+    mood_pattern = [
+        (0, 4, 4, 2, "Odaklı", "Sabah zaman bloklarını sakin biçimde tamamlamak iyi geldi."),
+        (1, 4, 4, 2, "Sakin", "Açık havada tempolu yürüyüş ve erken uyku zihnimi açtı."),
+        (2, 3, 3, 3, "Yorgun", "Kısa kahve molası ve 15 dk nefes egzersizi rahatlattı."),
+        (3, 5, 5, 1, "Keyifli", "Full Body sonrası enerji tavan yaptı, yakın arkadaşımla konuştum."),
+        (4, 4, 4, 2, "Odaklı", "Laplace konusunda takıldığım yerleri çözmek özgüven verdi."),
+        (5, 2, 2, 4, "Gergin", "Beyin boşaltma sayfasına kaygılarımı yazmak yükümü hafifletti."),
+        (6, 4, 4, 2, "Sakin", "Pazar günü telefonsuz uzun kahvaltı çok iyi geldi."),
+        (7, 4, 3, 2, "Odaklı", "Pomodoro 50/10 ritmine kolay girdim."),
+        (8, 3, 3, 3, "Yorgun", "Kendime izin verip akşam 20 dk esneme yaptım."),
+        (9, 5, 5, 1, "Keyifli", "Akrilik eskiz denemesi zihnimi bambaşka bir alana taşıdı."),
+        (10, 3, 3, 4, "Bunaltıcı", "Büt konularını küçük parçalara bölmek panik hissini azalttı."),
+        (11, 4, 4, 2, "Sakin", "Resetlenme protokolünün ilk günü temiz bir başlangıç oldu."),
+    ]
+    mood_seeds: list[MoodEntry] = []
+    for offset, m_score, e_score, s_score, tag, good_note in mood_pattern:
+        mood_seeds.append(
+            MoodEntry(
+                entry_date=today - timedelta(days=offset),
+                recorded_at=now_utc - timedelta(days=offset, hours=2),
+                mood_score=m_score,
+                energy_score=e_score,
+                stress_score=s_score,
+                clarity_score=min(5, m_score),
+                mood_tag=tag,
+                good_thing_note=good_note,
+                emotion_tags=tag,
+            )
+        )
+
+    social_seeds: list[SocialEvent] = [
+        SocialEvent(
+            title="Büt Sonrası Yakın Arkadaşlarla Uzun Kahvaltı & Kutlama",
+            event_date=today + timedelta(days=21),
+            category="friends",
+            is_post_exam=True,
+            notes="Sınavlar biter bitmez sahilde telefonsuz, bol sohbetli kutlama kahvaltısı.",
+            is_completed=False,
+        ),
+        SocialEvent(
+            title="Akrilik Resim & Eskiz Defteri Akşamı",
+            event_date=today + timedelta(days=5),
+            category="hobby",
+            is_post_exam=False,
+            notes="Sadece 45 dk sakin müzik eşliğinde renk çalışması — sonuç baskısı olmadan.",
+            is_completed=False,
+        ),
+        SocialEvent(
+            title="Sessiz Kafe Kitap Okuma & Serbest Yazı Seansı",
+            event_date=today + timedelta(days=12),
+            category="hobby",
+            is_post_exam=True,
+            notes="Yeni roman + defter; ders dışı zihin besleme zamanı.",
+            is_completed=False,
+        ),
+        SocialEvent(
+            title="Yarım Gün Dijital Detoks & Orman Yürüyüşü",
+            event_date=today + timedelta(days=23),
+            category="rest",
+            is_post_exam=True,
+            notes="Telefon uçak modunda; büyük reset fazının başlangıç ritüeli.",
+            is_completed=False,
+        ),
+        SocialEvent(
+            title="Akşamüstü Kahve & Kısa Sohbet Buluşması",
+            event_date=today - timedelta(days=2),
+            category="friends",
+            is_post_exam=False,
+            notes="Ders temposunun ortasında 1 saatlik nefes alma molası harika geldi.",
+            is_completed=True,
+        ),
+    ]
+
+    journal_seeds: list[JournalEntry] = [
+        JournalEntry(
+            entry_date=today,
+            entry_type="daily",
+            title="Ritmi Yakalamak — Sakin ve Dengeli Gün",
+            content=(
+                "Bugün günü zaman bloklarına ayırmak ve ekran süresini azaltmak kaygımı "
+                "belirgin şekilde düşürdü. Kendime büyük hedefler yerine uygulanabilir küçük "
+                "bloklar koyduğumda hem akademik hem bedensel ritmim çok daha akıcı oluyor."
+            ),
+            win_of_day="BLM204 graf tekrarını bölünmeden bitirdim.",
+            tomorrow_intention="MAT201 Laplace sorularını öğle bloğunda tamamlamak.",
+            is_pinned=True,
+        ),
+        JournalEntry(
+            entry_date=today - timedelta(days=1),
+            entry_type="brain_dump",
+            title="Zihin Boşaltma — Büt Öncesi Düşünceler",
+            content=(
+                "Kafamda aynı anda 3 ders, uyku düzeni ve spor dönüp duruyordu. Hepsini tek "
+                "günde mükemmel yapmak zorunda değilim. Çarşamba-Cuma-Pazar spor sabit, her gün "
+                "2 temiz 50 dakikalık odak bloğu yeterli. Geri kalanı gürültü — bırak gitsin."
+            ),
+            is_pinned=False,
+        ),
+        JournalEntry(
+            entry_date=today - timedelta(days=3),
+            entry_type="weekly_review",
+            title=f"Haftalık Değerlendirme — {(today - timedelta(days=3)).isoformat()}",
+            content=(
+                "1. Bu hafta ne iyi gitti?\n"
+                "Uyku saatimi 23:30 civarına çekmek ve 3 Full Body seansını tamamlamak enerjimi "
+                "gözle görülür şekilde yükseltti.\n\n"
+                "2. Neyi esnetmeliyim?\n"
+                "Yorgun günlerde 6 saat odak hedefini zorlamak yerine 2 kaliteli bloğa razı olup "
+                "suçluluk duymadan dinlenmeliyim.\n\n"
+                "3. Gelecek haftanın tek önceliği ne?\n"
+                "MAT201 Laplace ve FIZ102 Gauss çıkmış sorularını sakin bir tempoyla kapatmak."
+            ),
+            is_pinned=False,
+        ),
+    ]
+
+    db.add_all(mood_seeds)
+    db.add_all(social_seeds)
+    db.add_all(journal_seeds)
 
     db.commit()
 
@@ -650,10 +915,11 @@ def seed_default_data(db: Session, force: bool = False) -> tuple[bool, dict[str,
         "habit_logs": len(habit_logs),
         "tasks": len(tasks),
         "study_sessions": len(study_sessions),
-        "workout_logs": 1,
-        "nutrition_logs": 1,
-        "daily_biometrics": 1,
-        "mood_entries": 1,
-        "journal_entries": 1,
+        "workout_logs": len(workout_seeds),
+        "nutrition_logs": len(nutrition_seeds),
+        "daily_biometrics": len(biometric_seeds),
+        "mood_entries": len(mood_seeds),
+        "social_events": len(social_seeds),
+        "journal_entries": len(journal_seeds),
     }
     return True, created_counts

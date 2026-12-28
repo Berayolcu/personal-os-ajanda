@@ -1,6 +1,6 @@
 /**
  * Sticky Topbar component with route title, Active Phase selector badge,
- * Turkish date navigator, Quick Add (Ctrl+K / Cmd+K) trigger, and Theme Toggle.
+ * Smart Notifications & Flex Mode popover (Modül 19), Date Navigator, Quick Add, and Theme Toggle.
  */
 
 import { escapeHtml, iconSvg, toast } from '@/components/card';
@@ -33,22 +33,29 @@ function phaseColorDot(colorToken: string): string {
   return map[colorToken] ?? 'var(--accent-sage)';
 }
 
-export function createTopbar(): TopbarHandle {
+export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
   const header = document.createElement('header');
   header.className = 'topbar';
 
   let phaseMenuOpen = false;
+  let insightsMenuOpen = false;
 
   const render = (state: AppState): void => {
     const routeMeta = findRouteMeta(state.currentPath);
     const activePhase = state.activePhase;
     const phases = state.overview?.phases ?? [];
+    const insights = state.overview?.insights;
+    const recs = insights?.recommendations ?? [];
+    const attentionCount = recs.filter(
+      (r) => r.severity === 'attention' || r.severity === 'gentle'
+    ).length;
+
     const todayIso = getTodayIsoDate();
     const isToday = state.selectedDate === todayIso;
     const dateLabel = formatTurkishDate(state.selectedDate, false);
     const shortcutLabel = isMacPlatform ? '⌘K' : 'Ctrl K';
 
-    const phaseLabel = activePhase ? activePhase.name : 'Resetlenme Fazı';
+    const phaseLabel = activePhase ? activePhase.name : 'Dinlenme & Sistem';
     const phaseColor = phaseColorDot(activePhase?.color_token ?? 'sage');
 
     const phaseItemsHtml =
@@ -72,7 +79,29 @@ export function createTopbar(): TopbarHandle {
             `
             )
             .join('')
-        : `<div class="phase-menu__meta" style="padding:8px 10px;">Faz değiştirmek için API bağlantısı veya örnek veri (Seed) gerekir.</div>`;
+        : `<div class="phase-menu__meta" style="padding:8px 10px;">Faz değiştirmek için API bağlantısı veya örnek veri gerekir.</div>`;
+
+    const insightsItemsHtml =
+      recs.length > 0
+        ? recs
+            .map(
+              (rec) => `
+              <div class="insight-item insight-item--${rec.severity}">
+                <div class="insight-item__title">${escapeHtml(rec.title)}</div>
+                <p class="insight-item__msg">${escapeHtml(rec.message)}</p>
+                <button
+                  type="button"
+                  class="system-strip__link"
+                  style="font-size:11.5px;margin-top:4px;"
+                  data-insight-nav="${escapeHtml(rec.target_route)}"
+                >
+                  ${escapeHtml(rec.action_label)} →
+                </button>
+              </div>
+            `
+            )
+            .join('')
+        : `<div class="phase-menu__meta" style="padding:10px;">Şu an için yeni bir öneri bulunmuyor.</div>`;
 
     header.innerHTML = `
       <div class="topbar__left">
@@ -98,6 +127,11 @@ export function createTopbar(): TopbarHandle {
         <div class="topbar__title-group">
           <h1 class="topbar__title">${escapeHtml(routeMeta.title)}</h1>
           <span class="topbar__module-code">${routeMeta.code}</span>
+          ${
+            state.flexMode
+              ? `<button type="button" class="badge badge--sage" data-action="toggle-flex-mode" title="Esneme Modu aktif — kapatmak için tıkla">🌿 Esneme Modu</button>`
+              : ''
+          }
         </div>
       </div>
 
@@ -145,6 +179,41 @@ export function createTopbar(): TopbarHandle {
             : ''
         }
 
+        <div class="phase-dropdown">
+          <button
+            type="button"
+            class="btn-icon insight-bell-btn"
+            data-action="toggle-insights-menu"
+            aria-expanded="${insightsMenuOpen ? 'true' : 'false'}"
+            title="Akıllı Öneriler & Esneme Modu (M19)"
+            aria-label="Akıllı öneriler"
+          >
+            ${iconSvg('bell', 17)}
+            ${
+              attentionCount > 0
+                ? `<span class="insight-bell-badge tabular-nums">${attentionCount}</span>`
+                : ''
+            }
+          </button>
+
+          <div class="phase-menu insights-popover${insightsMenuOpen ? ' phase-menu--open' : ''}" role="dialog" aria-label="Akıllı öneriler">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px 8px;border-bottom:1px solid var(--border-subtle);margin-bottom:6px;">
+              <span class="phase-menu__header" style="padding:0;">Akıllı Öneriler (M19)</span>
+              <button
+                type="button"
+                class="btn ${state.flexMode ? 'btn-primary' : 'btn-secondary'} btn-sm"
+                style="height:26px;font-size:11px;"
+                data-action="toggle-flex-mode"
+              >
+                ${state.flexMode ? 'Esneme: Açık' : 'Esneme Modu'}
+              </button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:2px 4px;">
+              ${insightsItemsHtml}
+            </div>
+          </div>
+        </div>
+
         <button
           type="button"
           class="btn btn-primary btn-sm"
@@ -181,7 +250,20 @@ export function createTopbar(): TopbarHandle {
         actions.toggleSidebarCollapsed();
       } else if (action === 'toggle-phase-menu') {
         phaseMenuOpen = !phaseMenuOpen;
+        insightsMenuOpen = false;
         render(store.getState());
+      } else if (action === 'toggle-insights-menu') {
+        insightsMenuOpen = !insightsMenuOpen;
+        phaseMenuOpen = false;
+        render(store.getState());
+      } else if (action === 'toggle-flex-mode') {
+        const enabled = actions.toggleFlexMode();
+        toast.info(
+          enabled ? 'Esneme Modu aktif edildi' : 'Esneme Modu kapatıldı',
+          enabled
+            ? 'Bugün tempoyu hafifletip sadece temel adımlara odaklanabilirsin.'
+            : 'Normal plan temposuna geri dönüldü.'
+        );
       } else if (action === 'prev-day') {
         void actions.shiftSelectedDate(-1);
       } else if (action === 'next-day') {
@@ -193,6 +275,14 @@ export function createTopbar(): TopbarHandle {
       } else if (action === 'toggle-theme') {
         actions.toggleTheme();
       }
+      return;
+    }
+
+    const insightNavBtn = target?.closest<HTMLElement>('[data-insight-nav]');
+    if (insightNavBtn?.dataset.insightNav) {
+      insightsMenuOpen = false;
+      render(store.getState());
+      onNavigate(insightNavBtn.dataset.insightNav);
       return;
     }
 
@@ -224,17 +314,19 @@ export function createTopbar(): TopbarHandle {
   });
 
   const handleDocumentClick = (event: MouseEvent): void => {
-    if (!phaseMenuOpen) return;
+    if (!phaseMenuOpen && !insightsMenuOpen) return;
     const target = event.target as Node | null;
     if (target && !header.contains(target)) {
       phaseMenuOpen = false;
+      insightsMenuOpen = false;
       render(store.getState());
     }
   };
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && phaseMenuOpen) {
+    if (event.key === 'Escape' && (phaseMenuOpen || insightsMenuOpen)) {
       phaseMenuOpen = false;
+      insightsMenuOpen = false;
       render(store.getState());
     }
   };
@@ -247,6 +339,7 @@ export function createTopbar(): TopbarHandle {
     if (
       next.currentPath !== prev.currentPath ||
       next.theme !== prev.theme ||
+      next.flexMode !== prev.flexMode ||
       next.selectedDate !== prev.selectedDate ||
       next.activePhase !== prev.activePhase ||
       next.overview !== prev.overview ||

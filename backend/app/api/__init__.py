@@ -1,19 +1,29 @@
-"""Modular v1 API router exports."""
+"""Modular v1 API router exports (Modül 1–20)."""
 
 from app.api.academic import router as academic_router
+from app.api.analytics import router as analytics_router
 from app.api.focus import router as focus_router
 from app.api.habits import router as habits_router
 from app.api.health import router as health_router
+from app.api.insights import router as insights_router
+from app.api.journal import router as journal_router
 from app.api.phases import router as phases_router
 from app.api.quick_add import router as quick_add_router
+from app.api.settings import router as settings_router
 from app.api.tasks import router as tasks_router
+from app.api.wellness import router as wellness_router
 
 __all__ = [
     "academic_router",
+    "analytics_router",
     "focus_router",
     "habits_router",
     "health_router",
+    "insights_router",
+    "journal_router",
     "phases_router",
     "quick_add_router",
+    "settings_router",
     "tasks_router",
+    "wellness_router",
 ]

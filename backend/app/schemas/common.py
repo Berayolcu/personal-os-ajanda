@@ -8,8 +8,9 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from app.schemas.academic import StudyTechnique, UpcomingExamSummary
-from app.schemas.journal import JournalEntryRead, MoodEntryRead
+from app.schemas.journal import JournalEntryRead, MoodEntryRead, SocialEventRead
 from app.schemas.phase import PhaseRead
+from app.schemas.system_phase5 import InsightsResponse, UserPreferencesRead
 from app.schemas.task import (
     HabitWithStatus,
     TaskCategory,
@@ -64,12 +65,19 @@ class DailyMetrics(BaseModel):
     target_study_minutes: int
     water_ml: int
     target_water_ml: int
+    water_percent: int = 0
     sleep_hours: Optional[float] = None
+    sleep_quality: Optional[int] = None
+    biometric_energy_level: Optional[int] = None
     target_sleep_hours: float
     workout_minutes: int
+    today_workout_title: Optional[str] = None
+    today_workout_completed: bool = False
+    today_workout_planned: int = 0
     calories_logged: int
     target_calories: int
     latest_mood_score: Optional[int] = None
+    latest_mood_tag: Optional[str] = None
     latest_energy_score: Optional[int] = None
     latest_stress_score: Optional[int] = None
 
@@ -77,14 +85,20 @@ class DailyMetrics(BaseModel):
 class OverviewResponse(BaseModel):
     target_date: date
     active_phase: Optional[PhaseRead] = None
+    active_phase_days_remaining: Optional[int] = None
+    active_phase_progress_percent: int = 0
     phases: list[PhaseRead] = Field(default_factory=list)
     metrics: DailyMetrics
     time_blocks: list[TimeBlockSummaryItem] = Field(default_factory=list)
     tasks: list[TaskRead] = Field(default_factory=list)
     habits: list[HabitWithStatus] = Field(default_factory=list)
     upcoming_exams: list[UpcomingExamSummary] = Field(default_factory=list)
+    next_exam: Optional[UpcomingExamSummary] = None
     latest_mood: Optional[MoodEntryRead] = None
     latest_journal: Optional[JournalEntryRead] = None
+    next_social_event: Optional[SocialEventRead] = None
+    insights: Optional[InsightsResponse] = None
+    preferences: Optional[UserPreferencesRead] = None
     is_seeded: bool = False
 
 

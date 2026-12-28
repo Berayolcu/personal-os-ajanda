@@ -7,6 +7,7 @@ import {
   type HealthResponse,
   type OverviewResponse,
   type Phase,
+  type UserPreferences,
   personalOsApi,
 } from '@/core/api';
 import {
@@ -17,6 +18,7 @@ import {
 } from '@/core/theme';
 
 const SIDEBAR_STORAGE_KEY = 'personal_os_sidebar_collapsed';
+const FLEX_MODE_STORAGE_KEY = 'personal_os_flex_mode';
 
 export function getTodayIsoDate(): string {
   const now = new Date();
@@ -54,6 +56,7 @@ export function formatTurkishDate(isoDate: string, includeWeekday = true): strin
 
 export interface AppState {
   theme: ThemeMode;
+  flexMode: boolean;
   selectedDate: string;
   currentPath: string;
   sidebarCollapsed: boolean;
@@ -64,6 +67,7 @@ export interface AppState {
   health: HealthResponse | null;
   overview: OverviewResponse | null;
   activePhase: Phase | null;
+  preferences: UserPreferences | null;
 }
 
 type Listener = (state: AppState, prevState: AppState) => void;
@@ -74,6 +78,18 @@ function readInitialSidebarCollapsed(): boolean {
   } catch {
     return false;
   }
+}
+
+function readInitialFlexMode(): boolean {
+  try {
+    return window.localStorage.getItem(FLEX_MODE_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function applyFlexModeAttr(enabled: boolean): void {
+  document.documentElement.setAttribute('data-flex-mode', enabled ? 'true' : 'false');
 }
 
 class ReactiveStore {
@@ -107,9 +123,12 @@ class ReactiveStore {
 
 const initialTheme = getInitialTheme();
 applyTheme(initialTheme, false);
+const initialFlexMode = readInitialFlexMode();
+applyFlexModeAttr(initialFlexMode);
 
 export const store = new ReactiveStore({
   theme: initialTheme,
+  flexMode: initialFlexMode,
   selectedDate: getTodayIsoDate(),
   currentPath: '/dashboard',
   sidebarCollapsed: readInitialSidebarCollapsed(),
@@ -120,6 +139,7 @@ export const store = new ReactiveStore({
   health: null,
   overview: null,
   activePhase: null,
+  preferences: null,
 });
 
 export const actions = {
@@ -131,6 +151,28 @@ export const actions = {
   toggleTheme(): void {
     const next = toggleTheme(store.getState().theme);
     store.setState({ theme: next });
+  },
+
+  setFlexMode(enabled: boolean, syncServer = true): void {
+    applyFlexModeAttr(enabled);
+    try {
+      window.localStorage.setItem(FLEX_MODE_STORAGE_KEY, String(enabled));
+    } catch {
+      // Non-fatal
+    }
+    store.setState({ flexMode: enabled });
+    if (syncServer && store.getState().backendOnline) {
+      void personalOsApi
+        .updatePreferences({ flex_mode_enabled: enabled })
+        .then((prefs) => store.setState({ preferences: prefs }))
+        .catch(() => {});
+    }
+  },
+
+  toggleFlexMode(): boolean {
+    const next = !store.getState().flexMode;
+    actions.setFlexMode(next, true);
+    return next;
   },
 
   setCurrentPath(path: string): void {
@@ -179,6 +221,7 @@ export const actions = {
         health,
         overview,
         activePhase: overview.active_phase,
+        preferences: overview.preferences,
         isLoadingOverview: false,
       });
       return true;

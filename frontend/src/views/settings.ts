@@ -1,0 +1,534 @@
+/**
+ * Modül 20: Veri Yedekleme, Dışa Aktarma & Sistem Ayarları
+ * 1) Genel Tercihler (Tema, Su Hedefi, Pomodoro, Spor Günleri, Esneme Eşiği)
+ * 2) Veri Yedekleme & Dışa Aktarma (Tam JSON, Tablo Bazlı UTF-8 BOM CSV, JSON Geri Yükleme)
+ * 3) Sistem Bilgisi (20/20 Modül Aktif) & Onaylı Seed Sıfırlama
+ */
+
+import { createCard, escapeHtml, iconSvg, toast } from '@/components/card';
+import {
+  ApiError,
+  getSwaggerDocsUrl,
+  personalOsApi,
+  type PomodoroPreset,
+  type UserPreferences,
+  type WeekdayKey,
+} from '@/core/api';
+import type { ViewCleanup } from '@/core/router';
+import { actions, getTodayIsoDate, store } from '@/core/store';
+
+const WEEKDAY_OPTIONS: ReadonlyArray<{ key: WeekdayKey; label: string }> = [
+  { key: 'mon', label: 'Pzt' },
+  { key: 'tue', label: 'Sal' },
+  { key: 'wed', label: 'Çar' },
+  { key: 'thu', label: 'Per' },
+  { key: 'fri', label: 'Cum' },
+  { key: 'sat', label: 'Cmt' },
+  { key: 'sun', label: 'Paz' },
+];
+
+const CSV_EXPORTS: ReadonlyArray<{
+  table: 'tasks' | 'workouts' | 'study_sessions' | 'mood_entries' | 'journal_entries';
+  label: string;
+}> = [
+  { table: 'tasks', label: 'Görevler (CSV)' },
+  { table: 'workouts', label: 'Antrenmanlar (CSV)' },
+  { table: 'study_sessions', label: 'Odak Oturumları (CSV)' },
+  { table: 'mood_entries', label: 'Ruh Hali (CSV)' },
+  { table: 'journal_entries', label: 'Günlükler (CSV)' },
+];
+
+const TABLE_LABELS_TR: Record<string, string> = {
+  phases: 'Fazlar',
+  phase_milestones: 'Kilometre Taşları',
+  tasks: 'Görevler',
+  habits: 'Alışkanlıklar',
+  habit_logs: 'Alışkanlık Kayıtları',
+  courses: 'Dersler',
+  exams: 'Sınavlar',
+  exam_topics: 'Ders Konuları',
+  study_sessions: 'Odak Oturumları',
+  workout_logs: 'Antrenmanlar',
+  nutrition_logs: 'Öğünler',
+  daily_biometrics: 'Uyku & Biyometri',
+  mood_entries: 'Ruh Hali',
+  social_events: 'Sosyal & Hobi',
+  journal_entries: 'Günlükler',
+  user_preferences: 'Tercihler',
+};
+
+export function renderSettingsView(container: HTMLElement): ViewCleanup {
+  let prefs: UserPreferences = store.getState().preferences ?? {
+    daily_water_target_ml: 2500,
+    default_pomodoro_preset: '50/10',
+    workout_days: ['wed', 'fri', 'sun'],
+    flex_energy_threshold: 2,
+    flex_sleep_threshold: 6.0,
+    flex_stress_threshold: 4,
+    flex_mode_enabled: store.getState().flexMode,
+  };
+  let isSavingPrefs = false;
+  let isImporting = false;
+  let isExportingJson = false;
+
+  const render = (): void => {
+    container.innerHTML = '';
+
+    const state = store.getState();
+    const health = state.health;
+
+    const header = document.createElement('header');
+    header.className = 'page-header';
+    header.innerHTML = `
+      <div>
+        <div class="page-header__eyebrow">
+          <span>Modül 20 · Sistem Kontrol Merkezi</span>
+          <span class="badge badge--sage">20/20 Modül Aktif</span>
+        </div>
+        <h2 class="page-header__title">Veri Yedekleme & Ayarlar</h2>
+        <p class="page-header__subtitle">
+          Kişisel hedeflerini, varsayılan çalışma/spor düzenini, Esneme Modu eşiklerini ve yerel SQLite veri yedeklerini yönet.
+        </p>
+      </div>
+    `;
+    container.appendChild(header);
+
+    const stack = document.createElement('div');
+    stack.className = 'settings-stack';
+
+    // -----------------------------------------------------------------------
+    // 1. Genel Tercihler
+    // -----------------------------------------------------------------------
+    const prefsForm = document.createElement('form');
+    prefsForm.dataset.prefsForm = 'true';
+    prefsForm.style.display = 'flex';
+    prefsForm.style.flexDirection = 'column';
+    prefsForm.style.gap = '18px';
+    prefsForm.innerHTML = `
+      <div class="modal__row">
+        <div class="field-group">
+          <label class="field-label">Görünüm Teması</label>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn ${state.theme === 'light' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-set-theme="light">
+              ${iconSvg('sun', 14)}
+              <span>Aydınlık (Kağıt)</span>
+            </button>
+            <button type="button" class="btn ${state.theme === 'dark' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-set-theme="dark">
+              ${iconSvg('moon', 14)}
+              <span>Karanlık (Grafit)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Akıllı Esneme Modu (M19)</label>
+          <div>
+            <button type="button" class="btn ${state.flexMode ? 'btn-primary' : 'btn-secondary'} btn-sm" data-set-action="toggle-flex">
+              🌿 ${state.flexMode ? 'Esneme Modu Açık (Kapat)' : 'Esneme Modunu Aç'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal__row">
+        <div class="field-group">
+          <label class="field-label" for="st-water">Günlük Su Hedefi (ml)</label>
+          <input id="st-water" name="daily_water_target_ml" type="number" class="input tabular-nums" min="1000" max="6000" step="100" value="${prefs.daily_water_target_ml}" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="st-pomo">Varsayılan Odak (Pomodoro) Ön Ayarı</label>
+          <select id="st-pomo" name="default_pomodoro_preset" class="select">
+            <option value="50/10"${prefs.default_pomodoro_preset === '50/10' ? ' selected' : ''}>50 / 10 — Derin Odak</option>
+            <option value="25/5"${prefs.default_pomodoro_preset === '25/5' ? ' selected' : ''}>25 / 5 — Klasik Pomodoro</option>
+            <option value="15/3"${prefs.default_pomodoro_preset === '15/3' ? ' selected' : ''}>15 / 3 — Hızlı Başlangıç</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Haftalık Spor Günleri (Full Body Şablonu & Akıllı Hatırlatma)</label>
+        <div class="weekday-picker">
+          ${WEEKDAY_OPTIONS.map((d) => {
+            const active = prefs.workout_days.includes(d.key);
+            return `
+              <button
+                type="button"
+                class="weekday-chip${active ? ' weekday-chip--active' : ''}"
+                data-toggle-wday="${d.key}"
+              >
+                ${d.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="modal__row modal__row--3">
+        <div class="field-group">
+          <label class="field-label" for="st-flex-e">Esneme Eşiği: Enerji (≤)</label>
+          <select id="st-flex-e" name="flex_energy_threshold" class="select">
+            ${[1, 2, 3, 4]
+              .map(
+                (n) =>
+                  `<option value="${n}"${prefs.flex_energy_threshold === n ? ' selected' : ''}>${n} / 5 ve altı</option>`
+              )
+              .join('')}
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="st-flex-s">Esneme Eşiği: Uyku (&lt; saat)</label>
+          <input id="st-flex-s" name="flex_sleep_threshold" type="number" step="0.5" min="4" max="8.5" class="input tabular-nums" value="${prefs.flex_sleep_threshold}" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="st-flex-st">Esneme Eşiği: Stres (≥)</label>
+          <select id="st-flex-st" name="flex_stress_threshold" class="select">
+            ${[2, 3, 4, 5]
+              .map(
+                (n) =>
+                  `<option value="${n}"${prefs.flex_stress_threshold === n ? ' selected' : ''}>${n} / 5 ve üzeri</option>`
+              )
+              .join('')}
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary" ${isSavingPrefs ? 'disabled' : ''}>
+          ${iconSvg('check', 15)}
+          <span>${isSavingPrefs ? 'Kaydediliyor...' : 'Tercihleri Kaydet'}</span>
+        </button>
+      </div>
+    `;
+
+    stack.appendChild(
+      createCard({
+        title: '1. Genel Tercihler',
+        subtitle: 'SQLite üzerinde kalıcı saklanır ve Dashboard, Odak, Beslenme & Akıllı Öneri motoruyla senkronize olur',
+        body: prefsForm,
+      })
+    );
+
+    // -----------------------------------------------------------------------
+    // 2. Veri Yedekleme & Dışa Aktarma
+    // -----------------------------------------------------------------------
+    const backupBody = document.createElement('div');
+    backupBody.style.display = 'flex';
+    backupBody.style.flexDirection = 'column';
+    backupBody.style.gap = '16px';
+    backupBody.innerHTML = `
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">Tam Veritabanı Yedeği (JSON)</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <button type="button" class="btn btn-primary" data-set-action="export-json" ${isExportingJson ? 'disabled' : ''}>
+            ${iconSvg('download', 15)}
+            <span>${isExportingJson ? 'Hazırlanıyor...' : 'Tüm Veriyi İndir (JSON)'}</span>
+          </button>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">
+            Tüm tabloları ilişkileriyle birlikte tek dosya olarak yedekler.
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">Tablo Bazlı Excel Uyumlu Dışa Aktarma (UTF-8 BOM CSV)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${CSV_EXPORTS.map(
+            (item) => `
+            <a
+              href="${escapeHtml(personalOsApi.getCsvExportUrl(item.table))}"
+              download
+              class="btn btn-secondary btn-sm"
+            >
+              ${iconSvg('download', 13)}
+              <span>${item.label}</span>
+            </a>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">JSON Yedeğinden Geri Yükle (Restore)</div>
+        <div class="file-drop-box">
+          <div>
+            <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">
+              Önceden indirdiğin Personal OS JSON yedeğini yükle
+            </div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">
+              Mevcut veriler yedekteki kayıtlarla güvenli işlem (transaction) içinde değiştirilir.
+            </div>
+          </div>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            ${iconSvg('upload', 14)}
+            <span>${isImporting ? 'Geri Yükleniyor...' : 'JSON Dosyası Seç'}</span>
+            <input type="file" accept=".json,application/json" data-import-file="true" style="display:none;" ${isImporting ? 'disabled' : ''} />
+          </label>
+        </div>
+      </div>
+    `;
+
+    stack.appendChild(
+      createCard({
+        title: '2. Veri Yedekleme & Dışa Aktarma',
+        subtitle: 'Verilerin %100 yerel ve sana aittir — istediğin an indir veya geri yükle',
+        body: backupBody,
+      })
+    );
+
+    // -----------------------------------------------------------------------
+    // 3. Sistem Bilgisi & Sıfırlama
+    // -----------------------------------------------------------------------
+    const sysBody = document.createElement('div');
+    sysBody.style.display = 'flex';
+    sysBody.style.flexDirection = 'column';
+    sysBody.style.gap = '16px';
+
+    const counts = health?.record_counts ?? {};
+    const tableCardsHtml = Object.entries(counts)
+      .map(
+        ([tbl, cnt]) => `
+        <div class="table-count-pill">
+          <span style="color:var(--text-secondary);">${escapeHtml(TABLE_LABELS_TR[tbl] ?? tbl)}</span>
+          <strong class="tabular-nums font-mono">${cnt}</strong>
+        </div>
+      `
+      )
+      .join('');
+
+    sysBody.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span class="badge badge--sage">Aktif Modül: 20 / 20</span>
+        <span class="badge badge--indigo tabular-nums">API v${escapeHtml(health?.version ?? '1.0.0')}</span>
+        <span class="badge badge--neutral tabular-nums">Veritabanı: ${escapeHtml(health?.database_engine ?? 'sqlite')} (${health?.tables.length ?? 16} tablo)</span>
+        <a href="${escapeHtml(getSwaggerDocsUrl())}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+          <span>Swagger API Docs</span>
+          ${iconSvg('external-link', 13)}
+        </a>
+      </div>
+
+      <div class="table-count-grid">
+        ${tableCardsHtml || '<span style="font-size:var(--text-xs);color:var(--text-muted);">Tablo bilgisi için API bağlantısı bekleniyor.</span>'}
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+        <div>
+          <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">Örnek Veriyi Sıfırla / Yeniden Yükle</div>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);">
+            Tüm tabloları temizler ve 14 günlük varsayılan başlangıç senaryosunu baştan oluşturur.
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" style="color:var(--status-danger);border-color:var(--status-danger);" data-set-action="reseed-confirm">
+          ${iconSvg('rotate-ccw', 14)}
+          <span>Örnek Veriyi Sıfırla / Yeniden Yükle</span>
+        </button>
+      </div>
+    `;
+
+    stack.appendChild(
+      createCard({
+        title: '3. Sistem Bilgisi & Sıfırlama',
+        subtitle: 'Yerel SQLite sağlığı, tablo kayıt sayıları ve başlangıç verisi yönetimi',
+        body: sysBody,
+      })
+    );
+
+    container.appendChild(stack);
+  };
+
+  const loadPreferences = async (): Promise<void> => {
+    try {
+      prefs = await personalOsApi.getPreferences();
+      store.setState({ preferences: prefs });
+    } catch {
+      // Keep local defaults if API offline
+    } finally {
+      render();
+    }
+  };
+
+  const handleClick = (event: MouseEvent): void => {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+
+    const themeBtn = target.closest<HTMLElement>('[data-set-theme]');
+    if (themeBtn?.dataset.setTheme) {
+      actions.setTheme(themeBtn.dataset.setTheme === 'dark' ? 'dark' : 'light', true);
+      render();
+      return;
+    }
+
+    const wdayBtn = target.closest<HTMLElement>('[data-toggle-wday]');
+    if (wdayBtn?.dataset.toggleWday) {
+      const day = wdayBtn.dataset.toggleWday as WeekdayKey;
+      const exists = prefs.workout_days.includes(day);
+      const nextDays = exists
+        ? prefs.workout_days.filter((d) => d !== day)
+        : [...prefs.workout_days, day];
+      prefs = {
+        ...prefs,
+        workout_days: nextDays.length > 0 ? nextDays : ['wed'],
+      };
+      render();
+      return;
+    }
+
+    const actionBtn = target.closest<HTMLElement>('[data-set-action]');
+    if (!actionBtn) return;
+    const action = actionBtn.dataset.setAction;
+
+    if (action === 'toggle-flex') {
+      const enabled = actions.toggleFlexMode();
+      prefs = { ...prefs, flex_mode_enabled: enabled };
+      toast.info(
+        enabled ? 'Esneme Modu açıldı' : 'Esneme Modu kapatıldı',
+        enabled ? 'Sakin ve hafif tempo görünümü etkin.' : 'Standart plan temposuna dönüldü.'
+      );
+      render();
+      return;
+    }
+
+    if (action === 'export-json') {
+      isExportingJson = true;
+      render();
+      void personalOsApi
+        .exportBackupJson()
+        .then((backup) => {
+          const blob = new Blob([JSON.stringify(backup, null, 2)], {
+            type: 'application/json;charset=utf-8',
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `personal-os-backup-${getTodayIsoDate()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          toast.success('JSON yedeği indirildi', 'Tüm tablolar güvenle dışa aktarıldı.');
+        })
+        .catch(() => toast.error('Dışa aktarma başarısız', 'Backend API erişilebilir değil.'))
+        .finally(() => {
+          isExportingJson = false;
+          render();
+        });
+      return;
+    }
+
+    if (action === 'reseed-confirm') {
+      const confirmed = window.confirm(
+        'Mevcut tüm veriler silinip 14 günlük varsayılan örnek veriler yeniden yüklenecek. Devam etmek istiyor musun?'
+      );
+      if (!confirmed) return;
+      void actions
+        .seedStarterData(true)
+        .then(async (msg) => {
+          await loadPreferences();
+          toast.success('Örnek veriler yenilendi', msg);
+        })
+        .catch(() => toast.error('Sıfırlanamadı', 'Backend sunucusu erişilebilir değil.'));
+    }
+  };
+
+  const handleChange = (event: Event): void => {
+    const input = event.target as HTMLInputElement | null;
+    if (!input?.dataset.importFile || !input.files?.[0]) return;
+    const file = input.files[0];
+
+    const confirmed = window.confirm(
+      `"${file.name}" yedeğini geri yüklemek mevcut kayıtların üzerine yazacaktır. Onaylıyor musun?`
+    );
+    if (!confirmed) {
+      input.value = '';
+      return;
+    }
+
+    isImporting = true;
+    render();
+
+    void file
+      .text()
+      .then(async (text) => {
+        const parsed = JSON.parse(text) as {
+          schema_version?: number;
+          data?: Record<string, Array<Record<string, unknown>>>;
+        };
+        if (!parsed || typeof parsed !== 'object' || !parsed.data) {
+          throw new Error('Geçerli bir Personal OS yedek JSON formatı değil.');
+        }
+        const res = await personalOsApi.importBackupJson({
+          schema_version: parsed.schema_version ?? 1,
+          data: parsed.data,
+        });
+        await Promise.all([actions.refreshOverview(), loadPreferences()]);
+        toast.success('Yedek geri yüklendi', res.message);
+      })
+      .catch((err: unknown) => {
+        const detail =
+          err instanceof ApiError
+            ? err.detail
+            : err instanceof Error
+              ? err.message
+              : 'JSON dosyası okunamadı.';
+        toast.error('Geri yükleme başarısız', detail);
+      })
+      .finally(() => {
+        isImporting = false;
+        render();
+      });
+  };
+
+  const handleSubmit = (event: SubmitEvent): void => {
+    const form = (event.target as HTMLElement | null)?.closest<HTMLFormElement>('[data-prefs-form]');
+    if (!form || isSavingPrefs) return;
+    event.preventDefault();
+    const data = new FormData(form);
+
+    isSavingPrefs = true;
+    render();
+
+    void personalOsApi
+      .updatePreferences({
+        daily_water_target_ml: Number(data.get('daily_water_target_ml') ?? 2500),
+        default_pomodoro_preset: String(
+          data.get('default_pomodoro_preset') ?? '50/10'
+        ) as PomodoroPreset,
+        workout_days: prefs.workout_days,
+        flex_energy_threshold: Number(data.get('flex_energy_threshold') ?? 2),
+        flex_sleep_threshold: Number(data.get('flex_sleep_threshold') ?? 6.0),
+        flex_stress_threshold: Number(data.get('flex_stress_threshold') ?? 4),
+      })
+      .then(async (saved) => {
+        prefs = saved;
+        store.setState({ preferences: saved });
+        await actions.refreshOverview();
+        toast.success('Tercihler kaydedildi', 'Hedefler ve Akıllı Esneme eşikleri güncellendi.');
+      })
+      .catch((err: unknown) =>
+        toast.error('Kaydedilemedi', err instanceof ApiError ? err.detail : 'Hata oluştu.')
+      )
+      .finally(() => {
+        isSavingPrefs = false;
+        render();
+      });
+  };
+
+  const unsubscribe = store.subscribe((next, prev) => {
+    if (next.health !== prev.health || next.flexMode !== prev.flexMode || next.theme !== prev.theme) {
+      render();
+    }
+  });
+
+  container.addEventListener('click', handleClick);
+  container.addEventListener('change', handleChange);
+  container.addEventListener('submit', handleSubmit);
+
+  render();
+  void loadPreferences();
+
+  return () => {
+    unsubscribe();
+    container.removeEventListener('click', handleClick);
+    container.removeEventListener('change', handleChange);
+    container.removeEventListener('submit', handleSubmit);
+  };
+}

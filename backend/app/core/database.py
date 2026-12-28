@@ -81,7 +81,7 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def _ensure_sqlite_additive_columns() -> None:
-    """Add Phase 2 columns safely if upgrading an existing local SQLite database."""
+    """Add Phase 2 & Phase 3 columns safely if upgrading an existing local SQLite database."""
     if not is_sqlite:
         return
 
@@ -92,6 +92,24 @@ def _ensure_sqlite_additive_columns() -> None:
         ],
         "habits": [
             ("icon", "VARCHAR(32) NOT NULL DEFAULT 'sparkles'"),
+        ],
+        "workout_logs": [
+            ("scheduled_date", "DATE"),
+            ("plan_day", "VARCHAR(16)"),
+            ("template_key", "VARCHAR(32)"),
+            ("is_completed", "BOOLEAN NOT NULL DEFAULT 0"),
+        ],
+        "nutrition_logs": [
+            ("protein_focus", "BOOLEAN NOT NULL DEFAULT 0"),
+            ("veggie_focus", "BOOLEAN NOT NULL DEFAULT 0"),
+        ],
+        "daily_biometrics": [
+            ("sleep_time", "VARCHAR(8)"),
+            ("energy_level", "INTEGER"),
+        ],
+        "mood_entries": [
+            ("mood_tag", "VARCHAR(64)"),
+            ("good_thing_note", "TEXT"),
         ],
     }
 

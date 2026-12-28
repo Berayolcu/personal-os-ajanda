@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = Field(default="Personal OS")
-    app_version: str = Field(default="0.4.0")
+    app_version: str = Field(default="1.0.0")
     environment: str = Field(default="development")
     debug: bool = Field(default=True)
 

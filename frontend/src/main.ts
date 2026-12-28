@@ -1,5 +1,5 @@
 /**
- * Personal OS Frontend Bootstrap (Faz 1 + Faz 2: Modül 1–9)
+ * Personal OS Frontend Bootstrap — v1.0 (20/20 Modül Aktif)
  * Mounts the App Shell, hydrates reactive state from FastAPI, and starts the SPA Router.
  */
 
@@ -16,11 +16,18 @@ import { actions, store, type AppState } from '@/core/store';
 import { watchSystemTheme } from '@/core/theme';
 import { renderAcademicView } from '@/views/academic';
 import { renderAgendaView } from '@/views/agenda';
+import { renderAnalyticsView } from '@/views/analytics';
+import { renderBiometricsView } from '@/views/biometrics';
 import { renderDashboardView } from '@/views/dashboard';
 import { renderFocusView } from '@/views/focus';
 import { renderHabitsView } from '@/views/habits';
+import { renderJournalView } from '@/views/journal';
+import { renderMoodView } from '@/views/mood';
+import { renderNutritionView } from '@/views/nutrition';
 import { renderPhasesView } from '@/views/phases';
-import { renderPlaceholderView } from '@/views/placeholder';
+import { renderSettingsView } from '@/views/settings';
+import { renderSocialView } from '@/views/social';
+import { renderWorkoutsView } from '@/views/workouts';
 
 function bootstrap(): void {
   const root = document.getElementById('app');
@@ -48,7 +55,7 @@ function bootstrap(): void {
   };
 
   const sidebar = createSidebar(navigate);
-  const topbar = createTopbar();
+  const topbar = createTopbar(navigate);
   const quickAddModal = createQuickAddModal();
 
   mainColumn.appendChild(topbar.element);
@@ -77,7 +84,7 @@ function bootstrap(): void {
     }
   });
 
-  // Modül 4–9 gerçek görünümlere, Modül 10–20 planlı görünüme bağlıdır
+  // 20/20 Modülün tamamı aktif gerçek görünümlere bağlıdır (sıfır placeholder)
   router = new Router(contentOutlet, (outlet: HTMLElement, meta: ModuleRouteMeta) => {
     switch (meta.path) {
       case '/dashboard':
@@ -92,8 +99,26 @@ function bootstrap(): void {
         return renderFocusView(outlet);
       case '/habits':
         return renderHabitsView(outlet);
+      case '/workouts':
+        return renderWorkoutsView(outlet, 'planner');
+      case '/performance':
+        return renderWorkoutsView(outlet, 'logbook');
+      case '/nutrition':
+        return renderNutritionView(outlet);
+      case '/biometrics':
+        return renderBiometricsView(outlet);
+      case '/mood':
+        return renderMoodView(outlet);
+      case '/social':
+        return renderSocialView(outlet);
+      case '/journal':
+        return renderJournalView(outlet);
+      case '/analytics':
+        return renderAnalyticsView(outlet);
+      case '/settings':
+        return renderSettingsView(outlet);
       default:
-        return renderPlaceholderView(outlet, meta, navigate);
+        return renderDashboardView(outlet, navigate);
     }
   });
   router.start();

@@ -17,6 +17,7 @@ from app.models import (
     MoodEntry,
     NutritionLog,
     Phase,
+    SocialEvent,
     StudySession,
     Task,
     WorkoutLog,
@@ -33,6 +34,9 @@ from app.schemas import (
     UpcomingExamSummary,
 )
 from app.services.habit_service import compute_streaks
+from app.services.insights_service import evaluate_recommendations
+from app.services.journal_service import serialize_mood, serialize_social_event
+from app.services.settings_service import get_preferences
 from app.services.task_service import TIME_BLOCK_LABELS, TIME_BLOCK_ORDER
 
 
@@ -140,13 +144,18 @@ def build_daily_overview(db: Session, target_date: date) -> OverviewResponse:
         ).scalar_one()
     )
 
-    workout_minutes = int(
+    today_workouts = list(
         db.execute(
-            select(func.coalesce(func.sum(WorkoutLog.duration_minutes), 0)).where(
-                WorkoutLog.log_date == target_date
-            )
-        ).scalar_one()
+            select(WorkoutLog)
+            .where(WorkoutLog.log_date == target_date)
+            .order_by(WorkoutLog.is_completed.desc(), WorkoutLog.id.asc())
+        ).scalars()
     )
+    workout_minutes = sum(w.duration_minutes for w in today_workouts if w.is_completed)
+    primary_workout = today_workouts[0] if today_workouts else None
+    today_workout_title = primary_workout.title if primary_workout else None
+    today_workout_completed = any(w.is_completed for w in today_workouts)
+    today_workout_planned = len(today_workouts)
 
     calories_logged = int(
         db.execute(
@@ -181,6 +190,14 @@ def build_daily_overview(db: Session, target_date: date) -> OverviewResponse:
             .limit(1)
         ).scalar_one_or_none()
 
+    next_social = db.execute(
+        select(SocialEvent)
+        .where(SocialEvent.is_completed.is_(False))
+        .where(SocialEvent.event_date >= target_date)
+        .order_by(SocialEvent.event_date.asc(), SocialEvent.id.asc())
+        .limit(1)
+    ).scalar_one_or_none()
+
     exam_rows = db.execute(
         select(Exam, Course)
         .join(Course, Exam.course_id == Course.id)
@@ -206,12 +223,40 @@ def build_daily_overview(db: Session, target_date: date) -> OverviewResponse:
             )
         )
 
+    prefs = get_preferences(db)
     target_study_minutes = int(
         round((active_phase.target_focus_hours_daily if active_phase else 4.0) * 60)
     )
-    target_water_ml = active_phase.target_water_ml if active_phase else 2500
+    target_water_ml = prefs.daily_water_target_ml or (
+        active_phase.target_water_ml if active_phase else 2500
+    )
     target_sleep_hours = active_phase.target_sleep_hours if active_phase else 7.5
     target_calories = active_phase.target_calories if active_phase else 2200
+
+    # Aktif faz kalan gün ve ilerleme yüzdesi (Modül 17)
+    active_phase_days_remaining: int | None = None
+    active_phase_progress_percent = 0
+    if active_phase and active_phase.start_date and active_phase.end_date:
+        total_days = max(1, (active_phase.end_date - active_phase.start_date).days + 1)
+        if target_date < active_phase.start_date:
+            active_phase_days_remaining = (active_phase.end_date - target_date).days
+            active_phase_progress_percent = 0
+        elif target_date > active_phase.end_date:
+            active_phase_days_remaining = 0
+            active_phase_progress_percent = 100
+        else:
+            elapsed = (target_date - active_phase.start_date).days + 1
+            active_phase_days_remaining = max(0, (active_phase.end_date - target_date).days)
+            active_phase_progress_percent = min(
+                100, int(round((elapsed / total_days) * 100))
+            )
+
+    insights = evaluate_recommendations(db, target_date)
+
+    water_ml = biometric.water_ml if biometric else 0
+    water_percent = (
+        min(100, int(round((water_ml / target_water_ml) * 100))) if target_water_ml > 0 else 0
+    )
 
     metrics = DailyMetrics(
         tasks_completed=tasks_completed,
@@ -222,14 +267,21 @@ def build_daily_overview(db: Session, target_date: date) -> OverviewResponse:
         study_minutes=study_minutes,
         weekly_study_minutes=weekly_study_minutes,
         target_study_minutes=target_study_minutes,
-        water_ml=biometric.water_ml if biometric else 0,
+        water_ml=water_ml,
         target_water_ml=target_water_ml,
+        water_percent=water_percent,
         sleep_hours=biometric.sleep_hours if biometric else None,
+        sleep_quality=biometric.sleep_quality if biometric else None,
+        biometric_energy_level=biometric.energy_level if biometric else None,
         target_sleep_hours=target_sleep_hours,
         workout_minutes=workout_minutes,
+        today_workout_title=today_workout_title,
+        today_workout_completed=today_workout_completed,
+        today_workout_planned=today_workout_planned,
         calories_logged=calories_logged,
         target_calories=target_calories,
         latest_mood_score=latest_mood.mood_score if latest_mood else None,
+        latest_mood_tag=latest_mood.mood_tag if latest_mood else None,
         latest_energy_score=latest_mood.energy_score if latest_mood else None,
         latest_stress_score=latest_mood.stress_score if latest_mood else None,
     )
@@ -237,15 +289,23 @@ def build_daily_overview(db: Session, target_date: date) -> OverviewResponse:
     return OverviewResponse(
         target_date=target_date,
         active_phase=PhaseRead.model_validate(active_phase) if active_phase else None,
+        active_phase_days_remaining=active_phase_days_remaining,
+        active_phase_progress_percent=active_phase_progress_percent,
         phases=[PhaseRead.model_validate(p) for p in phases],
         metrics=metrics,
         time_blocks=time_blocks,
         tasks=[TaskRead.model_validate(t) for t in tasks],
         habits=habits_with_status,
         upcoming_exams=upcoming_exams,
-        latest_mood=MoodEntryRead.model_validate(latest_mood) if latest_mood else None,
+        next_exam=upcoming_exams[0] if upcoming_exams else None,
+        latest_mood=serialize_mood(latest_mood) if latest_mood else None,
         latest_journal=(
             JournalEntryRead.model_validate(latest_journal) if latest_journal else None
         ),
+        next_social_event=(
+            serialize_social_event(next_social, target_date) if next_social else None
+        ),
+        insights=insights,
+        preferences=prefs,
         is_seeded=len(phases) > 0,
     )

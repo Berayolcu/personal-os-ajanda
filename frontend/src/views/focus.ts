@@ -110,7 +110,18 @@ function playSoftChime(): void {
 }
 
 export function renderFocusView(container: HTMLElement): ViewCleanup {
-  let activePreset: FocusPreset = FOCUS_PRESETS[0]!;
+  // Kullanıcının Tercihler (M20) ekranında seçtiği veya Esneme Modundaki varsayılan ön ayarı kullan
+  const prefPreset = store.getState().preferences?.default_pomodoro_preset;
+  const preferredId =
+    store.getState().flexMode
+      ? 'classic-25'
+      : prefPreset === '25/5'
+        ? 'classic-25'
+        : prefPreset === '15/3'
+          ? 'quick-15'
+          : 'deep-50';
+  let activePreset: FocusPreset =
+    FOCUS_PRESETS.find((p) => p.id === preferredId) ?? FOCUS_PRESETS[0]!;
   let mode: 'focus' | 'break' = 'focus';
   let totalSeconds = activePreset.focusMinutes * 60;
   let remainingSeconds = totalSeconds;

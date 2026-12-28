@@ -1,0 +1,98 @@
+"""Backup Export (JSON/CSV), Restore Import, and User Preferences API router (Modül 20)."""
+
+from __future__ import annotations
+
+import json
+from datetime import date as DateType
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.schemas import (
+    BackupPayload,
+    ImportBackupRequest,
+    ImportBackupResponse,
+    UserPreferencesRead,
+    UserPreferencesUpdate,
+)
+from app.services import settings_service
+
+router = APIRouter(prefix="/system", tags=["System — Backup, Export & Preferences"])
+
+
+@router.get(
+    "/preferences",
+    response_model=UserPreferencesRead,
+    summary="Kullanıcı tercihlerini getir",
+)
+def get_preferences(db: Session = Depends(get_db)) -> UserPreferencesRead:
+    return settings_service.get_preferences(db)
+
+
+@router.put(
+    "/preferences",
+    response_model=UserPreferencesRead,
+    summary="Kullanıcı tercihlerini güncelle",
+)
+def update_preferences(
+    payload: UserPreferencesUpdate,
+    db: Session = Depends(get_db),
+) -> UserPreferencesRead:
+    return settings_service.update_preferences(db, payload)
+
+
+@router.get(
+    "/export",
+    response_model=BackupPayload,
+    summary="Tüm tabloları tam JSON yedeği olarak dışa aktar",
+)
+def export_backup(
+    export_format: str = Query(default="json", alias="format"),
+    download: bool = Query(default=False),
+    db: Session = Depends(get_db),
+) -> Response:
+    if export_format.lower() != "json":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Tam yedekleme için yalnızca format=json desteklenir. CSV için /system/export/csv kullanın.",
+        )
+
+    backup = settings_service.export_full_json(db)
+    content = json.dumps(backup.model_dump(mode="json"), ensure_ascii=False, indent=2)
+    headers: dict[str, str] = {}
+    if download:
+        filename = f"personal-os-backup-{DateType.today().isoformat()}.json"
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return Response(content=content, media_type="application/json; charset=utf-8", headers=headers)
+
+
+@router.get(
+    "/export/csv",
+    summary="Seçili tabloyu Türkçe Excel uyumlu UTF-8 BOM CSV olarak indir",
+)
+def export_csv(
+    table: str = Query(
+        default="tasks",
+        description="Tablo adı: tasks | workouts | study_sessions | mood_entries | journal_entries",
+    ),
+    db: Session = Depends(get_db),
+) -> Response:
+    filename, csv_text = settings_service.export_table_csv(db, table)
+    return Response(
+        content=csv_text.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post(
+    "/import",
+    response_model=ImportBackupResponse,
+    summary="JSON yedeğini doğrulayıp veritabanına geri yükle",
+)
+def import_backup(
+    payload: ImportBackupRequest,
+    db: Session = Depends(get_db),
+) -> ImportBackupResponse:
+    return settings_service.import_full_json(db, payload)

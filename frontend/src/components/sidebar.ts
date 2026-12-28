@@ -1,5 +1,5 @@
 /**
- * Left navigation Sidebar component organizing all 20 Personal OS modules.
+ * Left navigation Sidebar component organizing all 20/20 active Personal OS modules.
  */
 
 import { escapeHtml, iconSvg } from '@/components/card';
@@ -11,7 +11,7 @@ const SECTION_ORDER: readonly NavSection[] = [
   'Akademik (Büt)',
   'Beden & Sağlık',
   'Zihin & Yansıma',
-  'Sistem & Analitik',
+  'Analiz & Sistem',
 ];
 
 export interface SidebarHandle {
@@ -30,31 +30,25 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
   backdrop.addEventListener('click', () => actions.setMobileSidebarOpen(false));
 
   const render = (state: AppState): void => {
-    const activeCount =
-      3 + MODULE_ROUTES.filter((m) => m.status === 'active').length;
+    // 4 çekirdek (M01–M04) + 15 görünüm modülü + 1 global akıllı bildirim/esneme modülü (M19) = 20/20
+    const activeCount = 5 + MODULE_ROUTES.filter((m) => m.status === 'active').length;
 
     const groupsHtml = SECTION_ORDER.map((section) => {
       const items = MODULE_ROUTES.filter((m) => m.section === section);
       const linksHtml = items
         .map((item) => {
           const isActive = state.currentPath === item.path;
-          const statusDot =
-            item.status === 'active'
-              ? '<span class="nav-item__live" title="Aktif modül"></span>'
-              : '';
           return `
             <a
               href="#${item.path}"
-              class="nav-item${isActive ? ' nav-item--active' : ''}${
-                item.status === 'planned' ? ' nav-item--planned' : ''
-              }"
+              class="nav-item${isActive ? ' nav-item--active' : ''}"
               data-route="${item.path}"
               title="${escapeHtml(item.title)}"
               aria-current="${isActive ? 'page' : 'false'}"
             >
               <span class="nav-item__icon">${iconSvg(item.icon, 17)}</span>
               <span class="nav-item__label">${escapeHtml(item.shortLabel)}</span>
-              ${statusDot}
+              <span class="nav-item__live" title="Aktif modül"></span>
               <span class="nav-item__tag">${item.code}</span>
             </a>
           `;
@@ -88,7 +82,7 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
           <span class="brand__mark">${iconSvg('compass', 17)}</span>
           <span class="brand__text">
             <span class="brand__title">Personal OS</span>
-            <span class="brand__subtitle">Faz 2 · Modül 1–9 Aktif</span>
+            <span class="brand__subtitle">v1.0 · 20/20 Modül Aktif</span>
           </span>
         </a>
       </div>
@@ -102,7 +96,7 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
           <span class="status-pill__dot"></span>
           <span class="sidebar__footer-meta">${statusText}</span>
         </div>
-        <span class="sidebar__footer-meta nav-item__tag tabular-nums">${activeCount}/20</span>
+        <span class="sidebar__footer-meta nav-item__tag tabular-nums" style="background:var(--accent-sage-soft);color:var(--accent-sage);">${activeCount}/20</span>
       </div>
     `;
   };

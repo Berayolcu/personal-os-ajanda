@@ -176,11 +176,14 @@ export function createQuickAddModal(): QuickAddHandle {
             <div class="field-group">
               <label class="field-label" for="qa-workout-type">Tür</label>
               <select id="qa-workout-type" name="workout_type" class="select">
-                <option value="walk" selected>Yürüyüş</option>
+                <option value="full_body" selected>Full Body (Tüm Vücut)</option>
                 <option value="strength">Kuvvet</option>
+                <option value="metcon">MetCon / Kondisyon</option>
+                <option value="punching_bag">Kum Torbası</option>
                 <option value="cardio">Kardiyo</option>
-                <option value="mobility">Mobilite / Esneme</option>
-                <option value="hiit">HIIT</option>
+                <option value="walk">Yürüyüş</option>
+                <option value="mobility">Mobilite</option>
+                <option value="flexibility">Esneklik</option>
               </select>
             </div>
           </div>

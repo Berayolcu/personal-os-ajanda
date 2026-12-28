@@ -15,7 +15,28 @@ export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type TaskStatus = 'todo' | 'in_progress' | 'done' | 'archived';
 export type TimeBlock = 'morning' | 'midday' | 'afternoon' | 'evening' | 'anytime';
 export type StudyTechnique = 'pomodoro' | 'deep_work' | 'review' | 'mock_exam';
-export type WorkoutType = 'strength' | 'cardio' | 'mobility' | 'walk' | 'hiit' | 'rest';
+export type WorkoutType =
+  | 'full_body'
+  | 'strength'
+  | 'metcon'
+  | 'punching_bag'
+  | 'cardio'
+  | 'walk'
+  | 'mobility'
+  | 'flexibility'
+  | 'hiit'
+  | 'rest';
+export type WorkoutIntensity = 'low' | 'moderate' | 'high';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'supplement';
+export type SocialCategory = 'friends' | 'hobby' | 'rest';
+export type JournalEntryType =
+  | 'daily'
+  | 'brain_dump'
+  | 'weekly_review'
+  | 'morning_checkin'
+  | 'evening_review'
+  | 'reset_reflection'
+  | 'gratitude';
 export type ExamType = 'resit' | 'midterm' | 'final' | 'quiz' | 'project';
 export type ExamStatus = 'upcoming' | 'completed' | 'missed';
 export type TopicStatus = 'todo' | 'in_progress' | 'review' | 'done';
@@ -369,16 +390,70 @@ export interface MoodEntry {
   mood_score: number;
   energy_score: number;
   stress_score: number;
+  stress_level: number;
   clarity_score: number | null;
+  mood_tag: string | null;
+  good_thing_note: string | null;
   emotion_tags: string | null;
   trigger_note: string | null;
   coping_action: string | null;
 }
 
+export interface MoodUpsertPayload {
+  mood_score: number;
+  stress_level: number;
+  mood_tag?: string | null;
+  good_thing_note?: string | null;
+  energy_score?: number;
+}
+
+export interface MoodTrendPoint {
+  date: string;
+  day_short: string;
+  day_number: number;
+  mood_score: number | null;
+  stress_level: number | null;
+  mood_tag: string | null;
+}
+
+export interface MoodHistoryResponse {
+  days_count: number;
+  start_date: string;
+  end_date: string;
+  avg_mood: number | null;
+  avg_stress: number | null;
+  points: MoodTrendPoint[];
+  entries: MoodEntry[];
+}
+
+export interface SocialEventItem {
+  id: number;
+  title: string;
+  event_date: string;
+  category: SocialCategory;
+  is_post_exam: boolean;
+  notes: string | null;
+  is_completed: boolean;
+  days_remaining: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocialEventCreatePayload {
+  title: string;
+  event_date: string;
+  category: SocialCategory;
+  is_post_exam?: boolean;
+  notes?: string | null;
+  is_completed?: boolean;
+}
+
+export type SocialEventUpdatePayload = Partial<SocialEventCreatePayload>;
+
 export interface JournalEntry {
   id: number;
   entry_date: string;
-  entry_type: string;
+  entry_type: JournalEntryType;
   title: string | null;
   content: string;
   gratitude_items: string | null;
@@ -386,7 +461,18 @@ export interface JournalEntry {
   tomorrow_intention: string | null;
   is_pinned: boolean;
   created_at: string;
+  updated_at?: string;
 }
+
+export interface JournalCreatePayload {
+  entry_date?: string;
+  entry_type: 'daily' | 'brain_dump' | 'weekly_review';
+  title?: string | null;
+  content: string;
+  is_pinned?: boolean;
+}
+
+export type JournalUpdatePayload = Partial<JournalCreatePayload>;
 
 export interface DailyMetrics {
   tasks_completed: number;
@@ -399,27 +485,349 @@ export interface DailyMetrics {
   target_study_minutes: number;
   water_ml: number;
   target_water_ml: number;
+  water_percent: number;
   sleep_hours: number | null;
+  sleep_quality: number | null;
+  biometric_energy_level: number | null;
   target_sleep_hours: number;
   workout_minutes: number;
+  today_workout_title: string | null;
+  today_workout_completed: boolean;
+  today_workout_planned: number;
   calories_logged: number;
   target_calories: number;
   latest_mood_score: number | null;
+  latest_mood_tag: string | null;
   latest_energy_score: number | null;
   latest_stress_score: number | null;
+}
+
+// Modül 10–11: Workouts & Performance Logbook
+export interface WorkoutItem {
+  id: number;
+  log_date: string;
+  scheduled_date: string | null;
+  plan_day: string | null;
+  template_key: string | null;
+  is_completed: boolean;
+  title: string;
+  workout_type: WorkoutType;
+  duration_minutes: number;
+  intensity: WorkoutIntensity;
+  calories_burned: number | null;
+  perceived_exertion: number | null;
+  exercises_json: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkoutCreatePayload {
+  log_date?: string;
+  scheduled_date?: string;
+  plan_day?: string | null;
+  is_completed?: boolean;
+  title: string;
+  workout_type?: WorkoutType;
+  duration_minutes?: number;
+  intensity?: WorkoutIntensity;
+  perceived_exertion?: number | null;
+  notes?: string | null;
+}
+
+export type WorkoutUpdatePayload = Partial<WorkoutCreatePayload>;
+
+export interface WorkoutDaySlot {
+  date: string;
+  day_short: string;
+  day_name: string;
+  day_number: number;
+  is_today: boolean;
+  is_default_training_day: boolean;
+  workouts: WorkoutItem[];
+}
+
+export interface WorkoutWeekResponse {
+  start_date: string;
+  end_date: string;
+  planned_count: number;
+  completed_count: number;
+  total_minutes: number;
+  days: WorkoutDaySlot[];
+}
+
+export interface WorkoutGenerateResponse {
+  start_date: string;
+  end_date: string;
+  created_count: number;
+  skipped_count: number;
+  workouts: WorkoutItem[];
+  message: string;
+}
+
+export interface WorkoutTypeBreakdown {
+  workout_type: string;
+  label: string;
+  count: number;
+  total_minutes: number;
+}
+
+export interface WorkoutStatsResponse {
+  period_days: number;
+  completed_count: number;
+  planned_count: number;
+  total_minutes: number;
+  avg_rpe: number | null;
+  by_type: WorkoutTypeBreakdown[];
+  recent_logs: WorkoutItem[];
+}
+
+// Modül 12: Nutrition & Hydration
+export interface NutritionItem {
+  id: number;
+  log_date: string;
+  meal_type: MealType;
+  title: string;
+  protein_focus: boolean;
+  veggie_focus: boolean;
+  calories: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  quality_score: number | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface NutritionCreatePayload {
+  id?: number;
+  log_date?: string;
+  meal_type: MealType;
+  title?: string;
+  protein_focus?: boolean;
+  veggie_focus?: boolean;
+  notes?: string | null;
+}
+
+export interface NutritionDayResponse {
+  target_date: string;
+  water_ml: number;
+  target_water_ml: number;
+  hydration_percent: number;
+  protein_meals_count: number;
+  veggie_meals_count: number;
+  meals: NutritionItem[];
+}
+
+export interface NutritionWeeklyDay {
+  date: string;
+  day_short: string;
+  day_number: number;
+  is_today: boolean;
+  water_ml: number;
+  target_water_ml: number;
+  hydration_ok: boolean;
+  meals_count: number;
+  protein_focus: boolean;
+  veggie_focus: boolean;
+}
+
+export interface NutritionSummaryResponse {
+  start_date: string;
+  end_date: string;
+  target_water_ml: number;
+  avg_water_ml: number;
+  hydration_ok_days: number;
+  protein_focus_days: number;
+  veggie_focus_days: number;
+  days: NutritionWeeklyDay[];
+}
+
+// Modül 13: Sleep & Energy Biometrics
+export interface BiometricItem {
+  id: number;
+  log_date: string;
+  sleep_hours: number | null;
+  sleep_quality: number | null;
+  energy_level: number | null;
+  sleep_time: string | null;
+  bed_time: string | null;
+  wake_time: string | null;
+  water_ml: number;
+  steps: number | null;
+  weight_kg: number | null;
+  caffeine_mg: number | null;
+  screen_free_evening: boolean;
+  notes: string | null;
+}
+
+export interface BiometricUpsertPayload {
+  sleep_time?: string | null;
+  wake_time?: string | null;
+  sleep_hours?: number | null;
+  sleep_quality?: number | null;
+  energy_level?: number | null;
+  screen_free_evening?: boolean;
+  notes?: string | null;
+}
+
+export interface BiometricTrendPoint {
+  date: string;
+  day_short: string;
+  day_number: number;
+  sleep_hours: number | null;
+  sleep_quality: number | null;
+  energy_level: number | null;
+  water_ml: number;
+}
+
+export interface BiometricTrendResponse {
+  days_count: number;
+  start_date: string;
+  end_date: string;
+  target_sleep_hours: number;
+  avg_sleep_hours: number | null;
+  avg_sleep_quality: number | null;
+  avg_energy_level: number | null;
+  points: BiometricTrendPoint[];
+}
+
+export type PomodoroPreset = '50/10' | '25/5' | '15/3';
+export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export type InsightSeverity = 'info' | 'gentle' | 'attention';
+export type InsightActionType =
+  | 'flex_mode'
+  | 'brain_dump'
+  | 'workout'
+  | 'hydration'
+  | 'academic'
+  | 'celebrate';
+
+export interface InsightRecommendation {
+  id: string;
+  severity: InsightSeverity;
+  action_type: InsightActionType;
+  title: string;
+  message: string;
+  action_label: string;
+  target_route: string;
+}
+
+export interface InsightsResponse {
+  target_date: string;
+  suggest_flex_mode: boolean;
+  flex_reason: string | null;
+  summary_tone: 'calm' | 'gentle_flex' | 'energized';
+  recommendations: InsightRecommendation[];
+}
+
+export interface UserPreferences {
+  daily_water_target_ml: number;
+  default_pomodoro_preset: PomodoroPreset;
+  workout_days: WeekdayKey[];
+  flex_energy_threshold: number;
+  flex_sleep_threshold: number;
+  flex_stress_threshold: number;
+  flex_mode_enabled: boolean;
+}
+
+export type UserPreferencesUpdatePayload = Partial<UserPreferences>;
+
+export interface AnalyticsStudyDay {
+  date: string;
+  day_short: string;
+  day_number: number;
+  minutes: number;
+}
+
+export interface AnalyticsCourseShare {
+  course_id: number | null;
+  course_code: string;
+  course_name: string;
+  color_token: string;
+  total_minutes: number;
+  percent: number;
+}
+
+export interface AnalyticsCorrelationPoint {
+  date: string;
+  day_short: string;
+  day_number: number;
+  sleep_hours: number | null;
+  energy_level: number | null;
+  mood_score: number | null;
+  stress_level: number | null;
+}
+
+export interface AnalyticsWorkoutMetrics {
+  completed_count: number;
+  planned_count: number;
+  completion_rate: number;
+  total_minutes: number;
+  avg_rpe: number | null;
+  by_type: WorkoutTypeBreakdown[];
+}
+
+export interface AnalyticsConsistencyMetrics {
+  habit_completion_rate: number;
+  habits_completed_total: number;
+  habits_possible_total: number;
+  hydration_target_rate: number;
+  hydration_ok_days: number;
+  avg_water_ml: number;
+  target_water_ml: number;
+}
+
+export interface AnalyticsSummaryResponse {
+  days_count: number;
+  start_date: string;
+  end_date: string;
+  total_study_minutes: number;
+  avg_daily_study_minutes: number;
+  study_series: AnalyticsStudyDay[];
+  by_course: AnalyticsCourseShare[];
+  workouts: AnalyticsWorkoutMetrics;
+  correlation_series: AnalyticsCorrelationPoint[];
+  avg_sleep_hours: number | null;
+  avg_energy_level: number | null;
+  avg_mood_score: number | null;
+  avg_stress_level: number | null;
+  consistency: AnalyticsConsistencyMetrics;
+}
+
+export interface BackupPayload {
+  app_name: string;
+  app_version: string;
+  schema_version: number;
+  exported_at: string;
+  table_counts: Record<string, number>;
+  data: Record<string, Array<Record<string, unknown>>>;
+}
+
+export interface ImportBackupResponse {
+  status: 'restored';
+  restored_counts: Record<string, number>;
+  total_records: number;
+  message: string;
 }
 
 export interface OverviewResponse {
   target_date: string;
   active_phase: Phase | null;
+  active_phase_days_remaining: number | null;
+  active_phase_progress_percent: number;
   phases: Phase[];
   metrics: DailyMetrics;
   time_blocks: TimeBlockSummaryItem[];
   tasks: TaskItem[];
   habits: HabitWithStatus[];
   upcoming_exams: UpcomingExamSummary[];
+  next_exam: UpcomingExamSummary | null;
   latest_mood: MoodEntry | null;
   latest_journal: JournalEntry | null;
+  next_social_event: SocialEventItem | null;
+  insights: InsightsResponse | null;
+  preferences: UserPreferences | null;
   is_seeded: boolean;
 }
 
@@ -722,6 +1130,162 @@ export const personalOsApi = {
     apiClient.post<HabitWithStatus>(
       `/habits/${habitId}/toggle?date=${encodeURIComponent(targetDate)}`
     ),
+
+  // Modül 10–11: Haftalık Antrenmanlar & Performans Defteri
+  getWorkoutsWeek: (startDate: string): Promise<WorkoutWeekResponse> =>
+    apiClient.get<WorkoutWeekResponse>(
+      `/wellness/workouts/week?start_date=${encodeURIComponent(startDate)}`
+    ),
+  generateDefaultWorkouts: (startDate: string): Promise<WorkoutGenerateResponse> =>
+    apiClient.post<WorkoutGenerateResponse>(
+      `/wellness/workouts/generate-default?start_date=${encodeURIComponent(startDate)}`
+    ),
+  getWorkoutStats: (days = 30): Promise<WorkoutStatsResponse> =>
+    apiClient.get<WorkoutStatsResponse>(`/wellness/workouts/stats?days=${days}`),
+  createWorkout: (payload: WorkoutCreatePayload): Promise<WorkoutItem> =>
+    apiClient.post<WorkoutItem>('/wellness/workouts', payload),
+  updateWorkout: (
+    workoutId: number,
+    payload: WorkoutUpdatePayload
+  ): Promise<WorkoutItem> =>
+    apiClient.patch<WorkoutItem>(`/wellness/workouts/${workoutId}`, payload),
+  toggleWorkout: (workoutId: number): Promise<WorkoutItem> =>
+    apiClient.patch<WorkoutItem>(`/wellness/workouts/${workoutId}/toggle`),
+  deleteWorkout: (workoutId: number): Promise<void> =>
+    apiClient.delete<void>(`/wellness/workouts/${workoutId}`),
+
+  // Modül 12: Beslenme & Su Takibi
+  getNutritionForDate: (targetDate: string): Promise<NutritionDayResponse> =>
+    apiClient.get<NutritionDayResponse>(
+      `/wellness/nutrition?date=${encodeURIComponent(targetDate)}`
+    ),
+  saveNutrition: (payload: NutritionCreatePayload): Promise<NutritionItem> =>
+    apiClient.post<NutritionItem>('/wellness/nutrition', payload),
+  deleteNutrition: (nutritionId: number): Promise<void> =>
+    apiClient.delete<void>(`/wellness/nutrition/${nutritionId}`),
+  getNutritionSummary: (endDate: string): Promise<NutritionSummaryResponse> =>
+    apiClient.get<NutritionSummaryResponse>(
+      `/wellness/nutrition/summary?end_date=${encodeURIComponent(endDate)}`
+    ),
+
+  // Modül 13: Uyku & Enerji Günlüğü (Biyometri)
+  getBiometricForDate: (targetDate: string): Promise<BiometricItem | null> =>
+    apiClient.get<BiometricItem | null>(
+      `/wellness/biometrics?date=${encodeURIComponent(targetDate)}`
+    ),
+  upsertBiometric: (
+    targetDate: string,
+    payload: BiometricUpsertPayload
+  ): Promise<BiometricItem> =>
+    apiClient.request<BiometricItem>(
+      `/wellness/biometrics/${encodeURIComponent(targetDate)}`,
+      { method: 'PUT', body: payload }
+    ),
+  getBiometricTrend: (days = 14, endDate?: string): Promise<BiometricTrendResponse> =>
+    apiClient.get<BiometricTrendResponse>(
+      endDate
+        ? `/wellness/biometrics/trend?days=${days}&end_date=${encodeURIComponent(endDate)}`
+        : `/wellness/biometrics/trend?days=${days}`
+    ),
+
+  // Modül 14: Ruh Hali & Stres Takibi
+  getMoods: (days = 14, endDate?: string): Promise<MoodHistoryResponse> =>
+    apiClient.get<MoodHistoryResponse>(
+      endDate
+        ? `/journal/moods?days=${days}&end_date=${encodeURIComponent(endDate)}`
+        : `/journal/moods?days=${days}`
+    ),
+  upsertMood: (targetDate: string, payload: MoodUpsertPayload): Promise<MoodEntry> =>
+    apiClient.request<MoodEntry>(`/journal/moods/${encodeURIComponent(targetDate)}`, {
+      method: 'PUT',
+      body: payload,
+    }),
+  deleteMood: (moodId: number): Promise<void> =>
+    apiClient.delete<void>(`/journal/moods/${moodId}`),
+
+  // Modül 15: Sosyal & Hobi Alanı
+  listSocialEvents: (
+    category: 'all' | SocialCategory = 'all',
+    upcomingOnly = false
+  ): Promise<SocialEventItem[]> =>
+    apiClient.get<SocialEventItem[]>(
+      `/journal/social?category=${encodeURIComponent(category)}&upcoming_only=${upcomingOnly ? 'true' : 'false'}`
+    ),
+  createSocialEvent: (payload: SocialEventCreatePayload): Promise<SocialEventItem> =>
+    apiClient.post<SocialEventItem>('/journal/social', payload),
+  updateSocialEvent: (
+    eventId: number,
+    payload: SocialEventUpdatePayload
+  ): Promise<SocialEventItem> =>
+    apiClient.patch<SocialEventItem>(`/journal/social/${eventId}`, payload),
+  toggleSocialEvent: (eventId: number): Promise<SocialEventItem> =>
+    apiClient.patch<SocialEventItem>(`/journal/social/${eventId}/toggle`),
+  deleteSocialEvent: (eventId: number): Promise<void> =>
+    apiClient.delete<void>(`/journal/social/${eventId}`),
+
+  // Modül 16: Hızlı Günlük & Beyin Boşaltma
+  listJournalEntries: (
+    entryType: 'all' | 'daily' | 'brain_dump' | 'weekly_review' = 'all',
+    limit = 30,
+    query = ''
+  ): Promise<JournalEntry[]> => {
+    const params = new URLSearchParams({
+      entry_type: entryType,
+      limit: String(limit),
+    });
+    if (query.trim()) {
+      params.set('q', query.trim());
+    }
+    return apiClient.get<JournalEntry[]>(`/journal/entries?${params.toString()}`);
+  },
+  createJournalEntry: (payload: JournalCreatePayload): Promise<JournalEntry> =>
+    apiClient.post<JournalEntry>('/journal/entries', payload),
+  updateJournalEntry: (
+    entryId: number,
+    payload: JournalUpdatePayload
+  ): Promise<JournalEntry> =>
+    apiClient.patch<JournalEntry>(`/journal/entries/${entryId}`, payload),
+  deleteJournalEntry: (entryId: number): Promise<void> =>
+    apiClient.delete<void>(`/journal/entries/${entryId}`),
+
+  // Modül 18: İlerleme Grafikleri & Analitik
+  getAnalyticsSummary: (
+    days = 30,
+    endDate?: string
+  ): Promise<AnalyticsSummaryResponse> =>
+    apiClient.get<AnalyticsSummaryResponse>(
+      endDate
+        ? `/analytics/summary?days=${days}&end_date=${encodeURIComponent(endDate)}`
+        : `/analytics/summary?days=${days}`
+    ),
+
+  // Modül 19: Akıllı Bildirimler & Esneme Modu
+  getInsights: (targetDate?: string): Promise<InsightsResponse> =>
+    apiClient.get<InsightsResponse>(
+      targetDate
+        ? `/insights/recommendations?date=${encodeURIComponent(targetDate)}`
+        : '/insights/recommendations'
+    ),
+
+  // Modül 20: Tercihler, JSON Yedekleme, CSV Dışa Aktarma & Geri Yükleme
+  getPreferences: (): Promise<UserPreferences> =>
+    apiClient.get<UserPreferences>('/system/preferences'),
+  updatePreferences: (
+    payload: UserPreferencesUpdatePayload
+  ): Promise<UserPreferences> =>
+    apiClient.request<UserPreferences>('/system/preferences', {
+      method: 'PUT',
+      body: payload,
+    }),
+  exportBackupJson: (): Promise<BackupPayload> =>
+    apiClient.get<BackupPayload>('/system/export?format=json'),
+  getCsvExportUrl: (
+    table: 'tasks' | 'workouts' | 'study_sessions' | 'mood_entries' | 'journal_entries'
+  ): string => `${getApiBaseUrl()}/system/export/csv?table=${encodeURIComponent(table)}`,
+  importBackupJson: (
+    backup: { schema_version?: number; data: Record<string, Array<Record<string, unknown>>> }
+  ): Promise<ImportBackupResponse> =>
+    apiClient.post<ImportBackupResponse>('/system/import', backup),
 
   // Hızlı Aksiyonlar
   addWater: (targetDate: string, deltaMl = 250): Promise<WaterAddResponse> =>

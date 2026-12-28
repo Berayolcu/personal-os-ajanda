@@ -1,4 +1,4 @@
-"""Core Quick-Add and Hydration endpoints for the App Shell."""
+"""Core Quick-Add endpoint for the App Shell (Ctrl+K / Cmd+K)."""
 
 from __future__ import annotations
 
@@ -18,39 +18,9 @@ from app.models import (
     Task,
     WorkoutLog,
 )
-from app.schemas import (
-    QuickAddRequest,
-    QuickAddResponse,
-    WaterAddRequest,
-    WaterAddResponse,
-)
+from app.schemas import QuickAddRequest, QuickAddResponse
 
 router = APIRouter(tags=["Quick Actions"])
-
-
-@router.post(
-    "/wellness/water",
-    response_model=WaterAddResponse,
-    summary="Günlük su tüketimini hızlı güncelle",
-)
-def add_water(
-    payload: WaterAddRequest,
-    db: Session = Depends(get_db),
-) -> WaterAddResponse:
-    day = payload.target_date or date.today()
-    biometric = db.execute(
-        select(DailyBiometric).where(DailyBiometric.log_date == day)
-    ).scalar_one_or_none()
-
-    if biometric is None:
-        biometric = DailyBiometric(log_date=day, water_ml=max(0, payload.delta_ml))
-        db.add(biometric)
-    else:
-        biometric.water_ml = max(0, min(12000, biometric.water_ml + payload.delta_ml))
-
-    db.commit()
-    db.refresh(biometric)
-    return WaterAddResponse(log_date=biometric.log_date, water_ml=biometric.water_ml)
 
 
 @router.post(
@@ -135,6 +105,8 @@ def quick_add(
 
         workout = WorkoutLog(
             log_date=day,
+            scheduled_date=day,
+            is_completed=True,
             title=payload.title.strip(),
             workout_type=payload.workout_type,
             duration_minutes=payload.duration_minutes,
