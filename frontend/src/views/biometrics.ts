@@ -1,7 +1,7 @@
 /**
  * Modül 13: Uyku & Enerji Günlüğü (Biyometri)
- * Yatış/uyanış saatinden otomatik uyku süresi hesabı, 1–5 uyku kalitesi & enerji
- * puan butonları ve son 14 günlük uyku/enerji SVG trend grafiği.
+ * Lila · Mor · Şampanya Altın · Ay Işığı Gümüşü pastel wellness estetiği:
+ * otomatik uyku süresi hesabı, parlamalı 1–5 pill puan butonları ve 14 günlük gradyan trend grafiği.
  */
 
 import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -48,18 +48,27 @@ function computeHoursFromClock(sleepTime: string, wakeTime: string): number | nu
 
 function renderBiometricTrendSvg(trend: BiometricTrendResponse): string {
   const width = 680;
-  const height = 220;
-  const padLeft = 40;
-  const padRight = 38;
-  const padTop = 22;
-  const padBottom = 34;
+  const height = 232;
+  const padLeft = 42;
+  const padRight = 40;
+  const padTop = 24;
+  const padBottom = 36;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
+  const baselineY = padTop + chartH;
 
   const maxSleep = 10; // saat ölçeği (0–10s)
   const targetY = padTop + chartH - (Math.min(maxSleep, trend.target_sleep_hours) / maxSleep) * chartH;
   const slotW = chartW / Math.max(1, trend.points.length);
-  const barW = Math.min(24, slotW * 0.54);
+  const barW = Math.min(24, slotW * 0.52);
+
+  // İnce gümüş yatay kılavuz çizgileri (2.5s, 5s, 7.5s, 10s)
+  const guideLinesSvg = [2.5, 5, 7.5, 10]
+    .map((h) => {
+      const gy = padTop + chartH - (h / maxSleep) * chartH;
+      return `<line x1="${padLeft}" y1="${gy.toFixed(1)}" x2="${width - padRight}" y2="${gy.toFixed(1)}" stroke="var(--border-silver-soft)" stroke-width="0.8" stroke-dasharray="2 5" opacity="0.58" />`;
+    })
+    .join('');
 
   const barsSvg: string[] = [];
   const energyCoords: Array<{ x: number; y: number; value: number; date: string }> = [];
@@ -69,24 +78,31 @@ function renderBiometricTrendSvg(trend: BiometricTrendResponse): string {
 
     if (p.sleep_hours != null && p.sleep_hours > 0) {
       const clamped = Math.min(maxSleep, p.sleep_hours);
-      const barH = Math.max(4, (clamped / maxSleep) * chartH);
+      const barH = Math.max(5, (clamped / maxSleep) * chartH);
       const x = cx - barW / 2;
-      const y = padTop + chartH - barH;
+      const y = baselineY - barH;
       const metTarget = p.sleep_hours >= trend.target_sleep_hours;
       barsSvg.push(`
-        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="5"
-          fill="var(--accent-indigo)" opacity="${metTarget ? '0.82' : '0.45'}">
+        <rect
+          x="${x.toFixed(1)}"
+          y="${y.toFixed(1)}"
+          width="${barW.toFixed(1)}"
+          height="${barH.toFixed(1)}"
+          rx="8"
+          fill="${metTarget ? 'url(#bio-sleep-grad)' : 'url(#bio-sleep-soft)'}"
+          opacity="${metTarget ? '0.92' : '0.62'}"
+        >
           <title>${escapeHtml(p.date)} — Uyku: ${p.sleep_hours}s${p.sleep_quality ? ` (Kalite ${p.sleep_quality}/5)` : ''}</title>
         </rect>
       `);
     }
 
     if (p.energy_level != null && p.energy_level >= 1) {
-      const ey = padTop + chartH - (p.energy_level / 5) * chartH;
+      const ey = baselineY - (p.energy_level / 5) * chartH;
       energyCoords.push({ x: cx, y: ey, value: p.energy_level, date: p.date });
     }
 
-    // X ekseni günü (her gün küçük net numara)
+    // X ekseni günü
     barsSvg.push(`
       <text x="${cx.toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">
         ${p.day_number}
@@ -98,10 +114,17 @@ function renderBiometricTrendSvg(trend: BiometricTrendResponse): string {
     .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
     .join(' ');
 
+  const areaPath =
+    energyCoords.length > 1
+      ? `M ${energyCoords[0]!.x.toFixed(1)},${baselineY.toFixed(1)} L ${energyCoords
+          .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
+          .join(' L ')} L ${energyCoords[energyCoords.length - 1]!.x.toFixed(1)},${baselineY.toFixed(1)} Z`
+      : '';
+
   const energyDotsSvg = energyCoords
     .map(
       (pt) => `
-      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="var(--bg-surface)" stroke="var(--accent-olive)" stroke-width="2.2">
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.3" fill="var(--bg-surface-solid)" stroke="var(--accent-gold)" stroke-width="2.3">
         <title>${escapeHtml(pt.date)} — Enerji: ${pt.value}/5</title>
       </circle>
     `
@@ -111,15 +134,37 @@ function renderBiometricTrendSvg(trend: BiometricTrendResponse): string {
   return `
     <div class="trend-svg-wrap">
       <svg class="trend-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Son 14 günlük uyku süresi ve enerji seviyesi trend grafiği">
-        <line x1="${padLeft}" y1="${targetY.toFixed(1)}" x2="${width - padRight}" y2="${targetY.toFixed(1)}" stroke="var(--accent-indigo)" stroke-width="1.1" stroke-dasharray="4 4" opacity="0.55" />
-        <text x="4" y="${(targetY + 4).toFixed(1)}" font-size="10" fill="var(--accent-indigo)">${trend.target_sleep_hours}s</text>
-        <text x="${width - padRight + 6}" y="${padTop + 4}" font-size="10" fill="var(--accent-olive)">5/5</text>
-        <text x="${width - padRight + 6}" y="${padTop + chartH}" font-size="10" fill="var(--text-muted)">0</text>
-        <line x1="${padLeft}" y1="${padTop + chartH}" x2="${width - padRight}" y2="${padTop + chartH}" stroke="var(--border-default)" stroke-width="1" />
+        <defs>
+          <linearGradient id="bio-sleep-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--purple-600)" />
+            <stop offset="65%" stop-color="var(--purple-500)" />
+            <stop offset="100%" stop-color="var(--lilac-300)" />
+          </linearGradient>
+          <linearGradient id="bio-sleep-soft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--purple-500)" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="var(--silver-400)" stop-opacity="0.35" />
+          </linearGradient>
+          <linearGradient id="bio-energy-line" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--gold-400)" />
+            <stop offset="50%" stop-color="var(--accent-gold)" />
+            <stop offset="100%" stop-color="var(--gold-300)" />
+          </linearGradient>
+          <linearGradient id="bio-energy-area" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--gold-400)" stop-opacity="0.26" />
+            <stop offset="100%" stop-color="var(--gold-400)" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${guideLinesSvg}
+        <line x1="${padLeft}" y1="${targetY.toFixed(1)}" x2="${width - padRight}" y2="${targetY.toFixed(1)}" stroke="var(--purple-500)" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.65" />
+        <text x="4" y="${(targetY + 4).toFixed(1)}" font-size="10" font-weight="600" fill="var(--purple-500)">${trend.target_sleep_hours}s</text>
+        <text x="${width - padRight + 7}" y="${padTop + 4}" font-size="10" font-weight="600" fill="var(--accent-gold)">5/5</text>
+        <text x="${width - padRight + 7}" y="${baselineY}" font-size="10" fill="var(--text-muted)">0</text>
+        <line x1="${padLeft}" y1="${baselineY}" x2="${width - padRight}" y2="${baselineY}" stroke="var(--border-silver-soft)" stroke-width="1" />
         ${barsSvg.join('')}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#bio-energy-area)" />` : ''}
         ${
           energyCoords.length > 1
-            ? `<polyline fill="none" stroke="var(--accent-olive)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />`
+            ? `<polyline fill="none" stroke="url(#bio-energy-line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />`
             : ''
         }
         ${energyDotsSvg}
@@ -162,21 +207,24 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 13 · Uyku & Enerji Biyometrisi</span>
+          <span class="badge-lilac">Modül 13 · Uyku & Enerji Biyometrisi</span>
           ${
             trendData?.avg_sleep_hours != null
-              ? `<span class="badge badge--indigo tabular-nums">14 Gün Ort. Uyku: ${trendData.avg_sleep_hours} s</span>`
+              ? `<span class="badge-silver tabular-nums">14 Gün Ort. Uyku: ${trendData.avg_sleep_hours} s</span>`
               : ''
           }
           ${
             trendData?.avg_energy_level != null
-              ? `<span class="badge badge--olive tabular-nums">Ort. Enerji: ${trendData.avg_energy_level}/5</span>`
+              ? `<span class="badge-gold tabular-nums">✦ Ort. Enerji: ${trendData.avg_energy_level}/5</span>`
               : ''
           }
         </div>
-        <h2 class="page-header__title">Uyku & Enerji Günlüğü</h2>
+        <h2 class="page-header__title font-display well-header__title">
+          <span>Uyku & Enerji Günlüğü</span>
+          <span class="well-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Yatış-uyanış ritmini, uyku kaliteni ve gün içi enerji düzeyini 10 saniyede kaydet; 14 günlük toparlanma trendini gözlemle.
+          Yatış-uyanış ritmini, uyku kaliteni ve gün içi enerji düzeyini sakin bir dokunuşla kaydet; 14 günlük toparlanma trendini gözlemle.
         </p>
       </div>
     `;
@@ -184,29 +232,28 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
 
     // Tarih Seçici Şeridi
     const toolbar = document.createElement('div');
-    toolbar.className = 'agenda-toolbar';
+    toolbar.className = 'agenda-toolbar well-toolbar';
     toolbar.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" data-bio-action="prev-day">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-bio-action="prev-day">
           ${iconSvg('chevron-left', 14)}
           <span>Önceki Gün</span>
         </button>
-        <button type="button" class="btn ${isToday ? 'btn-primary' : 'btn-secondary'} btn-sm" data-bio-action="today">
+        <button type="button" class="btn ${isToday ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-bio-action="today">
           Bugün
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" data-bio-action="next-day">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-bio-action="next-day">
           <span>Sonraki Gün</span>
           ${iconSvg('chevron-right', 14)}
         </button>
         <input
           type="date"
-          class="input"
-          style="width:auto;height:30px;padding:0 10px;font-size:var(--text-xs);"
+          class="input well-date-input"
           data-bio-date-input="true"
           value="${escapeHtml(selectedDate)}"
         />
       </div>
-      <span style="font-size:var(--text-xs);color:var(--text-secondary);">
+      <span class="badge-silver">
         ${escapeHtml(formatTurkishDate(selectedDate, true))} ${
           currentRecord ? '· Kayıt mevcut' : '· Yeni kayıt'
         }
@@ -219,22 +266,32 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
     form.dataset.bioForm = 'true';
     form.style.display = 'flex';
     form.style.flexDirection = 'column';
-    form.style.gap = '18px';
+    form.style.gap = '20px';
     form.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;">
-        <div class="field-group" style="flex:1;min-width:160px;">
-          <label class="field-label" for="bio-sleep-time">Yatış Saati</label>
-          <input id="bio-sleep-time" name="sleep_time" type="time" class="input tabular-nums" value="${escapeHtml(sleepTime)}" required />
+      <div class="bio-clock-panel">
+        <div class="bio-clock-inputs">
+          <div class="field-group">
+            <label class="field-label" for="bio-sleep-time">Yatış Saati</label>
+            <input id="bio-sleep-time" name="sleep_time" type="time" class="input tabular-nums" value="${escapeHtml(sleepTime)}" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bio-wake-time">Uyanış Saati</label>
+            <input id="bio-wake-time" name="wake_time" type="time" class="input tabular-nums" value="${escapeHtml(wakeTime)}" required />
+          </div>
         </div>
-        <div class="field-group" style="flex:1;min-width:160px;">
-          <label class="field-label" for="bio-wake-time">Uyanış Saati</label>
-          <input id="bio-wake-time" name="wake_time" type="time" class="input tabular-nums" value="${escapeHtml(wakeTime)}" required />
-        </div>
-        <div class="sleep-computed-pill tabular-nums" data-bio-computed-hours>
-          ${iconSvg('moon', 16)}
-          <span>${computedHours != null ? `Otomatik Süre: ${computedHours} saat` : 'Saat seçin'}</span>
+
+        <div class="sleep-computed-hero border-gold-soft" data-bio-computed-hours>
+          <span class="sleep-computed-hero__icon" aria-hidden="true">${iconSvg('moon', 18)}</span>
+          <div class="sleep-computed-hero__text">
+            <span class="sleep-computed-hero__label">Otomatik Uyku Süresi</span>
+            <span class="sleep-computed-hero__val font-display tabular-nums" data-bio-computed-val>
+              ${computedHours != null ? `${computedHours} saat` : 'Saat seçin'}
+            </span>
+          </div>
         </div>
       </div>
+
+      <div class="sparkle-divider" style="margin:0;" aria-hidden="true"></div>
 
       <div class="field-group">
         <label class="field-label">Uyku Kalitesi (1–5)</label>
@@ -244,10 +301,10 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
               (score) => `
               <button
                 type="button"
-                class="rating-5-btn${sleepQuality === score ? ' rating-5-btn--sleep' : ''}"
+                class="rating-5-btn well-rating-btn${sleepQuality === score ? ' rating-5-btn--sleep' : ''}"
                 data-bio-sleep-q="${score}"
               >
-                <span class="rating-5-btn__num tabular-nums">${score}</span>
+                <span class="rating-5-btn__num font-display tabular-nums">${score}</span>
                 <span class="rating-5-btn__label">${SLEEP_QUALITY_LABELS[score]}</span>
               </button>
             `
@@ -264,10 +321,10 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
               (score) => `
               <button
                 type="button"
-                class="rating-5-btn${energyLevel === score ? ' rating-5-btn--energy' : ''}"
+                class="rating-5-btn well-rating-btn${energyLevel === score ? ' rating-5-btn--energy' : ''}"
                 data-bio-energy="${score}"
               >
-                <span class="rating-5-btn__num tabular-nums">${score}</span>
+                <span class="rating-5-btn__num font-display tabular-nums">${score}</span>
                 <span class="rating-5-btn__label">${ENERGY_LEVEL_LABELS[score]}</span>
               </button>
             `
@@ -291,7 +348,7 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
           <input type="checkbox" name="screen_free_evening" ${screenFreeEvening ? 'checked' : ''} />
           <span>Uyku öncesi ekransız sakinleşme uyguladım</span>
         </label>
-        <button type="submit" class="btn btn-primary" ${isSaving ? 'disabled' : ''}>
+        <button type="submit" class="btn btn-primary well-cta-btn glow-hover" ${isSaving ? 'disabled' : ''}>
           ${iconSvg('check', 15)}
           <span>${isSaving ? 'Kaydediliyor...' : 'Günlüğü Kaydet'}</span>
         </button>
@@ -301,9 +358,10 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
     const formCard = createCard({
       title: 'Günlük Uyku & Enerji Check-in',
       subtitle: 'Yatış ve uyanış saatini girince toplam uyku süresi otomatik hesaplanır',
+      className: 'border-gold-soft bio-checkin-card',
       body: form,
     });
-    formCard.style.marginBottom = '20px';
+    formCard.style.marginBottom = '22px';
     container.appendChild(formCard);
 
     // 2. Son 14 Günlük Uyku & Enerji Trend Grafiği
@@ -313,19 +371,19 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
     );
     if (trendData && hasTrendRecords) {
       trendBody.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <span class="badge badge--indigo tabular-nums">Ort. Uyku: ${trendData.avg_sleep_hours ?? '—'} s</span>
-            <span class="badge badge--neutral tabular-nums">Ort. Kalite: ${trendData.avg_sleep_quality ?? '—'}/5</span>
-            <span class="badge badge--olive tabular-nums">Ort. Enerji: ${trendData.avg_energy_level ?? '—'}/5</span>
+            <span class="badge-lilac tabular-nums">Ort. Uyku: ${trendData.avg_sleep_hours ?? '—'} s</span>
+            <span class="badge-silver tabular-nums">Ort. Kalite: ${trendData.avg_sleep_quality ?? '—'}/5</span>
+            <span class="badge-gold tabular-nums">✦ Ort. Enerji: ${trendData.avg_energy_level ?? '—'}/5</span>
           </div>
-          <div style="display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--text-secondary);">
-            <span style="display:inline-flex;align-items:center;gap:5px;">
-              <span style="width:10px;height:10px;border-radius:3px;background:var(--accent-indigo);display:inline-block;"></span>
+          <div class="bio-legend">
+            <span class="bio-legend__item">
+              <span class="bio-legend__swatch bio-legend__swatch--sleep"></span>
               Uyku Süresi (saat)
             </span>
-            <span style="display:inline-flex;align-items:center;gap:5px;">
-              <span style="width:10px;height:3px;border-radius:2px;background:var(--accent-olive);display:inline-block;"></span>
+            <span class="bio-legend__item">
+              <span class="bio-legend__swatch bio-legend__swatch--energy"></span>
               Enerji Seviyesi (1–5)
             </span>
           </div>
@@ -349,7 +407,7 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
       createCard({
         title: 'Son 14 Günlük Uyku & Enerji Trendi',
         subtitle: trendData
-          ? `${trendData.start_date} – ${trendData.end_date} · Kesikli çizgi uyku hedefini (${trendData.target_sleep_hours} s) gösterir`
+          ? `${trendData.start_date} – ${trendData.end_date} · Kesikli lavanta çizgi uyku hedefini (${trendData.target_sleep_hours} s) gösterir`
           : 'Son 14 gün',
         body: trendBody,
       })
@@ -410,16 +468,16 @@ export function renderBiometricsView(container: HTMLElement): ViewCleanup {
     if (el.name === 'sleep_time') {
       sleepTime = el.value;
       const computed = computeHoursFromClock(sleepTime, wakeTime);
-      const pill = container.querySelector('[data-bio-computed-hours] span');
-      if (pill) {
-        pill.textContent = computed != null ? `Otomatik Süre: ${computed} saat` : 'Saat seçin';
+      const valEl = container.querySelector('[data-bio-computed-val]');
+      if (valEl) {
+        valEl.textContent = computed != null ? `${computed} saat` : 'Saat seçin';
       }
     } else if (el.name === 'wake_time') {
       wakeTime = el.value;
       const computed = computeHoursFromClock(sleepTime, wakeTime);
-      const pill = container.querySelector('[data-bio-computed-hours] span');
-      if (pill) {
-        pill.textContent = computed != null ? `Otomatik Süre: ${computed} saat` : 'Saat seçin';
+      const valEl = container.querySelector('[data-bio-computed-val]');
+      if (valEl) {
+        valEl.textContent = computed != null ? `${computed} saat` : 'Saat seçin';
       }
     } else if (el.name === 'screen_free_evening') {
       screenFreeEvening = el.checked;

@@ -1,9 +1,10 @@
 /**
  * Modül 10: Haftalık Antrenman Planlayıcısı (3 Gün Full Body + Esnek Yapı)
  * Modül 11: Egzersiz & Performans Kayıt Defteri (30 Günlük İstatistik & RPE 1–10)
+ * Lila · Mor · Altın · Gümüş · Pudra Gül pastel wellness estetiği.
  */
 
-import { createCard, createEmptyState, createKpiCard, escapeHtml, iconSvg, toast } from '@/components/card';
+import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
 import {
   ApiError,
   personalOsApi,
@@ -42,6 +43,12 @@ function rpeHint(rpe: number | null): string {
   if (rpe <= 6) return `${rpe}/10 · Kontrollü ve sürdürülebilir`;
   if (rpe <= 8) return `${rpe}/10 · Güçlü ve verimli zorlanma`;
   return `${rpe}/10 · Maksimal efor — iyi dinlenme önerilir`;
+}
+
+function rpeTierClass(score: number): string {
+  if (score <= 3) return 'rpe-btn--easy';
+  if (score <= 7) return 'rpe-btn--mid';
+  return 'rpe-btn--hard';
 }
 
 function formatShortDateTr(iso: string): string {
@@ -115,14 +122,14 @@ export function renderWorkoutsView(
     }
 
     modalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('activity', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>Antrenman veya Aktif Dinlenme Ekle</span>
           </div>
-          <button type="button" class="btn-icon" data-wo-modal-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-wo-modal-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
         <form class="wo-modal-form">
@@ -176,8 +183,8 @@ export function renderWorkoutsView(
           <div class="modal__footer">
             <span class="field-label">Planlanan seansı sonradan tek tıkla kaydırabilirsin.</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-wo-modal-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm">Planla</button>
+              <button type="button" class="btn btn-ghost btn-sm well-pill-btn" data-wo-modal-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm well-cta-btn glow-hover">Planla</button>
             </div>
           </div>
         </form>
@@ -190,33 +197,33 @@ export function renderWorkoutsView(
 
     // Hafta araç çubuğu
     const toolbar = document.createElement('div');
-    toolbar.className = 'agenda-toolbar';
+    toolbar.className = 'agenda-toolbar well-toolbar';
     const rangeLabel = weekData
       ? `${formatShortDateTr(weekData.start_date)} – ${formatShortDateTr(weekData.end_date)}`
       : 'Hafta yükleniyor...';
 
     toolbar.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" data-wo-action="prev-week">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-wo-action="prev-week">
           ${iconSvg('chevron-left', 14)}
           <span>Önceki Hafta</span>
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" data-wo-action="this-week">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-wo-action="this-week">
           Bu Hafta
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" data-wo-action="next-week">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-wo-action="next-week">
           <span>Sonraki Hafta</span>
           ${iconSvg('chevron-right', 14)}
         </button>
-        <span class="badge badge--neutral tabular-nums">${escapeHtml(rangeLabel)}</span>
+        <span class="badge-silver tabular-nums">${escapeHtml(rangeLabel)}</span>
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" data-wo-action="generate-default">
+        <button type="button" class="btn btn-primary btn-sm well-cta-btn glow-hover" data-wo-action="generate-default">
           ${iconSvg('sparkles', 14)}
           <span>Haftalık Şablon Oluştur (Çar / Cum / Paz — Full Body)</span>
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" data-wo-action="open-custom">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-wo-action="open-custom">
           ${iconSvg('plus', 14)}
           <span>Özel Ekle</span>
         </button>
@@ -226,24 +233,26 @@ export function renderWorkoutsView(
 
     if (isLoading && !weekData) {
       const loading = document.createElement('div');
-      loading.className = 'card';
-      loading.appendChild(createEmptyState('Haftalık plan yükleniyor...', '7 günlük spor takvimi getiriliyor.'));
+      loading.className = 'card surface-glass';
+      loading.appendChild(
+        createEmptyState('Haftalık plan yükleniyor...', '7 günlük spor takvimi getiriliyor.')
+      );
       wrap.appendChild(loading);
       return wrap;
     }
 
     if (weekData && weekData.planned_count === 0) {
       const emptyBanner = document.createElement('div');
-      emptyBanner.className = 'notice-banner';
-      emptyBanner.style.marginBottom = '18px';
+      emptyBanner.className = 'notice-banner surface-glass border-gold-soft well-empty-banner';
+      emptyBanner.style.marginBottom = '20px';
       emptyBanner.innerHTML = `
         <div>
-          <div class="notice-banner__title">Bu hafta için henüz bir antrenman planlamadın</div>
+          <div class="notice-banner__title font-display">✦ Bu hafta için henüz bir antrenman planlamadın</div>
           <div class="notice-banner__text">
             Kendi spor düzenini kurmaya buradan başla! Tek tıkla Çar/Cum/Paz Full Body şablonu oluşturabilir veya özel seans ekleyebilirsin.
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" data-wo-action="generate-default">
+        <button type="button" class="btn btn-primary btn-sm well-cta-btn glow-hover" data-wo-action="generate-default">
           ${iconSvg('sparkles', 14)}
           <span>3 Günlük Şablonu Oluştur</span>
         </button>
@@ -269,11 +278,10 @@ export function renderWorkoutsView(
                 .map(
                   (w) => `
                 <div class="workout-session-box${w.is_completed ? ' workout-session-box--done' : ''}">
-                  <div style="display:flex;align-items:flex-start;gap:7px;">
+                  <div style="display:flex;align-items:flex-start;gap:8px;">
                     <button
                       type="button"
-                      class="check-btn${w.is_completed ? ' check-btn--checked' : ''}"
-                      style="width:18px;height:18px;margin-top:1px;"
+                      class="well-check-btn${w.is_completed ? ' well-check-btn--checked' : ''}"
                       data-wo-toggle="${w.id}"
                       title="${w.is_completed ? 'Tamamlandı işaretini kaldır' : 'Tamamlandı olarak işaretle'}"
                     >
@@ -281,16 +289,16 @@ export function renderWorkoutsView(
                     </button>
                     <div style="flex:1;min-width:0;">
                       <div class="workout-session-box__title">${escapeHtml(w.title)}</div>
-                      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10.5px;color:var(--text-secondary);" class="tabular-nums">
+                      <div class="workout-session-box__meta tabular-nums">
                         <span>${w.duration_minutes} dk</span>
                         <span>· ${INTENSITY_LABELS[w.intensity]}</span>
-                        ${w.perceived_exertion ? `<span>· RPE ${w.perceived_exertion}</span>` : ''}
+                        ${w.perceived_exertion ? `<span class="badge-lilac workout-rpe-mini">RPE ${w.perceived_exertion}</span>` : ''}
                       </div>
                     </div>
                   </div>
 
                   <div class="workout-session-box__controls">
-                    <select class="compact-select" data-wo-shift-day="${w.id}" title="Başka güne kaydır">
+                    <select class="compact-select well-compact-select" data-wo-shift-day="${w.id}" title="Başka güne kaydır">
                       ${days
                         .map(
                           (d) =>
@@ -299,7 +307,7 @@ export function renderWorkoutsView(
                         .join('')}
                     </select>
 
-                    <select class="compact-select" data-wo-change-type="${w.id}" title="Antrenman türünü esnekçe değiştir">
+                    <select class="compact-select well-compact-select" data-wo-change-type="${w.id}" title="Antrenman türünü esnekçe değiştir">
                       ${(Object.keys(WORKOUT_TYPE_LABELS) as WorkoutType[])
                         .map(
                           (t) =>
@@ -308,8 +316,8 @@ export function renderWorkoutsView(
                         .join('')}
                     </select>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-                      <select class="compact-select tabular-nums" data-wo-change-duration="${w.id}" title="Süre">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                      <select class="compact-select well-compact-select tabular-nums" data-wo-change-duration="${w.id}" title="Süre">
                         ${[15, 25, 35, 45, 50, 55, 60, 75, 90]
                           .map(
                             (m) =>
@@ -317,7 +325,7 @@ export function renderWorkoutsView(
                           )
                           .join('')}
                       </select>
-                      <select class="compact-select" data-wo-change-intensity="${w.id}" title="Şiddet">
+                      <select class="compact-select well-compact-select" data-wo-change-intensity="${w.id}" title="Şiddet">
                         ${(Object.keys(INTENSITY_LABELS) as WorkoutIntensity[])
                           .map(
                             (lvl) =>
@@ -327,11 +335,11 @@ export function renderWorkoutsView(
                       </select>
                     </div>
 
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px;">
-                      <button type="button" class="btn btn-secondary btn-sm" style="height:24px;font-size:11px;flex:1;" data-wo-open-log="${w.id}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:2px;">
+                      <button type="button" class="btn btn-secondary btn-sm well-pill-btn workout-log-btn" data-wo-open-log="${w.id}">
                         RPE / Not
                       </button>
-                      <button type="button" class="btn-icon" style="width:24px;height:24px;" data-wo-delete="${w.id}" title="Sil">
+                      <button type="button" class="btn-icon agenda-action-btn" style="width:26px;height:26px;" data-wo-delete="${w.id}" title="Sil">
                         ${iconSvg('trash', 12)}
                       </button>
                     </div>
@@ -341,29 +349,31 @@ export function renderWorkoutsView(
                 )
                 .join('')
             : `
-              <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;padding:12px 6px;border:1px dashed var(--border-subtle);border-radius:var(--radius-md);">
-                <span style="font-size:11.5px;color:var(--text-muted);">
+              <div class="workout-empty-slot">
+                <span class="workout-empty-slot__text">
                   ${slot.is_default_training_day ? 'Full Body günü boş' : 'Dinlenme / Toparlanma'}
                 </span>
-                <button type="button" class="btn btn-ghost btn-sm" style="height:26px;font-size:11px;" data-wo-quick-recovery="${slot.date}">
+                <button type="button" class="btn btn-ghost btn-sm well-pill-btn workout-recovery-btn" data-wo-quick-recovery="${slot.date}">
                   + Yürüyüş / Mobilite
                 </button>
               </div>
             `;
 
         return `
-          <article class="workout-day-card${hasFullBody ? ' workout-day-card--training' : ''}${
+          <article class="workout-day-card surface-glass${hasFullBody ? ' workout-day-card--training border-gold-soft' : ''}${
             slot.is_today ? ' workout-day-card--today' : ''
           }">
             <div class="workout-day-card__head">
               <div>
-                <div class="workout-day-card__name">${escapeHtml(slot.day_name)}</div>
-                <div class="workout-day-card__num tabular-nums">${slot.day_number}</div>
+                <div class="workout-day-card__name">
+                  ${escapeHtml(slot.day_name)}${slot.is_today ? ' <span class="well-today-star" aria-hidden="true">✦</span>' : ''}
+                </div>
+                <div class="workout-day-card__num font-display tabular-nums">${slot.day_number}</div>
               </div>
               <button
                 type="button"
-                class="btn-icon"
-                style="width:26px;height:26px;"
+                class="btn-icon agenda-action-btn"
+                style="width:28px;height:28px;"
                 data-wo-add-day="${slot.date}"
                 title="Bu güne seans ekle"
               >
@@ -371,13 +381,15 @@ export function renderWorkoutsView(
               </button>
             </div>
 
-            ${
-              slot.is_default_training_day
-                ? '<span class="badge badge--terracotta" style="align-self:flex-start;font-size:10.5px;">Full Body • Spor Günü</span>'
-                : slot.is_today
-                  ? '<span class="badge badge--sage" style="align-self:flex-start;font-size:10.5px;">Bugün</span>'
-                  : '<span class="badge badge--neutral" style="align-self:flex-start;font-size:10.5px;">Esnek Gün</span>'
-            }
+            <div class="workout-day-card__badges">
+              ${
+                slot.is_default_training_day
+                  ? '<span class="badge-rose workout-day-badge">✦ Full Body • Spor Günü</span>'
+                  : slot.is_today
+                    ? '<span class="badge-lilac workout-day-badge">Bugün</span>'
+                    : '<span class="badge-silver workout-day-badge">Esnek Gün</span>'
+              }
+            </div>
 
             <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
               ${sessionsHtml}
@@ -394,51 +406,69 @@ export function renderWorkoutsView(
   const renderLogbookTab = (): HTMLElement => {
     const wrap = document.createElement('div');
 
-    // 30 Günlük Mini Özet KPI Şeridi
+    // 30 Günlük Pastel KPI Şeridi
     const kpiRow = document.createElement('section');
-    kpiRow.className = 'kpi-grid';
-    kpiRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+    kpiRow.className = 'well-kpi-grid';
 
     const completed30 = statsData?.completed_count ?? 0;
     const totalMin30 = statsData?.total_minutes ?? 0;
     const avgRpe = statsData?.avg_rpe;
+    const sessionPct = Math.max(0, Math.min(100, Math.round((completed30 / 12) * 100)));
+    const minutePct = Math.max(0, Math.min(100, Math.round((totalMin30 / 600) * 100)));
+    const rpePct = avgRpe != null ? Math.max(0, Math.min(100, Math.round(avgRpe * 10))) : 0;
 
-    kpiRow.appendChild(
-      createKpiCard({
-        label: 'Son 30 Gün Seans',
-        value: `${completed30}`,
-        target: `/ 12 hedef seans`,
-        icon: 'activity',
-        tone: 'terracotta',
-        progressPercent: (completed30 / 12) * 100,
-        footnote: `${statsData?.planned_count ?? 0} planlı kayıttan tamamlanan`,
-      })
-    );
-    kpiRow.appendChild(
-      createKpiCard({
-        label: 'Toplam Aktif Süre',
-        value: `${totalMin30} dk`,
-        target: `(${(totalMin30 / 60).toFixed(1)} saat)`,
-        icon: 'clock',
-        tone: 'sage',
-        progressPercent: Math.min(100, (totalMin30 / 600) * 100),
-        footnote:
-          statsData && statsData.by_type.length > 0
-            ? `En sık: ${statsData.by_type[0]!.label}`
-            : 'Henüz tamamlanan seans yok',
-      })
-    );
-    kpiRow.appendChild(
-      createKpiCard({
-        label: 'Ortalama RPE (Zorluk)',
-        value: avgRpe != null ? `${avgRpe}/10` : '—',
-        target: 'Son 30 gün',
-        icon: 'flame',
-        tone: 'indigo',
-        progressPercent: avgRpe != null ? avgRpe * 10 : 0,
-        footnote: rpeHint(avgRpe ? Math.round(avgRpe) : null),
-      })
-    );
+    kpiRow.innerHTML = `
+      <article class="card surface-glass well-kpi-card well-kpi-card--rose glow-hover">
+        <div class="well-kpi-card__top">
+          <span class="badge-rose">Son 30 Gün Seans</span>
+          <span class="well-kpi-card__icon">${iconSvg('activity', 16)}</span>
+        </div>
+        <div class="well-kpi-card__value-row">
+          <span class="well-kpi-card__value font-display tabular-nums">${completed30}</span>
+          <span class="well-kpi-card__target tabular-nums">/ 12 hedef seans</span>
+        </div>
+        <div class="well-progress-track">
+          <div class="well-progress-fill well-progress-fill--rose" style="width:${sessionPct}%;"></div>
+        </div>
+        <div class="well-kpi-card__foot">${statsData?.planned_count ?? 0} planlı kayıttan tamamlanan</div>
+      </article>
+
+      <article class="card surface-glass well-kpi-card well-kpi-card--mint glow-hover">
+        <div class="well-kpi-card__top">
+          <span class="badge-mint">Toplam Aktif Süre</span>
+          <span class="well-kpi-card__icon">${iconSvg('clock', 16)}</span>
+        </div>
+        <div class="well-kpi-card__value-row">
+          <span class="well-kpi-card__value font-display tabular-nums">${totalMin30} dk</span>
+          <span class="well-kpi-card__target tabular-nums">(${(totalMin30 / 60).toFixed(1)} saat)</span>
+        </div>
+        <div class="well-progress-track">
+          <div class="well-progress-fill well-progress-fill--aqua" style="width:${minutePct}%;"></div>
+        </div>
+        <div class="well-kpi-card__foot">
+          ${
+            statsData && statsData.by_type.length > 0
+              ? `En sık: ${escapeHtml(statsData.by_type[0]!.label)}`
+              : 'Henüz tamamlanan seans yok'
+          }
+        </div>
+      </article>
+
+      <article class="card surface-glass well-kpi-card well-kpi-card--lilac glow-hover">
+        <div class="well-kpi-card__top">
+          <span class="badge-lilac">Ortalama RPE (Zorluk)</span>
+          <span class="well-kpi-card__icon">${iconSvg('flame', 16)}</span>
+        </div>
+        <div class="well-kpi-card__value-row">
+          <span class="well-kpi-card__value font-display tabular-nums">${avgRpe != null ? `${avgRpe}/10` : '—'}</span>
+          <span class="well-kpi-card__target">Son 30 gün</span>
+        </div>
+        <div class="well-progress-track">
+          <div class="well-progress-fill well-progress-fill--lilac" style="width:${rpePct}%;"></div>
+        </div>
+        <div class="well-kpi-card__foot">${escapeHtml(rpeHint(avgRpe ? Math.round(avgRpe) : null))}</div>
+      </article>
+    `;
     wrap.appendChild(kpiRow);
 
     // 2 Sütunlu Kayıt Formu + Tarihçe
@@ -448,7 +478,7 @@ export function renderWorkoutsView(
     // Sol: Detay Performans Kayıt Formu
     const formEl = document.createElement('form');
     formEl.className = 'bento-stack';
-    formEl.style.gap = '14px';
+    formEl.style.gap = '15px';
     formEl.dataset.perfForm = 'true';
     formEl.innerHTML = `
       <div class="modal__row">
@@ -499,9 +529,9 @@ export function renderWorkoutsView(
       </div>
 
       <div class="field-group">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <label class="field-label">RPE Zorluk Puanı (1–10)</label>
-          <span style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(rpeHint(formRpe))}</span>
+          <span class="badge-silver" style="font-size:11px;">${escapeHtml(rpeHint(formRpe))}</span>
         </div>
         <div class="rpe-grid">
           ${Array.from({ length: 10 }, (_, idx) => idx + 1)
@@ -509,7 +539,7 @@ export function renderWorkoutsView(
               (score) => `
               <button
                 type="button"
-                class="rpe-btn tabular-nums${formRpe === score ? ' rpe-btn--active' : ''}"
+                class="rpe-btn ${rpeTierClass(score)} tabular-nums${formRpe === score ? ' rpe-btn--active' : ''}"
                 data-rpe-select="${score}"
               >
                 ${score}
@@ -539,10 +569,10 @@ export function renderWorkoutsView(
         <div style="display:flex;gap:8px;">
           ${
             formWorkoutId !== null
-              ? `<button type="button" class="btn btn-ghost btn-sm" data-wo-action="reset-form">Yeni Kayıt</button>`
+              ? `<button type="button" class="btn btn-ghost btn-sm well-pill-btn" data-wo-action="reset-form">Yeni Kayıt</button>`
               : ''
           }
-          <button type="submit" class="btn btn-primary btn-sm" ${isSavingForm ? 'disabled' : ''}>
+          <button type="submit" class="btn btn-primary btn-sm well-cta-btn glow-hover" ${isSavingForm ? 'disabled' : ''}>
             ${isSavingForm ? 'Kaydediliyor...' : formWorkoutId !== null ? 'Performansı Güncelle' : 'Performans Kaydet'}
           </button>
         </div>
@@ -555,6 +585,7 @@ export function renderWorkoutsView(
       createCard({
         title: formWorkoutId !== null ? 'Seçili Antrenmanı Kaydet / Güncelle' : 'Yeni Performans Kaydı',
         subtitle: 'Set/tekrar, ağırlık, kum torbası raundları ve RPE zorluk notunu tut',
+        className: 'border-gold-soft',
         body: formEl,
       })
     );
@@ -564,19 +595,19 @@ export function renderWorkoutsView(
       const distBody = document.createElement('div');
       distBody.style.display = 'flex';
       distBody.style.flexDirection = 'column';
-      distBody.style.gap = '10px';
+      distBody.style.gap = '12px';
       distBody.innerHTML = statsData.by_type
         .map((item) => {
           const share =
             totalMin30 > 0 ? Math.round((item.total_minutes / totalMin30) * 100) : 0;
           return `
             <div>
-              <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:5px;">
                 <span><strong>${escapeHtml(item.label)}</strong> (${item.count} seans)</span>
                 <span class="tabular-nums" style="color:var(--text-secondary);">${item.total_minutes} dk (%${share})</span>
               </div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${share}%;background:var(--accent-terracotta);"></div>
+              <div class="well-progress-track">
+                <div class="well-progress-fill well-progress-fill--rose" style="width:${share}%;"></div>
               </div>
             </div>
           `;
@@ -603,42 +634,43 @@ export function renderWorkoutsView(
       );
     } else {
       historyBody.innerHTML = `
-        <div class="checklist">
+        <div class="well-list">
           ${logs
             .map(
-              (w) => `
-            <div class="check-row${w.is_completed ? '' : ' card--subtle'}">
+              (w, idx) => `
+            ${idx > 0 ? '<div class="sparkle-divider well-list-divider" aria-hidden="true"></div>' : ''}
+            <div class="well-log-row${w.is_completed ? '' : ' well-log-row--planned'}">
               <button
                 type="button"
-                class="check-btn${w.is_completed ? ' check-btn--checked' : ''}"
+                class="well-check-btn${w.is_completed ? ' well-check-btn--checked' : ''}"
                 data-wo-toggle="${w.id}"
                 aria-label="Durumu değiştir"
               >
-                ${w.is_completed ? iconSvg('check', 12) : ''}
+                ${w.is_completed ? iconSvg('check', 11) : ''}
               </button>
               <div class="check-row__content">
                 <div class="check-row__title">${escapeHtml(w.title)}</div>
                 ${
                   w.notes
-                    ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">${escapeHtml(w.notes)}</div>`
+                    ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;line-height:1.45;">${escapeHtml(w.notes)}</div>`
                     : ''
                 }
                 <div class="check-row__meta">
-                  <span class="badge badge--terracotta">${WORKOUT_TYPE_LABELS[w.workout_type]}</span>
-                  <span class="tabular-nums">${escapeHtml(formatShortDateTr(w.log_date))}</span>
-                  <span class="tabular-nums">${w.duration_minutes} dk</span>
+                  <span class="badge-rose">${WORKOUT_TYPE_LABELS[w.workout_type]}</span>
+                  <span class="badge-silver tabular-nums">${escapeHtml(formatShortDateTr(w.log_date))}</span>
+                  <span class="badge-gold tabular-nums">${w.duration_minutes} dk</span>
                   ${
                     w.perceived_exertion
-                      ? `<span class="badge badge--indigo tabular-nums">RPE ${w.perceived_exertion}/10</span>`
+                      ? `<span class="badge-lilac tabular-nums">RPE ${w.perceived_exertion}/10</span>`
                       : ''
                   }
                 </div>
               </div>
-              <div style="display:flex;gap:2px;">
-                <button type="button" class="btn-icon" style="width:26px;height:26px;" data-wo-open-log="${w.id}" title="Formda düzenle">
+              <div style="display:flex;gap:3px;">
+                <button type="button" class="btn-icon agenda-action-btn" style="width:28px;height:28px;" data-wo-open-log="${w.id}" title="Formda düzenle">
                   ${iconSvg('edit', 13)}
                 </button>
-                <button type="button" class="btn-icon" style="width:26px;height:26px;" data-wo-delete="${w.id}" title="Sil">
+                <button type="button" class="btn-icon agenda-action-btn" style="width:28px;height:28px;" data-wo-delete="${w.id}" title="Sil">
                   ${iconSvg('trash', 13)}
                 </button>
               </div>
@@ -670,14 +702,17 @@ export function renderWorkoutsView(
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 10 & 11 · Fiziksel Performans</span>
+          <span class="badge-rose">Modül 10 & 11 · Fiziksel Performans</span>
           ${
             weekData
-              ? `<span class="badge badge--terracotta tabular-nums">Bu hafta: ${weekData.completed_count}/${weekData.planned_count} tamam · ${weekData.total_minutes} dk</span>`
+              ? `<span class="badge-gold tabular-nums">✦ Bu hafta: ${weekData.completed_count}/${weekData.planned_count} tamam · ${weekData.total_minutes} dk</span>`
               : ''
           }
         </div>
-        <h2 class="page-header__title">Spor & Performans Merkezi</h2>
+        <h2 class="page-header__title font-display well-header__title">
+          <span>Spor & Performans Merkezi</span>
+          <span class="well-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
           Çarşamba / Cuma / Pazar 3 günlük Full Body omurgasını esnekçe yönet; yorgun günlerde tek tıkla yürüyüş/mobiliteye geç veya RPE ve devre notlarını kaydet.
         </p>
@@ -686,7 +721,7 @@ export function renderWorkoutsView(
     container.appendChild(header);
 
     const tabs = document.createElement('div');
-    tabs.className = 'view-tabs';
+    tabs.className = 'view-tabs surface-glass';
     tabs.setAttribute('role', 'tablist');
     tabs.innerHTML = `
       <button type="button" class="view-tab${activeTab === 'planner' ? ' view-tab--active' : ''}" data-wo-tab="planner">

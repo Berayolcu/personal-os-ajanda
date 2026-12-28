@@ -3094,17 +3094,232 @@
 
 
 /* ==========================================================================
-   Faz 3 Modül Stilleri — Spor/Full Body, Performans Defteri, Beslenme, Biyometri
+   Faz 3 Modül Stilleri — Pastel Wellness Alanı (Adım 8)
+   Spor/Full Body · Performans Defteri · Beslenme & İnci-Su · Uyku & Enerji
    ========================================================================== */
 
+:root,
+[data-theme="light"] {
+  --well-aqua: #79b6cc;
+  --well-aqua-fg: #447f96;
+  --well-aqua-soft: #ecf7fb;
+  --well-aqua-border: #c5e3ee;
+}
+
+[data-theme="dark"] {
+  --well-aqua: #91cde0;
+  --well-aqua-fg: #a9dff0;
+  --well-aqua-soft: rgba(145, 205, 224, 0.16);
+  --well-aqua-border: rgba(145, 205, 224, 0.34);
+}
+
+/* Ortak Wellness Başlık, Buton, Rozet & İlerleme Yardımcıları */
+.well-header__title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.well-title-spark {
+  color: var(--accent-gold);
+  font-size: 0.72em;
+}
+
+.well-today-star {
+  color: var(--accent-gold);
+  font-size: 10px;
+}
+
+.well-toolbar {
+  gap: 12px;
+}
+
+.well-pill-btn {
+  border-radius: var(--radius-pill) !important;
+  border-color: var(--border-silver-soft);
+}
+
+.well-cta-btn {
+  border-radius: var(--radius-pill) !important;
+  background: linear-gradient(
+    135deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 58%,
+    var(--gold-500) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--text-inverse) !important;
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.24),
+    0 2px 8px rgba(201, 162, 91, 0.16);
+}
+
+.well-date-input {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill) !important;
+  font-size: var(--text-xs);
+  border-color: var(--border-silver-soft);
+}
+
+.badge-mint,
+.badge-aqua {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  border: 1px solid transparent;
+}
+
+.badge-mint {
+  background: var(--cat-nutrition-soft);
+  color: var(--accent-olive);
+  border-color: var(--cat-nutrition-border);
+}
+
+.badge-aqua {
+  background: var(--well-aqua-soft);
+  color: var(--well-aqua-fg);
+  border-color: var(--well-aqua-border);
+}
+
+.well-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--silver-soft);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.well-progress-track--lg {
+  height: 11px;
+}
+
+.well-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width var(--duration-slow) var(--ease-calm);
+}
+
+.well-progress-fill--rose {
+  background: linear-gradient(
+    90deg,
+    var(--rose-500) 0%,
+    var(--purple-500) 54%,
+    var(--gold-400) 100%
+  );
+  box-shadow: 0 0 10px rgba(217, 138, 169, 0.3);
+}
+
+.well-progress-fill--aqua {
+  background: linear-gradient(
+    90deg,
+    var(--well-aqua) 0%,
+    var(--cat-nutrition) 55%,
+    var(--gold-400) 100%
+  );
+  box-shadow: 0 0 12px rgba(123, 181, 157, 0.32);
+}
+
+.well-progress-fill--lilac {
+  background: linear-gradient(
+    90deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 58%,
+    var(--gold-400) 100%
+  );
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.26);
+}
+
+.well-check-btn {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface-solid);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: transform var(--duration-fast) var(--ease-float),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    background var(--duration-base) var(--ease-calm);
+}
+
+.well-check-btn:hover {
+  border-color: var(--border-gold-soft);
+  transform: scale(1.08);
+}
+
+.well-check-btn--checked {
+  background: linear-gradient(
+    135deg,
+    var(--rose-500) 0%,
+    var(--purple-600) 58%,
+    var(--gold-400) 100%
+  );
+  border-color: var(--border-gold-soft);
+  color: var(--text-inverse);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.26);
+}
+
+.well-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.well-list-divider {
+  margin: 8px 4px;
+  opacity: 0.68;
+}
+
+.well-log-row,
+.well-meal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-silver-soft);
+  transition: border-color var(--duration-fast) var(--ease-snappy),
+    background-color var(--duration-fast) var(--ease-snappy);
+}
+
+.well-log-row:hover,
+.well-meal-row:hover {
+  border-color: var(--border-gold-soft);
+  background: var(--bg-surface-hover);
+}
+
+.well-log-row--planned {
+  opacity: 0.78;
+}
+
+.well-empty-banner {
+  background: linear-gradient(
+    135deg,
+    var(--bg-glass) 0%,
+    var(--rose-soft) 55%,
+    var(--gold-soft) 100%
+  );
+}
+
+/* Sekme Şeridi */
 .view-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-subtle);
-  border: 1px solid var(--border-subtle);
+  gap: 5px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-silver-soft);
   margin-bottom: var(--space-5);
 }
 
@@ -3112,22 +3327,29 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
+  border: 1px solid transparent;
   transition: all var(--duration-fast) var(--ease-snappy);
 }
 
 .view-tab:hover {
   color: var(--text-primary);
+  background: var(--bg-surface-hover);
 }
 
 .view-tab--active {
-  background: var(--bg-surface);
+  background: linear-gradient(
+    135deg,
+    var(--lilac-200) 0%,
+    var(--rose-soft) 100%
+  );
   color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
+  border-color: var(--border-gold-soft);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.12);
 }
 
 /* Modül 10: 7 Günlük Haftalık Antrenman Grid'i */
@@ -3139,24 +3361,46 @@
 }
 
 .workout-day-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 12px;
+  padding: 13px;
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  min-height: 280px;
+  border: 1px solid var(--border-silver-soft);
+  min-height: 292px;
   gap: 10px;
-  transition: border-color var(--duration-fast) var(--ease-snappy);
+  overflow: hidden;
+  transition: border-color var(--duration-base) var(--ease-calm),
+    box-shadow var(--duration-base) var(--ease-calm),
+    transform var(--duration-base) var(--ease-float);
+}
+
+.workout-day-card:hover {
+  border-color: var(--border-gold-soft);
+  box-shadow: var(--shadow-md);
 }
 
 .workout-day-card--training {
-  border-color: var(--accent-terracotta-border);
-  background: linear-gradient(180deg, var(--accent-terracotta-soft) 0%, var(--bg-surface) 78px);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 240, 245, 0.86) 0%,
+    rgba(243, 232, 255, 0.44) 44%,
+    var(--bg-glass) 100%
+  );
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--inner-sheen);
+}
+
+[data-theme="dark"] .workout-day-card--training {
+  background: linear-gradient(
+    180deg,
+    rgba(233, 166, 192, 0.16) 0%,
+    rgba(181, 146, 248, 0.10) 44%,
+    var(--bg-glass) 100%
+  );
 }
 
 .workout-day-card--today {
-  box-shadow: 0 0 0 1.5px var(--accent-primary);
+  box-shadow: 0 0 0 1.5px var(--purple-500), var(--shadow-md);
 }
 
 .workout-day-card__head {
@@ -3169,29 +3413,48 @@
 .workout-day-card__name {
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
 .workout-day-card__num {
-  font-size: var(--text-lg);
+  font-size: 1.45rem;
   font-weight: var(--weight-semibold);
   line-height: 1.1;
   color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.workout-day-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.workout-day-badge {
+  font-size: 10.5px;
+  padding: 3px 9px;
 }
 
 .workout-session-box {
   padding: 10px;
   border-radius: var(--radius-md);
   background: var(--bg-surface-subtle);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-silver-soft);
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: border-color var(--duration-fast) var(--ease-snappy),
+    opacity var(--duration-base) var(--ease-calm);
 }
 
 .workout-session-box--done {
-  border-color: var(--accent-sage-border);
-  background: var(--accent-sage-soft);
+  border-color: var(--cat-nutrition-border);
+  background: linear-gradient(
+    135deg,
+    var(--cat-nutrition-soft) 0%,
+    var(--lilac-100) 100%
+  );
+  opacity: 0.86;
 }
 
 .workout-session-box__title {
@@ -3201,61 +3464,282 @@
   line-height: 1.35;
 }
 
+.workout-session-box__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.workout-rpe-mini {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
 .workout-session-box__controls {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-top: 6px;
+  padding-top: 7px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .compact-select {
   width: 100%;
   height: 28px;
-  padding: 0 7px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface);
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-silver-soft);
+  background: var(--bg-glass);
   font-size: 11px;
   color: var(--text-primary);
   cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-snappy);
 }
 
-/* Modül 11: RPE 1–10 Seçici & Performans Defteri */
+.compact-select:hover,
+.compact-select:focus {
+  border-color: var(--border-gold-soft);
+}
+
+.workout-log-btn {
+  height: 26px !important;
+  font-size: 11px !important;
+  flex: 1;
+}
+
+.workout-empty-slot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  padding: 14px 8px;
+  border: 1px dashed var(--border-silver-soft);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+[data-theme="dark"] .workout-empty-slot {
+  background: rgba(36, 26, 56, 0.26);
+}
+
+.workout-empty-slot__text {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.workout-recovery-btn {
+  height: 27px !important;
+  font-size: 11px !important;
+  padding: 0 10px !important;
+}
+
+/* Modül 11: 30 Günlük Pastel KPI Kartları & RPE 1–10 Seçici */
+.well-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.well-kpi-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border: 1px solid var(--border-silver-soft);
+}
+
+.well-kpi-card::before {
+  content: "";
+  position: absolute;
+  top: -32px;
+  right: -28px;
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.well-kpi-card--rose::before {
+  background: radial-gradient(circle, var(--rose-soft) 0%, transparent 72%);
+}
+
+.well-kpi-card--mint::before {
+  background: radial-gradient(circle, var(--cat-nutrition-soft) 0%, transparent 72%);
+}
+
+.well-kpi-card--lilac::before {
+  background: radial-gradient(circle, var(--lilac-200) 0%, transparent 72%);
+}
+
+.well-kpi-card__top,
+.well-kpi-card__value-row,
+.well-kpi-card__foot {
+  position: relative;
+  z-index: 1;
+}
+
+.well-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.well-kpi-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+}
+
+.well-kpi-card--rose .well-kpi-card__icon {
+  background: var(--rose-soft);
+  color: var(--rose-600);
+  border-color: var(--rose-border);
+}
+
+.well-kpi-card--mint .well-kpi-card__icon {
+  background: var(--cat-nutrition-soft);
+  color: var(--accent-olive);
+  border-color: var(--cat-nutrition-border);
+}
+
+.well-kpi-card--lilac .well-kpi-card__icon {
+  background: var(--lilac-200);
+  color: var(--purple-600);
+  border-color: var(--lilac-300);
+}
+
+.well-kpi-card__value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.well-kpi-card__value {
+  font-size: 1.95rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.well-kpi-card__target {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.well-kpi-card__foot {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
 .rpe-grid {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
+  gap: 7px;
 }
 
 .rpe-btn {
-  height: 36px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
+  height: 38px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-silver-soft);
   background: var(--bg-surface-subtle);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease-snappy);
+  transition: transform var(--duration-fast) var(--ease-float),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    background var(--duration-base) var(--ease-calm),
+    color var(--duration-fast) var(--ease-snappy);
+}
+
+.rpe-btn--easy {
+  background: var(--cat-nutrition-soft);
+  border-color: var(--cat-nutrition-border);
+  color: var(--accent-olive);
+}
+
+.rpe-btn--mid {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold-600);
+}
+
+.rpe-btn--hard {
+  background: var(--rose-soft);
+  border-color: var(--rose-border);
+  color: var(--rose-600);
 }
 
 .rpe-btn:hover {
-  border-color: var(--accent-terracotta);
-  color: var(--text-primary);
+  transform: translateY(-1.5px);
+  box-shadow: var(--shadow-xs);
 }
 
-.rpe-btn--active {
-  background: var(--accent-terracotta);
-  border-color: var(--accent-terracotta);
+.rpe-btn--easy.rpe-btn--active {
+  background: linear-gradient(135deg, var(--cat-nutrition) 0%, var(--well-aqua) 100%);
+  border-color: transparent;
   color: var(--text-inverse);
+  box-shadow: 0 6px 14px rgba(123, 181, 157, 0.34);
+  transform: translateY(-1px);
 }
 
-/* Modül 12: Büyük Su Sayacı & Beslenme Kartları */
+.rpe-btn--mid.rpe-btn--active {
+  background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-400) 100%);
+  border-color: transparent;
+  color: var(--text-inverse);
+  box-shadow: 0 6px 14px rgba(201, 162, 91, 0.34);
+  transform: translateY(-1px);
+}
+
+.rpe-btn--hard.rpe-btn--active {
+  background: linear-gradient(135deg, var(--rose-500) 0%, var(--purple-600) 100%);
+  border-color: transparent;
+  color: var(--text-inverse);
+  box-shadow: 0 6px 14px rgba(217, 138, 169, 0.36);
+  transform: translateY(-1px);
+}
+
+/* Modül 12: İnci-Su Hero Sayacı & Beslenme Kartları */
 .hydration-hero {
+  position: relative;
+  overflow: hidden;
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(236, 247, 251, 0.84) 48%,
+    rgba(237, 248, 243, 0.72) 78%,
+    rgba(243, 227, 184, 0.34) 100%
+  );
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
+}
+
+[data-theme="dark"] .hydration-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(36, 26, 56, 0.92) 0%,
+    rgba(40, 56, 74, 0.62) 52%,
+    rgba(36, 58, 56, 0.52) 82%,
+    rgba(227, 197, 130, 0.14) 100%
+  );
 }
 
 .hydration-hero__top {
@@ -3267,17 +3751,54 @@
 }
 
 .hydration-hero__value {
-  font-size: 2.35rem;
+  font-size: clamp(2.1rem, 3.2vw, 2.75rem);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--text-primary);
+}
+
+.hydration-hero__target {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.hydration-hero__note {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin-top: 7px;
 }
 
 .hydration-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
+}
+
+.hydration-pill-btn {
+  border-radius: var(--radius-pill) !important;
+  height: 40px;
+  padding: 0 18px;
+  font-weight: var(--weight-semibold);
+  border-color: var(--border-silver-soft);
+}
+
+.hydration-pill-btn--mid {
+  background: var(--well-aqua-soft) !important;
+  border-color: var(--well-aqua-border) !important;
+  color: var(--well-aqua-fg) !important;
+}
+
+.hydration-pill-btn--boost {
+  background: linear-gradient(
+    135deg,
+    var(--well-aqua) 0%,
+    var(--cat-nutrition) 54%,
+    var(--gold-500) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: var(--text-inverse) !important;
+  box-shadow: 0 8px 20px rgba(123, 181, 157, 0.28);
 }
 
 .meal-grid {
@@ -3289,73 +3810,159 @@
 .tag-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface);
+  border: 1px solid var(--border-silver-soft);
+  background: var(--bg-glass);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease-snappy);
+  transition: transform var(--duration-fast) var(--ease-float),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    background-color var(--duration-fast) var(--ease-snappy);
 }
 
 .tag-toggle:hover {
-  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  border-color: var(--border-gold-soft);
   color: var(--text-primary);
 }
 
 .tag-toggle--protein {
-  background: var(--accent-terracotta-soft);
-  border-color: var(--accent-terracotta-border);
-  color: var(--accent-terracotta);
+  background: var(--lilac-200);
+  border-color: var(--lilac-300);
+  color: var(--purple-600);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.14);
 }
 
 .tag-toggle--veggie {
-  background: var(--accent-olive-soft);
-  border-color: var(--accent-olive-border);
+  background: var(--cat-nutrition-soft);
+  border-color: var(--cat-nutrition-border);
   color: var(--accent-olive);
+  box-shadow: 0 4px 12px rgba(123, 181, 157, 0.16);
 }
 
-/* Modül 13: Uyku & Enerji 1–5 Puan Butonları & 14 Günlük SVG Trend */
+/* Modül 13: Uyku & Enerji — Otomatik Süre Hero, 1–5 Parlamalı Pill Butonlar & 14g Trend */
+.bio-checkin-card {
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
+}
+
+.bio-clock-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.9fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.bio-clock-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.sleep-computed-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    var(--lilac-100) 0%,
+    var(--bg-glass) 56%,
+    var(--gold-soft) 100%
+  );
+}
+
+.sleep-computed-hero__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--lilac-200);
+  color: var(--purple-600);
+  border: 1px solid var(--lilac-300);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sleep-computed-hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sleep-computed-hero__label {
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.sleep-computed-hero__val {
+  font-size: 1.65rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
 .rating-5-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
 }
 
 .rating-5-btn {
-  padding: 12px 8px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
+  padding: 12px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-silver-soft);
   background: var(--bg-surface-subtle);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  transition: all var(--duration-fast) var(--ease-snappy);
+  transition: transform var(--duration-fast) var(--ease-float),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    background var(--duration-base) var(--ease-calm),
+    color var(--duration-fast) var(--ease-snappy);
 }
 
 .rating-5-btn:hover {
-  border-color: var(--border-strong);
+  transform: translateY(-1.5px);
+  border-color: var(--border-gold-soft);
   background: var(--bg-surface-hover);
 }
 
 .rating-5-btn--sleep {
-  background: var(--accent-indigo-soft);
-  border-color: var(--accent-indigo-border);
-  color: var(--accent-indigo);
+  background: linear-gradient(
+    135deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 100%
+  );
+  border-color: var(--border-gold-soft);
+  color: var(--text-inverse);
+  box-shadow: 0 8px 18px rgba(139, 92, 246, 0.28),
+    0 0 0 2px rgba(223, 196, 142, 0.22);
 }
 
 .rating-5-btn--energy {
-  background: var(--accent-olive-soft);
-  border-color: var(--accent-olive-border);
-  color: var(--accent-olive);
+  background: linear-gradient(
+    135deg,
+    var(--gold-500) 0%,
+    var(--gold-400) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--text-inverse);
+  box-shadow: 0 8px 18px rgba(201, 162, 91, 0.30),
+    0 0 0 2px rgba(223, 196, 142, 0.26);
 }
 
 .rating-5-btn__num {
-  font-size: var(--text-md);
+  font-size: 1.15rem;
   font-weight: var(--weight-semibold);
   line-height: 1;
 }
@@ -3368,18 +3975,51 @@
 .rating-5-btn--sleep .rating-5-btn__label,
 .rating-5-btn--energy .rating-5-btn__label {
   color: inherit;
+  opacity: 0.92;
+}
+
+.bio-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.bio-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bio-legend__swatch {
+  display: inline-block;
+}
+
+.bio-legend__swatch--sleep {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--purple-600), var(--lilac-300));
+}
+
+.bio-legend__swatch--energy {
+  width: 14px;
+  height: 3.5px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--gold-400), var(--accent-gold));
 }
 
 .trend-svg-wrap {
   width: 100%;
   overflow-x: auto;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .trend-svg {
   width: 100%;
   min-width: 560px;
-  height: 220px;
+  height: 224px;
   display: block;
 }
 
@@ -3387,11 +4027,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--accent-indigo-soft);
-  border: 1px solid var(--accent-indigo-border);
-  color: var(--accent-indigo);
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--lilac-200);
+  border: 1px solid var(--border-gold-soft);
+  color: var(--purple-600);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
@@ -3407,6 +4047,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .well-kpi-grid,
+  .bio-clock-panel,
   .meal-grid {
     grid-template-columns: 1fr;
   }
@@ -3417,8 +4059,13 @@
 }
 
 @media (max-width: 560px) {
-  .workout-week-grid {
+  .workout-week-grid,
+  .bio-clock-inputs {
     grid-template-columns: 1fr;
+  }
+
+  .rating-5-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
