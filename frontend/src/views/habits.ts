@@ -1,7 +1,7 @@
 /**
  * Modül 9: Görev & Alışkanlık (Habit Tracker) Motoru
- * 7 günlük etkileşimli check-in matrisi, canlı 🔥 seri (streak) sayısı,
- * yeni alışkanlık ekleme formu ve düzenleme/arşivleme aksiyonları.
+ * Lila · Mor · Altın · Gümüş pastel ajanda estetiğiyle 7 günlük check-in matrisi,
+ * ışıltılı seri (streak) rozeti, yeni alışkanlık formu ve cam düzenleme modalı.
  */
 
 import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -26,12 +26,37 @@ const HABIT_ICONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'sparkles', label: 'Reset / Genel' },
 ];
 
-const HABIT_TONES: Record<string, { fg: string; bg: string; label: string }> = {
-  sage: { fg: 'var(--accent-sage)', bg: 'var(--accent-sage-soft)', label: 'Adaçayı' },
-  indigo: { fg: 'var(--accent-indigo)', bg: 'var(--accent-indigo-soft)', label: 'İndigo' },
-  terracotta: { fg: 'var(--accent-terracotta)', bg: 'var(--accent-terracotta-soft)', label: 'Toprak' },
-  olive: { fg: 'var(--accent-olive)', bg: 'var(--accent-olive-soft)', label: 'Zeytin' },
-  plum: { fg: 'var(--accent-plum)', bg: 'var(--accent-plum-soft)', label: 'Mürdüm' },
+const HABIT_TONES: Record<string, { fg: string; bg: string; border: string; label: string }> = {
+  sage: {
+    fg: 'var(--accent-sage)',
+    bg: 'var(--accent-sage-soft)',
+    border: 'var(--accent-sage-border)',
+    label: 'Lila',
+  },
+  indigo: {
+    fg: 'var(--accent-indigo)',
+    bg: 'var(--accent-indigo-soft)',
+    border: 'var(--accent-indigo-border)',
+    label: 'Lavanta Mor',
+  },
+  terracotta: {
+    fg: 'var(--rose-600)',
+    bg: 'var(--rose-soft)',
+    border: 'var(--rose-border)',
+    label: 'Pudra Gül',
+  },
+  olive: {
+    fg: 'var(--accent-olive)',
+    bg: 'var(--accent-olive-soft)',
+    border: 'var(--accent-olive-border)',
+    label: 'İnci Nane',
+  },
+  plum: {
+    fg: 'var(--accent-plum)',
+    bg: 'var(--accent-plum-soft)',
+    border: 'var(--accent-plum-border)',
+    label: 'Mürdüm',
+  },
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -65,14 +90,14 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
 
     const h = editingHabit;
     modalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('repeat', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>Alışkanlığı Düzenle</span>
           </div>
-          <button type="button" class="btn-icon" data-habit-modal-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-habit-modal-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
 
@@ -119,12 +144,12 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
           </div>
 
           <div class="modal__footer">
-            <button type="button" class="btn btn-ghost btn-sm" style="color:var(--status-danger);" data-habit-modal-delete="${h.id}">
+            <button type="button" class="btn btn-ghost btn-sm agenda-pill-btn" style="color:var(--status-danger);" data-habit-modal-delete="${h.id}">
               Kalıcı Sil
             </button>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-habit-modal-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm" ${isSavingModal ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm agenda-pill-btn" data-habit-modal-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm agenda-cta-btn glow-hover" ${isSavingModal ? 'disabled' : ''}>
                 ${isSavingModal ? 'Kaydediliyor...' : 'Kaydet'}
               </button>
             </div>
@@ -147,17 +172,20 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 9 · Alışkanlık & Seri Motoru</span>
-          <span class="badge badge--sage tabular-nums">7 Günlük Tutarlılık: %${weekRate}</span>
-          <span class="badge badge--terracotta tabular-nums">🔥 En İyi Seri: ${bestStreak} gün</span>
+          <span class="badge-lilac">Modül 9 · Alışkanlık & Seri Motoru</span>
+          <span class="badge-gold tabular-nums">7 Günlük Tutarlılık: %${weekRate}</span>
+          <span class="badge-rose tabular-nums">✦ En İyi Seri: ${bestStreak}g</span>
         </div>
-        <h2 class="page-header__title">Alışkanlık Takibi</h2>
+        <h2 class="page-header__title font-display habit-header__title">
+          <span>Alışkanlık Takibi</span>
+          <span class="habit-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Son 7 günün check-in matrisiyle sürdürülebilir ritmini izle; kutucuklara tıklayarak geçmiş veya bugünkü günü anında işaretle.
+          Son 7 günün check-in matrisiyle sürdürülebilir ritmini izle; dairelere tıklayarak geçmiş veya bugünkü günü anında işaretle.
         </p>
       </div>
       <div class="page-header__actions">
-        <button type="button" class="btn btn-secondary btn-sm" data-habit-action="toggle-archived">
+        <button type="button" class="btn btn-secondary btn-sm agenda-pill-btn" data-habit-action="toggle-archived">
           ${iconSvg('archive', 14)}
           <span>${includeArchived ? 'Sadece Aktifleri Göster' : 'Arşivlenenleri Göster'}</span>
         </button>
@@ -204,7 +232,7 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
             .join('')}
         </select>
       </div>
-      <button type="submit" class="btn btn-primary" style="height:38px;">
+      <button type="submit" class="btn btn-primary agenda-cta-btn glow-hover" style="height:38px;">
         ${iconSvg('plus', 15)}
         <span>Ekle</span>
       </button>
@@ -242,8 +270,10 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
         .map(
           (d) => `
           <th class="${d.is_today ? 'habit-matrix__day-head--today' : ''}">
-            <div>${escapeHtml(d.day_short)}</div>
-            <div class="tabular-nums" style="font-size:12px;margin-top:2px;">${d.day_number}</div>
+            <div class="habit-matrix__day-short">
+              ${escapeHtml(d.day_short)}${d.is_today ? ' <span class="habit-today-star" aria-hidden="true">✦</span>' : ''}
+            </div>
+            <div class="tabular-nums habit-matrix__day-num">${d.day_number}</div>
           </th>
         `
         )
@@ -254,62 +284,57 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
           const tone = HABIT_TONES[habit.color_token] ?? HABIT_TONES.sage!;
           const catLabel = CATEGORY_LABELS[habit.category] ?? habit.category;
           const cellsHtml = habit.days
-            .map(
-              (cell) => `
-              <td>
+            .map((cell, idx) => {
+              const isTodayCol = Boolean(days[idx]?.is_today);
+              return `
+              <td class="${isTodayCol ? 'habit-matrix__cell--today' : ''}">
                 <button
                   type="button"
                   class="matrix-cell-btn${cell.is_completed ? ' matrix-cell-btn--done' : ''}"
-                  style="${
-                    cell.is_completed
-                      ? `background:${tone.fg};border-color:${tone.fg};`
-                      : ''
-                  }"
                   data-matrix-toggle="${habit.id}"
                   data-matrix-date="${escapeHtml(cell.date)}"
                   title="${escapeHtml(habit.title)} — ${escapeHtml(cell.date)}"
                   aria-label="${escapeHtml(habit.title)} ${escapeHtml(cell.date)}"
                 >
-                  ${iconSvg('check', 15)}
+                  ${cell.is_completed ? iconSvg('check', 15) : '<span class="matrix-cell-btn__dot" aria-hidden="true"></span>'}
                 </button>
               </td>
-            `
-            )
+            `;
+            })
             .join('');
 
           return `
             <tr style="${habit.is_active ? '' : 'opacity:0.55;'}">
               <td>
                 <div class="habit-name-cell">
-                  <span class="habit-icon-box" style="color:${tone.fg};background:${tone.bg};">
+                  <span class="habit-icon-box" style="color:${tone.fg};background:${tone.bg};border-color:${tone.border};">
                     ${iconSvg(habit.icon, 16)}
                   </span>
                   <div style="min-width:0;">
-                    <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">
+                    <div class="habit-name-cell__title">
                       ${escapeHtml(habit.title)}
-                      ${habit.is_active ? '' : '<span class="badge badge--neutral" style="margin-left:6px;">Arşiv</span>'}
+                      ${habit.is_active ? '' : '<span class="badge-silver" style="margin-left:6px;">Arşiv</span>'}
                     </div>
-                    <div style="font-size:11px;color:var(--text-muted);" class="tabular-nums">
+                    <div class="habit-name-cell__meta tabular-nums">
                       ${escapeHtml(catLabel)} · Haftalık ${habit.weekly_completed}/7 (%${habit.completion_rate}) · Rekor ${habit.longest_streak}g
                     </div>
                   </div>
                 </div>
               </td>
               <td>
-                <span class="streak-badge tabular-nums${habit.current_streak === 0 ? ' streak-badge--zero' : ''}">
-                  🔥 ${habit.current_streak}
+                <span class="tabular-nums ${habit.current_streak > 0 ? 'badge-gold habit-streak-pill' : 'badge-silver habit-streak-pill--zero'}">
+                  ${habit.current_streak > 0 ? `✦ ${habit.current_streak}g` : '0g'}
                 </span>
               </td>
               ${cellsHtml}
               <td>
-                <div style="display:inline-flex;align-items:center;gap:2px;">
-                  <button type="button" class="btn-icon" style="width:28px;height:28px;" data-habit-edit="${habit.id}" title="Düzenle">
+                <div style="display:inline-flex;align-items:center;gap:3px;">
+                  <button type="button" class="btn-icon agenda-action-btn" data-habit-edit="${habit.id}" title="Düzenle">
                     ${iconSvg('edit', 14)}
                   </button>
                   <button
                     type="button"
-                    class="btn-icon"
-                    style="width:28px;height:28px;"
+                    class="btn-icon agenda-action-btn"
                     data-habit-archive="${habit.id}"
                     title="${habit.is_active ? 'Arşivle' : 'Yeniden Aktifleştir'}"
                   >
@@ -346,6 +371,7 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
         subtitle: matrix
           ? `${matrix.start_date} – ${matrix.end_date} · Toplam ${completedWeek}/${possibleWeek} tamamlanma`
           : 'Son 7 gün',
+        className: 'border-gold-soft habit-matrix-card',
         body: matrixBody,
       })
     );

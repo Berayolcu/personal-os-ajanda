@@ -1,7 +1,7 @@
 /**
  * Modül 6: Günlük Ajanda & Zaman Bloklama (Time Blocking)
- * 4 ana blok (Sabah Reset, Öğle Odak, Akşamüstü Hareket, Akşam Kapanış) + Herhangi Bir Zaman.
- * HTML5 Drag & Drop ve blok değiştirme dropdown'ı ile görev yönetimi.
+ * Lila · Mor · Altın · Gümüş pastel bullet journal estetiğiyle 4 ana blok + Esnek blok,
+ * HTML5 Drag & Drop, hızlı ekleme ve cam görev modalı.
  */
 
 import { escapeHtml, iconSvg, toast } from '@/components/card';
@@ -28,7 +28,7 @@ interface BlockMeta {
   title: string;
   subtitle: string;
   icon: string;
-  tone: string;
+  badgeClass: string;
 }
 
 const MAIN_BLOCKS: readonly BlockMeta[] = [
@@ -37,28 +37,28 @@ const MAIN_BLOCKS: readonly BlockMeta[] = [
     title: 'Sabah (Reset)',
     subtitle: '07:00 – 11:00 · Zihni açma ve ilk ritim',
     icon: 'sun',
-    tone: 'var(--accent-sage)',
+    badgeClass: 'badge-gold',
   },
   {
     id: 'midday',
     title: 'Öğle (Odak)',
     subtitle: '11:00 – 15:30 · Derin akademik bloklar',
     icon: 'clock',
-    tone: 'var(--accent-indigo)',
+    badgeClass: 'badge-lilac',
   },
   {
     id: 'afternoon',
     title: 'Akşamüstü (Hareket)',
     subtitle: '15:30 – 19:00 · Spor, yürüyüş ve tekrar',
     icon: 'activity',
-    tone: 'var(--accent-terracotta)',
+    badgeClass: 'badge-rose',
   },
   {
     id: 'evening',
     title: 'Akşam (Kapanış)',
     subtitle: '19:00 – 23:30 · Beslenme, dinlenme, yansıma',
     icon: 'moon',
-    tone: 'var(--accent-plum)',
+    badgeClass: 'badge--plum',
   },
 ];
 
@@ -67,19 +67,19 @@ const ANYTIME_BLOCK: BlockMeta = {
   title: 'Herhangi Bir Zaman',
   subtitle: 'Belirli saati olmayan esnek işler ve kısa adımlar',
   icon: 'layers',
-  tone: 'var(--text-muted)',
+  badgeClass: 'badge-silver',
 };
 
 const ALL_BLOCKS: readonly BlockMeta[] = [...MAIN_BLOCKS, ANYTIME_BLOCK];
 
 const CATEGORY_META: Record<TaskCategory, { label: string; badge: string }> = {
-  reset: { label: 'Reset', badge: 'badge--sage' },
+  reset: { label: 'Reset', badge: 'badge-lilac' },
   academic: { label: 'Akademik', badge: 'badge--indigo' },
-  fitness: { label: 'Spor', badge: 'badge--terracotta' },
+  fitness: { label: 'Spor', badge: 'badge-rose' },
   nutrition: { label: 'Beslenme', badge: 'badge--olive' },
   mental: { label: 'Mental', badge: 'badge--plum' },
-  social: { label: 'Sosyal', badge: 'badge--terracotta' },
-  personal: { label: 'Kişisel', badge: 'badge--neutral' },
+  social: { label: 'Sosyal', badge: 'badge-gold' },
+  personal: { label: 'Kişisel', badge: 'badge-silver' },
 };
 
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
@@ -118,14 +118,14 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
     const activePrio = t?.priority ?? 'medium';
 
     modalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('check-square', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>${t ? 'Görevi Düzenle' : 'Yeni Zaman Bloklu Görev'}</span>
           </div>
-          <button type="button" class="btn-icon" data-agenda-modal-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-agenda-modal-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
 
@@ -207,8 +207,8 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
           <div class="modal__footer">
             <span class="field-label">Görevleri sürükleyerek bloklar arasında taşıyabilirsin.</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-agenda-modal-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm" ${isSavingModal ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm agenda-pill-btn" data-agenda-modal-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm agenda-cta-btn glow-hover" ${isSavingModal ? 'disabled' : ''}>
                 ${isSavingModal ? 'Kaydediliyor...' : t ? 'Güncelle' : 'Görev Ekle'}
               </button>
             </div>
@@ -223,14 +223,14 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
     const cat = CATEGORY_META[task.category] ?? CATEGORY_META.personal;
     return `
       <div
-        class="agenda-task${isDone ? ' agenda-task--done' : ''}"
+        class="agenda-task glow-hover${isDone ? ' agenda-task--done' : ''}"
         draggable="true"
         data-task-card="${task.id}"
       >
         <span class="agenda-task__grip" title="Başka bloğa sürükle">${iconSvg('grip', 14)}</span>
         <button
           type="button"
-          class="check-btn${isDone ? ' check-btn--checked' : ''}"
+          class="check-btn agenda-check-btn${isDone ? ' check-btn--checked agenda-check-btn--checked' : ''}"
           data-agenda-toggle="${task.id}"
           aria-label="Görevi tamamla"
         >
@@ -244,24 +244,24 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
           </div>
           ${
             task.description
-              ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${escapeHtml(task.description)}</div>`
+              ? `<div class="agenda-task__desc">${escapeHtml(task.description)}</div>`
               : ''
           }
           <div class="agenda-task__meta">
-            <span class="badge ${cat.badge}">${cat.label}</span>
+            <span class="${cat.badge}">${cat.label}</span>
             ${
               task.is_frog
-                ? '<span class="badge badge--terracotta">Günün Odağı</span>'
+                ? '<span class="badge-gold">✦ Günün Odağı</span>'
                 : ''
             }
             ${
               task.scheduled_time
-                ? `<span class="tabular-nums" style="font-size:11px;color:var(--text-muted);">${escapeHtml(task.scheduled_time)}</span>`
+                ? `<span class="badge-silver tabular-nums">${escapeHtml(task.scheduled_time)}</span>`
                 : ''
             }
             ${
               task.estimated_minutes
-                ? `<span class="tabular-nums" style="font-size:11px;color:var(--text-muted);">${task.estimated_minutes} dk</span>`
+                ? `<span class="tabular-nums agenda-task__duration">${task.estimated_minutes} dk</span>`
                 : ''
             }
           </div>
@@ -279,10 +279,10 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
                 `<option value="${b.id}"${task.time_block === b.id ? ' selected' : ''}>${escapeHtml(b.title.split(' ')[0]!)}</option>`
             ).join('')}
           </select>
-          <button type="button" class="btn-icon" style="width:26px;height:26px;" data-agenda-edit="${task.id}" title="Düzenle">
+          <button type="button" class="btn-icon agenda-action-btn" data-agenda-edit="${task.id}" title="Düzenle">
             ${iconSvg('edit', 13)}
           </button>
-          <button type="button" class="btn-icon" style="width:26px;height:26px;" data-agenda-delete="${task.id}" title="Sil">
+          <button type="button" class="btn-icon agenda-action-btn" data-agenda-delete="${task.id}" title="Sil">
             ${iconSvg('trash', 13)}
           </button>
         </div>
@@ -295,37 +295,38 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
     const doneCount = items.filter((t) => t.status === 'done').length;
 
     return `
-      <section class="card agenda-block" data-drop-block="${meta.id}">
-        <div class="card__header" style="padding-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="color:${meta.tone};display:grid;place-items:center;">${iconSvg(meta.icon, 17)}</span>
+      <section class="card surface-glass agenda-block agenda-block--${meta.id}" data-drop-block="${meta.id}">
+        <div class="agenda-block__ribbon" aria-hidden="true"></div>
+        <div class="card__header agenda-block__header">
+          <div class="agenda-block__head-left">
+            <span class="agenda-block__icon" aria-hidden="true">${iconSvg(meta.icon, 16)}</span>
             <div>
-              <h3 class="card__title">${escapeHtml(meta.title)}</h3>
+              <h3 class="card__title font-display agenda-block__title">${escapeHtml(meta.title)}</h3>
               <p class="card__subtitle">${escapeHtml(meta.subtitle)}</p>
             </div>
           </div>
-          <span class="badge badge--neutral tabular-nums">${doneCount}/${items.length}</span>
+          <span class="${meta.badgeClass} tabular-nums">${doneCount}/${items.length}</span>
         </div>
 
-        <div class="card__body" style="display:flex;flex-direction:column;flex:1;">
+        <div class="card__body agenda-block__body">
           <div class="agenda-block__list">
             ${
               items.length > 0
                 ? items.map(renderTaskCard).join('')
-                : `<div style="padding:18px 10px;text-align:center;font-size:var(--text-xs);color:var(--text-muted);border:1px dashed var(--border-subtle);border-radius:var(--radius-md);">Bu blokta görev yok — sürükleyip bırakabilir veya aşağıdan ekleyebilirsin.</div>`
+                : `<div class="agenda-block__empty">Bu blokta görev yok — sürükleyip bırakabilir veya aşağıdan ekleyebilirsin.</div>`
             }
           </div>
 
-          <form class="inline-add-form" data-inline-block-form="${meta.id}">
+          <form class="inline-add-form agenda-inline-form" data-inline-block-form="${meta.id}">
             <input
               type="text"
               name="title"
-              class="input"
+              class="input agenda-inline-input"
               placeholder="${escapeHtml(meta.title)} bloğuna hızlı görev ekle..."
               autocomplete="off"
               required
             />
-            <button type="submit" class="btn btn-secondary btn-sm">Ekle</button>
+            <button type="submit" class="btn btn-secondary btn-sm agenda-pill-btn">Ekle</button>
           </form>
         </div>
       </section>
@@ -343,48 +344,50 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
       <header class="page-header">
         <div>
           <div class="page-header__eyebrow">
-            <span>Modül 6 · Zaman Bloklama</span>
-            <span class="badge badge--sage tabular-nums">${completed}/${total} tamamlandı (%${pct})</span>
+            <span class="badge-lilac">Modül 6 · Zaman Bloklama</span>
+            <span class="badge-gold tabular-nums">${completed}/${total} tamamlandı (%${pct})</span>
           </div>
-          <h2 class="page-header__title">Günlük Ajanda</h2>
+          <h2 class="page-header__title font-display agenda-header__title">
+            <span>Günlük Ajanda</span>
+            <span class="agenda-title-spark" aria-hidden="true">✦</span>
+          </h2>
           <p class="page-header__subtitle">
             ${escapeHtml(formatTurkishDate(selectedDate, true))} — Görevleri günün enerji ritmine göre bloklara yerleştir, sürükle-bırak ile esnekçe taşı.
           </p>
         </div>
         <div class="page-header__actions">
-          <button type="button" class="btn btn-primary" data-agenda-action="new-task">
+          <button type="button" class="btn btn-primary agenda-cta-btn glow-hover" data-agenda-action="new-task">
             ${iconSvg('plus', 15)}
             <span>Detaylı Görev Ekle</span>
           </button>
         </div>
       </header>
 
-      <div class="agenda-toolbar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" data-agenda-action="prev-day">
+      <div class="agenda-toolbar surface-glass">
+        <div class="agenda-toolbar__nav">
+          <button type="button" class="btn btn-secondary btn-sm agenda-nav-pill" data-agenda-action="prev-day">
             ${iconSvg('chevron-left', 14)}
             <span>Önceki Gün</span>
           </button>
-          <button type="button" class="btn ${isToday ? 'btn-primary' : 'btn-secondary'} btn-sm" data-agenda-action="today">
+          <button type="button" class="btn ${isToday ? 'btn-primary agenda-cta-btn' : 'btn-secondary'} btn-sm agenda-nav-pill" data-agenda-action="today">
             Bugün
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" data-agenda-action="next-day">
+          <button type="button" class="btn btn-secondary btn-sm agenda-nav-pill" data-agenda-action="next-day">
             <span>Sonraki Gün</span>
             ${iconSvg('chevron-right', 14)}
           </button>
           <input
             type="date"
-            class="input"
-            style="width:auto;height:30px;padding:0 10px;font-size:var(--text-xs);"
+            class="input agenda-date-pill"
             data-agenda-date-input="true"
             value="${escapeHtml(selectedDate)}"
           />
         </div>
-        <div style="display:flex;align-items:center;gap:10px;min-width:180px;">
-          <div class="progress-track" style="width:120px;">
-            <div class="progress-fill" style="width:${pct}%;background:var(--accent-primary);"></div>
+        <div class="agenda-toolbar__progress">
+          <div class="agenda-progress-track">
+            <div class="agenda-progress-fill" style="width:${pct}%;"></div>
           </div>
-          <span class="tabular-nums" style="font-size:var(--text-xs);color:var(--text-secondary);">
+          <span class="badge-silver tabular-nums">
             ${isLoading ? 'Yükleniyor...' : `${completed}/${total} görev`}
           </span>
         </div>
@@ -393,14 +396,14 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
       ${
         !isLoading && total === 0
           ? `
-        <div class="notice-banner" style="margin-bottom:20px;">
+        <div class="notice-banner surface-glass border-gold-soft agenda-empty-banner">
           <div>
-            <div class="notice-banner__title">Henüz bu gün için bir görev eklemedin</div>
+            <div class="notice-banner__title">✦ Henüz bu gün için bir görev eklemedin</div>
             <div class="notice-banner__text">
               Kendi düzenini kurmaya buradan başla! Aşağıdaki zaman bloklarına doğrudan görev yazabilir veya detaylı görev ekleyebilirsin.
             </div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-agenda-action="new-task">
+          <button type="button" class="btn btn-primary btn-sm agenda-cta-btn glow-hover" data-agenda-action="new-task">
             ${iconSvg('plus', 14)}
             <span>İlk Görevini Ekle</span>
           </button>
@@ -412,6 +415,8 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
       <div class="agenda-grid">
         ${MAIN_BLOCKS.map(renderBlockSection).join('')}
       </div>
+
+      <div class="sparkle-divider" style="margin:14px 0 18px;" aria-hidden="true"></div>
 
       ${renderBlockSection(ANYTIME_BLOCK)}
     `;
