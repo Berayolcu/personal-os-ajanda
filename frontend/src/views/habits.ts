@@ -1,7 +1,7 @@
 /**
- * Modül 9: Görev & Alışkanlık (Habit Tracker) Motoru
- * Lila · Mor · Altın · Gümüş pastel ajanda estetiğiyle 7 günlük check-in matrisi,
- * ışıltılı seri (streak) rozeti, yeni alışkanlık formu ve cam düzenleme modalı.
+ * Modül 9: Görev & Alışkanlık (Habit Tracker) Motoru — Boutique Digital Planner
+ * El yazısı üst başlık, tatlı pastel kare alışkanlık kartları, 7 günlük check-in matrisi
+ * ve 28 günlük (4 haftalık) mürdüm-altın nokta takip şeridi.
  */
 
 import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -13,7 +13,7 @@ import {
   type HabitWeeklyMatrixResponse,
 } from '@/core/api';
 import type { ViewCleanup } from '@/core/router';
-import { actions, store } from '@/core/store';
+import { actions, getTodayIsoDate, shiftIsoDate, store } from '@/core/store';
 
 const HABIT_ICONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'droplet', label: 'Su / Hidrasyon' },
@@ -26,38 +26,53 @@ const HABIT_ICONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'sparkles', label: 'Reset / Genel' },
 ];
 
-const HABIT_TONES: Record<string, { fg: string; bg: string; border: string; label: string }> = {
+const HABIT_TONES: Record<
+  string,
+  { fg: string; bg: string; border: string; label: string; tileClass: string }
+> = {
   sage: {
     fg: 'var(--accent-sage)',
     bg: 'var(--accent-sage-soft)',
     border: 'var(--accent-sage-border)',
     label: 'Lila',
+    tileClass: 'habit-tile--lilac',
   },
   indigo: {
     fg: 'var(--accent-indigo)',
     bg: 'var(--accent-indigo-soft)',
     border: 'var(--accent-indigo-border)',
     label: 'Lavanta Mor',
+    tileClass: 'habit-tile--lilac',
   },
   terracotta: {
     fg: 'var(--rose-600)',
     bg: 'var(--rose-soft)',
     border: 'var(--rose-border)',
     label: 'Pudra Gül',
+    tileClass: 'habit-tile--rose',
   },
   olive: {
     fg: 'var(--accent-olive)',
     bg: 'var(--accent-olive-soft)',
     border: 'var(--accent-olive-border)',
     label: 'İnci Nane',
+    tileClass: 'habit-tile--mint',
   },
   plum: {
-    fg: 'var(--accent-plum)',
-    bg: 'var(--accent-plum-soft)',
-    border: 'var(--accent-plum-border)',
-    label: 'Mürdüm',
+    fg: 'var(--gold-600)',
+    bg: 'var(--cat-social-soft)',
+    border: 'var(--cat-social-border)',
+    label: 'Şeftali Altın',
+    tileClass: 'habit-tile--peach',
   },
 };
+
+const TILE_CYCLE = [
+  'habit-tile--lilac',
+  'habit-tile--peach',
+  'habit-tile--rose',
+  'habit-tile--mint',
+] as const;
 
 const CATEGORY_LABELS: Record<string, string> = {
   reset: 'Reset',
@@ -68,8 +83,17 @@ const CATEGORY_LABELS: Record<string, string> = {
   social: 'Sosyal',
 };
 
+interface MonthlyDotDay {
+  date: string;
+  dayNumber: number;
+  dayShort: string;
+  isToday: boolean;
+  isCompleted: boolean;
+}
+
 export function renderHabitsView(container: HTMLElement): ViewCleanup {
   let matrix: HabitWeeklyMatrixResponse | null = null;
+  let monthlyMap = new Map<number, MonthlyDotDay[]>();
   let includeArchived = false;
   let isLoading = true;
   let editingHabit: HabitWeeklyItem | null = null;
@@ -162,6 +186,7 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
   const render = (): void => {
     container.innerHTML = '';
 
+    const selectedDate = store.getState().selectedDate;
     const completedWeek = matrix?.total_completed_week ?? 0;
     const possibleWeek = matrix?.total_possible_week ?? 0;
     const weekRate = possibleWeek > 0 ? Math.round((completedWeek / possibleWeek) * 100) : 0;
@@ -176,12 +201,16 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
           <span class="badge-gold tabular-nums">7 Günlük Tutarlılık: %${weekRate}</span>
           <span class="badge-rose tabular-nums">✦ En İyi Seri: ${bestStreak}g</span>
         </div>
+        <div class="script-eyebrow">
+          <span>adım adım</span>
+          <span class="script-eyebrow__spark" aria-hidden="true">✦</span>
+        </div>
         <h2 class="page-header__title font-display habit-header__title">
-          <span>Alışkanlık Takibi</span>
+          <span>Alışkanlıklarım</span>
           <span class="habit-title-spark" aria-hidden="true">✦</span>
         </h2>
         <p class="page-header__subtitle">
-          Son 7 günün check-in matrisiyle sürdürülebilir ritmini izle; dairelere tıklayarak geçmiş veya bugünkü günü anında işaretle.
+          Tatlı günlük rutin kartlarıyla tek tıkla check-in yap, 7 günlük matrisin ve 28 günlük nokta şeridinle filizlenen alışkanlıklarını izle.
         </p>
       </div>
       <div class="page-header__actions">
@@ -193,7 +222,68 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
     `;
     container.appendChild(header);
 
-    // 1. Yeni Alışkanlık Ekleme Formu
+    const habits = matrix?.habits ?? [];
+    const days = matrix?.days ?? [];
+
+    // 1. Tatlı Pastel Kare Alışkanlık Kartları (Bugünün / Seçili Günün Hızlı Dokunuşu)
+    if (habits.length > 0) {
+      const tilesSection = document.createElement('section');
+      tilesSection.className = 'habit-tile-grid';
+      tilesSection.setAttribute('aria-label', 'Günlük alışkanlık kartları');
+      tilesSection.innerHTML = habits
+        .map((habit, idx) => {
+          const tone = HABIT_TONES[habit.color_token];
+          const tileToneClass = tone?.tileClass ?? TILE_CYCLE[idx % TILE_CYCLE.length]!;
+          const targetCell =
+            habit.days.find((c) => c.date === selectedDate) ??
+            habit.days[habit.days.length - 1];
+          const isDoneSelected = Boolean(targetCell?.is_completed);
+          const toggleDate = targetCell?.date ?? selectedDate;
+          const catLabel = CATEGORY_LABELS[habit.category] ?? habit.category;
+
+          return `
+            <article class="card surface-glass pattern-gingham-soft habit-tile ${tileToneClass}${
+              isDoneSelected ? ' habit-tile--done border-gold-soft' : ''
+            } glow-hover" style="${habit.is_active ? '' : 'opacity:0.55;'}">
+              <div class="habit-tile__top">
+                <span class="habit-tile__sprout" aria-hidden="true">
+                  ${iconSvg(habit.icon, 16)}
+                </span>
+                <span class="tabular-nums ${habit.current_streak > 0 ? 'badge-gold' : 'badge-silver'}" style="font-size:11px;padding:3px 9px;">
+                  ${habit.current_streak > 0 ? `✦ ${habit.current_streak}g` : '🌱 Yeni'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="habit-tile__circle${isDoneSelected ? ' habit-tile__circle--done' : ''}"
+                data-matrix-toggle="${habit.id}"
+                data-matrix-date="${escapeHtml(toggleDate)}"
+                title="${escapeHtml(habit.title)} — ${escapeHtml(toggleDate)}"
+                aria-label="${escapeHtml(habit.title)} check-in"
+              >
+                ${
+                  isDoneSelected
+                    ? iconSvg('check', 24)
+                    : `<span class="habit-tile__circle-hint" aria-hidden="true">${iconSvg('sparkles', 19)}</span>`
+                }
+              </button>
+
+              <div class="habit-tile__info">
+                <div class="habit-tile__title font-display">${escapeHtml(habit.title)}</div>
+                <div class="habit-tile__meta tabular-nums">
+                  <span>${escapeHtml(catLabel)}</span>
+                  <span>· ${habit.weekly_completed}/7 hafta</span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+      container.appendChild(tilesSection);
+    }
+
+    // 2. Yeni Alışkanlık Ekleme Formu
     const addFormBody = document.createElement('form');
     addFormBody.className = 'habit-create-bar';
     addFormBody.dataset.habitCreateForm = 'true';
@@ -246,10 +336,8 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
     addCard.style.marginBottom = '20px';
     container.appendChild(addCard);
 
-    // 2. 7 Günlük Check-in Matrisi
+    // 3. 7 Günlük Check-in Matrisi
     const matrixBody = document.createElement('div');
-    const habits = matrix?.habits ?? [];
-    const days = matrix?.days ?? [];
 
     if (isLoading && !matrix) {
       matrixBody.appendChild(
@@ -259,7 +347,7 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
       matrixBody.appendChild(
         createEmptyState(
           'Henüz bir alışkanlık eklemedin',
-          'Kendi düzenini kurmaya buradan başla! Yukarıdaki formdan ilk rutinini ekleyerek 7 günlük check-in ve seri takibini başlat.'
+          'Kendi düzenini kurmaya buradan başla! Yukarıdaki formdan ilk rutinini ekleyerek tatlı kartlarını, 7 günlük matrisini ve 28 günlük nokta şeridini başlat.'
         )
       );
     } else {
@@ -365,25 +453,112 @@ export function renderHabitsView(container: HTMLElement): ViewCleanup {
       matrixBody.appendChild(tableWrap);
     }
 
-    container.appendChild(
-      createCard({
-        title: 'Haftalık Check-in Matrisi',
-        subtitle: matrix
-          ? `${matrix.start_date} – ${matrix.end_date} · Toplam ${completedWeek}/${possibleWeek} tamamlanma`
-          : 'Son 7 gün',
-        className: 'border-gold-soft habit-matrix-card',
-        body: matrixBody,
-      })
-    );
+    const matrixCard = createCard({
+      title: 'Haftalık Check-in Matrisi',
+      subtitle: matrix
+        ? `${matrix.start_date} – ${matrix.end_date} · Toplam ${completedWeek}/${possibleWeek} tamamlanma`
+        : 'Son 7 gün',
+      className: 'border-gold-soft habit-matrix-card',
+      body: matrixBody,
+    });
+    matrixCard.style.marginBottom = '22px';
+    container.appendChild(matrixCard);
+
+    // 4. Aylık (Son 28 Gün) Mürdüm-Altın Nokta Takip Şeridi
+    if (habits.length > 0) {
+      const dotsBody = document.createElement('div');
+      dotsBody.className = 'habit-dot-tracker';
+      dotsBody.innerHTML = habits
+        .map((habit, idx) => {
+          const dotDays = monthlyMap.get(habit.id) ?? [];
+          const done28 = dotDays.filter((d) => d.isCompleted).length;
+          const pct28 = dotDays.length > 0 ? Math.round((done28 / dotDays.length) * 100) : 0;
+          const tone = HABIT_TONES[habit.color_token] ?? HABIT_TONES.sage!;
+
+          return `
+            ${idx > 0 ? '<div class="sparkle-divider habit-dot-divider" aria-hidden="true"></div>' : ''}
+            <div class="habit-dot-row">
+              <div class="habit-dot-row__head">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                  <span class="habit-icon-box" style="width:28px;height:28px;color:${tone.fg};background:${tone.bg};border-color:${tone.border};">
+                    ${iconSvg(habit.icon, 13)}
+                  </span>
+                  <span class="habit-dot-row__title">${escapeHtml(habit.title)}</span>
+                </div>
+                <span class="badge-gold tabular-nums" style="font-size:11px;">
+                  ✦ ${done28}/${dotDays.length || 28} gün (%${pct28})
+                </span>
+              </div>
+              <div class="habit-dot-strip" role="group" aria-label="${escapeHtml(habit.title)} son 28 gün">
+                ${dotDays
+                  .map(
+                    (d) => `
+                    <button
+                      type="button"
+                      class="habit-dot${d.isCompleted ? ' habit-dot--done' : ' habit-dot--empty'}${
+                        d.isToday ? ' habit-dot--today' : ''
+                      }"
+                      data-matrix-toggle="${habit.id}"
+                      data-matrix-date="${escapeHtml(d.date)}"
+                      title="${escapeHtml(habit.title)} · ${escapeHtml(d.date)} (${d.isCompleted ? 'Tamamlandı' : 'Boş'})"
+                      aria-label="${escapeHtml(habit.title)} ${escapeHtml(d.date)}"
+                    >
+                      <span class="habit-dot__num tabular-nums">${d.dayNumber}</span>
+                    </button>
+                  `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.appendChild(
+        createCard({
+          title: '✦ Aylık Nokta Takip Şeridi (Son 28 Gün)',
+          subtitle: 'Dolu daireler mürdüm-altın parlar; herhangi bir güne tıklayarak anında işaretleyebilirsin',
+          className: 'border-gold-soft habit-dots-card',
+          body: dotsBody,
+        })
+      );
+    }
   };
 
   const loadMatrix = async (): Promise<void> => {
     isLoading = true;
+    const anchor = store.getState().selectedDate;
+    const todayIso = getTodayIsoDate();
     try {
-      matrix = await personalOsApi.getWeeklyHabits(
-        store.getState().selectedDate,
-        includeArchived
-      );
+      // 4 haftalık (28 günlük) gerçek kayıtları paralel olarak getir
+      const [w3, w2, w1, current] = await Promise.all([
+        personalOsApi.getWeeklyHabits(shiftIsoDate(anchor, -21), includeArchived),
+        personalOsApi.getWeeklyHabits(shiftIsoDate(anchor, -14), includeArchived),
+        personalOsApi.getWeeklyHabits(shiftIsoDate(anchor, -7), includeArchived),
+        personalOsApi.getWeeklyHabits(anchor, includeArchived),
+      ]);
+      matrix = current;
+
+      const weeks = [w3, w2, w1, current];
+      const nextMap = new Map<number, MonthlyDotDay[]>();
+      for (const h of current.habits) {
+        const merged: MonthlyDotDay[] = [];
+        for (const wk of weeks) {
+          const match = wk.habits.find((item) => item.id === h.id);
+          wk.days.forEach((dayMeta, idx) => {
+            const cell = match?.days[idx];
+            merged.push({
+              date: dayMeta.date,
+              dayNumber: dayMeta.day_number,
+              dayShort: dayMeta.day_short,
+              isToday: dayMeta.date === todayIso,
+              isCompleted: Boolean(cell?.is_completed),
+            });
+          });
+        }
+        nextMap.set(h.id, merged);
+      }
+      monthlyMap = nextMap;
     } catch {
       toast.warning('Alışkanlıklar yüklenemedi', 'Backend API bağlantısını kontrol edin.');
     } finally {

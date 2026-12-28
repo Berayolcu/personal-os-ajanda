@@ -252,8 +252,12 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
           <span class="badge-gold tabular-nums">${doneTopics}/${totalTopics} konu tamam</span>
           <span class="badge-rose tabular-nums">✦ ${pastPaperCount} çıkmış soru çözüldü</span>
         </div>
+        <div class="script-eyebrow">
+          <span>bir bölüm daha</span>
+          <span class="script-eyebrow__spark" aria-hidden="true">✦</span>
+        </div>
         <h2 class="page-header__title font-display acad-header__title">
-          <span>Akademik & Büt Takibi</span>
+          <span>Akademik & Büt</span>
           <span class="acad-title-spark" aria-hidden="true">✦</span>
         </h2>
         <p class="page-header__subtitle">

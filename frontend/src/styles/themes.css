@@ -53,7 +53,24 @@
     radial-gradient(52rem 38rem at 96% 4%, rgba(250, 232, 243, 0.78) 0%, rgba(250, 246, 252, 0) 58%),
     radial-gradient(46rem 34rem at 86% 96%, rgba(243, 227, 184, 0.36) 0%, rgba(250, 246, 252, 0) 60%),
     #faf6fc;
-  --bg-sidebar: rgba(248, 242, 253, 0.84);
+  --bg-sidebar: linear-gradient(180deg, #5b2358 0%, #3f1b4a 100%);
+  --sidebar-fg: #fdf9ff;
+  --sidebar-fg-muted: rgba(247, 236, 252, 0.72);
+  --sidebar-fg-group: #e9c98f;
+  --sidebar-border: rgba(243, 227, 184, 0.24);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.11);
+  --sidebar-active-bg: linear-gradient(135deg, #faf5ff 0%, #f7eefb 58%, #fcf4e4 100%);
+  --sidebar-active-fg: #441c4e;
+  --sidebar-tag-bg: rgba(255, 255, 255, 0.13);
+  --sidebar-tag-fg: rgba(253, 245, 255, 0.86);
+
+  /* Boutique Planner Textures & Velvet Gradient */
+  --velvet-card-bg: linear-gradient(135deg, #5b2358 0%, #7a388e 44%, #c4769d 80%, #deb477 100%);
+  --polka-base: #f5ecfb;
+  --polka-dot-1: rgba(155, 114, 207, 0.30);
+  --polka-dot-2: rgba(201, 162, 91, 0.34);
+  --gingham-stripe-a: rgba(181, 146, 248, 0.08);
+  --gingham-stripe-b: rgba(229, 165, 190, 0.08);
   --bg-surface: rgba(255, 255, 255, 0.88);
   --bg-surface-solid: #ffffff;
   --bg-surface-subtle: rgba(247, 241, 252, 0.78);
@@ -211,7 +228,24 @@
     radial-gradient(50rem 36rem at 94% 6%, rgba(190, 120, 178, 0.14) 0%, rgba(22, 17, 36, 0) 56%),
     radial-gradient(46rem 34rem at 84% 96%, rgba(227, 197, 130, 0.10) 0%, rgba(22, 17, 36, 0) 58%),
     #161124;
-  --bg-sidebar: rgba(27, 20, 44, 0.88);
+  --bg-sidebar: linear-gradient(180deg, #2d153d 0%, #1e0e2a 100%);
+  --sidebar-fg: #f8f2fc;
+  --sidebar-fg-muted: rgba(218, 206, 236, 0.72);
+  --sidebar-fg-group: #e3c582;
+  --sidebar-border: rgba(227, 197, 130, 0.22);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-active-bg: linear-gradient(135deg, #f3e8ff 0%, #ede4f8 56%, #f5e6c4 100%);
+  --sidebar-active-fg: #2b143b;
+  --sidebar-tag-bg: rgba(255, 255, 255, 0.10);
+  --sidebar-tag-fg: rgba(235, 224, 248, 0.85);
+
+  /* Boutique Planner Textures & Velvet Gradient (Dark Mode) */
+  --velvet-card-bg: linear-gradient(135deg, #4d1e54 0%, #6d3186 46%, #a65c85 82%, #cba061 100%);
+  --polka-base: rgba(46, 30, 68, 0.92);
+  --polka-dot-1: rgba(181, 146, 248, 0.28);
+  --polka-dot-2: rgba(227, 197, 130, 0.32);
+  --gingham-stripe-a: rgba(181, 146, 248, 0.09);
+  --gingham-stripe-b: rgba(233, 166, 192, 0.08);
   --bg-surface: rgba(36, 26, 56, 0.82);
   --bg-surface-solid: #241a38;
   --bg-surface-subtle: rgba(45, 33, 70, 0.72);

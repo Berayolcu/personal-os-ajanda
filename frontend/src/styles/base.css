@@ -262,6 +262,33 @@ button:disabled {
   letter-spacing: var(--tracking-display);
 }
 
+.font-script {
+  font-family: var(--font-script);
+  letter-spacing: 0.01em;
+}
+
+.script-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-script);
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--purple-600);
+  margin-bottom: 2px;
+}
+
+[data-theme="dark"] .script-eyebrow {
+  color: var(--gold-300);
+}
+
+.script-eyebrow__spark {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--accent-gold);
+}
+
 .font-serif {
   font-family: var(--font-serif);
 }
@@ -337,6 +364,70 @@ button:disabled {
     transparent 82%
   );
   animation: shimmer 4.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Boutique Planner Pure-CSS Textures: Polka Dot, Soft Gingham & Velvet Card
+   ========================================================================== */
+
+/* Pastel Lila & Şampanya Altın Puantiye Çerçeve Deseni */
+.pattern-polka-lilac {
+  background-color: var(--polka-base);
+  background-image:
+    radial-gradient(var(--polka-dot-1) 2.2px, transparent 2.4px),
+    radial-gradient(var(--polka-dot-2) 1.9px, transparent 2.1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+/* Çok Yumuşak, Şeffaf Pastel Ekose / Pötikare Deseni */
+.pattern-gingham-soft {
+  background-color: var(--bg-glass);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--gingham-stripe-a) 0 18px,
+      transparent 18px 36px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      var(--gingham-stripe-b) 0 18px,
+      transparent 18px 36px
+    ),
+    var(--glass-corner-glow);
+}
+
+/* Tok Kadife Mürdüm-Mor → Sıcak Gül-Altın Gradyan Kart */
+.card-velvet-gradient {
+  background: var(--velvet-card-bg) !important;
+  border: 1px solid rgba(243, 227, 184, 0.52) !important;
+  color: #fdf9ff !important;
+  box-shadow:
+    0 16px 36px rgba(91, 35, 88, 0.28),
+    0 4px 14px rgba(201, 162, 91, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+}
+
+.card-velvet-gradient .dash-kpi-card__value,
+.card-velvet-gradient .dash-kpi-card__note {
+  color: #ffffff !important;
+}
+
+.card-velvet-gradient .dash-kpi-card__target {
+  color: rgba(253, 245, 255, 0.84) !important;
+}
+
+.card-velvet-gradient .badge-lilac {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(243, 227, 184, 0.45);
+}
+
+.card-velvet-gradient .dash-kpi-card__icon {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #f7e7bf !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  box-shadow: 0 6px 16px rgba(45, 16, 56, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
 }
 
 /* Hover'da yumuşak yukarı kalkma + lila-altın ışıltı geçişi */

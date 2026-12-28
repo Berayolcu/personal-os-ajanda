@@ -17,9 +17,54 @@ import { type ViewCleanup } from '@/core/router';
 import {
   actions,
   formatTurkishDate,
+  getTodayIsoDate,
+  shiftIsoDate,
   store,
   type AppState,
 } from '@/core/store';
+
+const WEEKDAY_SHORT_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] as const;
+const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+
+interface WeekStripDay {
+  iso: string;
+  dayShort: string;
+  dayNumber: number;
+  dayKey: (typeof WEEKDAY_KEYS)[number];
+  isToday: boolean;
+  isSelected: boolean;
+}
+
+function getWeekStripDays(anchorIso: string): WeekStripDay[] {
+  const parts = anchorIso.split('-').map(Number);
+  const anchor = new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+  const jsDay = anchor.getDay(); // 0=Sun..6=Sat
+  const offsetToMonday = jsDay === 0 ? -6 : 1 - jsDay;
+  const mondayIso = shiftIsoDate(anchorIso, offsetToMonday);
+  const todayIso = getTodayIsoDate();
+
+  return Array.from({ length: 7 }, (_, idx) => {
+    const iso = shiftIsoDate(mondayIso, idx);
+    const dParts = iso.split('-').map(Number);
+    return {
+      iso,
+      dayShort: WEEKDAY_SHORT_TR[idx]!,
+      dayNumber: dParts[2] || 1,
+      dayKey: WEEKDAY_KEYS[idx]!,
+      isToday: iso === todayIso,
+      isSelected: iso === anchorIso,
+    };
+  });
+}
+
+function formatWeekRangeTr(startIso: string, endIso: string): string {
+  const fmt = (iso: string): string => {
+    const p = iso.split('-').map(Number);
+    const d = new Date(p[0] || 2026, (p[1] || 1) - 1, p[2] || 1);
+    return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }).format(d);
+  };
+  return `${fmt(startIso)} – ${fmt(endIso)}`;
+}
 
 function getTurkishGreeting(): string {
   const hour = new Date().getHours();
@@ -287,16 +332,16 @@ function renderFocusSparkBarsSvg(
       <svg class="kpi-bars-svg" viewBox="0 0 180 50" fill="none">
         <defs>
           <linearGradient id="kpi-focus-bar-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="var(--gold-400)" />
-            <stop offset="48%" stop-color="var(--purple-600)" />
-            <stop offset="100%" stop-color="var(--purple-500)" />
+            <stop offset="0%" stop-color="#FFF5D6" />
+            <stop offset="52%" stop-color="#F3E3B8" />
+            <stop offset="100%" stop-color="#E5C8F8" />
           </linearGradient>
         </defs>
-        <line x1="2" y1="46" x2="178" y2="46" stroke="var(--border-silver-soft)" stroke-width="1" stroke-linecap="round" />
+        <line x1="2" y1="46" x2="178" y2="46" stroke="rgba(255,255,255,0.32)" stroke-width="1" stroke-linecap="round" />
         ${rectsHtml}
         ${
           hasAny
-            ? `<path class="hero-twinkle" d="M${starX} ${starY - 4.2} L${starX + 1.3} ${starY - 1.3} L${starX + 4.2} ${starY} L${starX + 1.3} ${starY + 1.3} L${starX} ${starY + 4.2} L${starX - 1.3} ${starY + 1.3} L${starX - 4.2} ${starY} L${starX - 1.3} ${starY - 1.3} Z" fill="var(--accent-gold)" />`
+            ? `<path class="hero-twinkle" d="M${starX} ${starY - 4.2} L${starX + 1.3} ${starY - 1.3} L${starX + 4.2} ${starY} L${starX + 1.3} ${starY + 1.3} L${starX} ${starY + 4.2} L${starX - 1.3} ${starY + 1.3} L${starX - 4.2} ${starY} L${starX - 1.3} ${starY - 1.3} Z" fill="#FFF5D6" />`
             : ''
         }
       </svg>
@@ -466,12 +511,15 @@ interface PastelKpiOptions {
   visualHtml: string;
   visualPlacement: 'side' | 'below';
   footnote: string;
+  extraClass?: string;
   actionButton?: HTMLElement;
 }
 
 function createPastelKpiCard(options: PastelKpiOptions): HTMLElement {
   const card = document.createElement('article');
-  card.className = `card surface-glass dash-kpi-card dash-kpi-card--${options.tone} glow-hover`;
+  card.className = `card surface-glass dash-kpi-card dash-kpi-card--${options.tone}${
+    options.extraClass ? ` ${options.extraClass}` : ''
+  } glow-hover`;
 
   const bodyHtml =
     options.visualPlacement === 'side'
@@ -602,6 +650,9 @@ export function renderDashboardView(
         `
         : '';
 
+    const heroFrame = document.createElement('div');
+    heroFrame.className = 'dash-hero-frame pattern-polka-lilac border-gold-soft';
+
     const heroCard = document.createElement('section');
     heroCard.className = 'card surface-glass border-gold-soft dash-hero';
     const dailyMotto = getDailyMotto(state.selectedDate);
@@ -621,6 +672,10 @@ export function renderDashboardView(
                 ? '<span class="badge-rose">🌿 Esneme Modu Aktif</span>'
                 : ''
             }
+          </div>
+          <div class="script-eyebrow">
+            <span>yavaşça ve güzelce</span>
+            <span class="script-eyebrow__spark" aria-hidden="true">✦</span>
           </div>
           <h2 class="dash-hero__title font-display">
             <span>${escapeHtml(greeting)}</span>
@@ -653,7 +708,61 @@ export function renderDashboardView(
       </div>
       ${heroPhaseHtml}
     `;
-    container.appendChild(heroCard);
+    heroFrame.appendChild(heroCard);
+    container.appendChild(heroFrame);
+
+    // 1.5. Haftalık Büyük Gün Şeridi (Tok Mürdüm/Mor Boutique Planner Ribbon)
+    const weekDays = getWeekStripDays(state.selectedDate);
+    const workoutDayKeys = new Set(state.preferences?.workout_days ?? ['wed', 'fri', 'sun']);
+    const weekStrip = document.createElement('section');
+    weekStrip.className = 'dash-weekly-strip border-gold-soft';
+    weekStrip.setAttribute('aria-label', 'Haftalık gün şeridi');
+    weekStrip.innerHTML = `
+      <div class="dash-weekly-strip__head">
+        <div>
+          <span class="dash-weekly-strip__script font-script">bu haftanın ritmi ✦</span>
+          <h3 class="dash-weekly-strip__title font-display">Haftalık Ajanda Şeridi</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="dash-weekly-strip__range tabular-nums">${escapeHtml(
+            formatWeekRangeTr(weekDays[0]!.iso, weekDays[6]!.iso)
+          )}</span>
+          <button type="button" class="dash-weekly-strip__link" data-dash-nav="/agenda">
+            Ajandayı Aç →
+          </button>
+        </div>
+      </div>
+      <div class="dash-weekly-strip__grid">
+        ${weekDays
+          .map((d) => {
+            const isWorkoutDay = workoutDayKeys.has(d.dayKey);
+            return `
+              <button
+                type="button"
+                class="week-day-pill${d.isToday ? ' week-day-pill--today' : ''}${
+                  d.isSelected && !d.isToday ? ' week-day-pill--selected' : ''
+                }"
+                data-week-day-iso="${escapeHtml(d.iso)}"
+                title="${escapeHtml(formatTurkishDate(d.iso, true))} — Günlük Ajandayı aç"
+              >
+                <span class="week-day-pill__short">${escapeHtml(d.dayShort)}</span>
+                <span class="week-day-pill__num font-display tabular-nums">${d.dayNumber}</span>
+                <span class="week-day-pill__tag">
+                  ${
+                    d.isToday
+                      ? '✦ Bugün'
+                      : isWorkoutDay
+                        ? '• Spor'
+                        : '·'
+                  }
+                </span>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+    container.appendChild(weekStrip);
 
     // 2. Boş Başlangıç Rehberi / Offline veya Akıllı Esneme Modu Cam Şeridi (Modül 19)
     if (isFreshEmptyState) {
@@ -819,6 +928,7 @@ export function renderDashboardView(
         icon: 'clock',
         visualHtml: renderFocusSparkBarsSvg(studyMinutes, targetStudyMinutes, weeklyStudyMinutes),
         visualPlacement: 'below',
+        extraClass: 'card-velvet-gradient',
         footnote: `Haftalık toplam: ${weeklyStudyMinutes} dk`,
       })
     );
@@ -839,6 +949,7 @@ export function renderDashboardView(
         icon: 'book',
         visualHtml: renderExamMiniRingSvg(nextExam?.course_progress ?? 0, Boolean(nextExam)),
         visualPlacement: 'side',
+        extraClass: 'pattern-gingham-soft',
         footnote: nextExam
           ? `${nextExam.course_name} · %${nextExam.course_progress} hazır`
           : 'Yaklaşan sınav planlanmadı',
@@ -855,6 +966,7 @@ export function renderDashboardView(
         icon: 'droplet',
         visualHtml: renderWaterWaveRingSvg(waterPct),
         visualPlacement: 'side',
+        extraClass: 'pattern-gingham-soft',
         footnote: workoutLabel,
         actionButton: addWaterBtn,
       })
@@ -870,6 +982,7 @@ export function renderDashboardView(
         icon: 'repeat',
         visualHtml: renderHabitStarsSvg(habitsCompleted, habitsTotal),
         visualPlacement: 'below',
+        extraClass: 'pattern-gingham-soft',
         footnote: `Görevler: ${metrics?.tasks_completed ?? 0}/${metrics?.tasks_total ?? 0} tamam`,
       })
     );
@@ -1304,6 +1417,14 @@ export function renderDashboardView(
   const handleClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement | null;
     if (!target) return;
+
+    const weekDayBtn = target.closest<HTMLElement>('[data-week-day-iso]');
+    if (weekDayBtn?.dataset.weekDayIso) {
+      const iso = weekDayBtn.dataset.weekDayIso;
+      void actions.setSelectedDate(iso);
+      onNavigate('/agenda');
+      return;
+    }
 
     const navEl = target.closest<HTMLElement>('[data-dash-nav]');
     if (navEl?.dataset.dashNav) {

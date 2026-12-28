@@ -347,6 +347,10 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
             <span class="badge-lilac">Modül 6 · Zaman Bloklama</span>
             <span class="badge-gold tabular-nums">${completed}/${total} tamamlandı (%${pct})</span>
           </div>
+          <div class="script-eyebrow">
+            <span>bugünü sevgiyle kur</span>
+            <span class="script-eyebrow__spark" aria-hidden="true">✦</span>
+          </div>
           <h2 class="page-header__title font-display agenda-header__title">
             <span>Günlük Ajanda</span>
             <span class="agenda-title-spark" aria-hidden="true">✦</span>

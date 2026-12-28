@@ -139,8 +139,12 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
           <span class="badge-lilac">Modül 16 · Kişisel Defter & Yazı Alanı</span>
           <span class="badge-gold tabular-nums">✦ ${entries.length} kayıt</span>
         </div>
+        <div class="script-eyebrow">
+          <span>sadece senin için</span>
+          <span class="script-eyebrow__spark" aria-hidden="true">✦</span>
+        </div>
         <h2 class="page-header__title font-display diary-header__title">
-          <span>Hızlı Günlük & Beyin Boşaltma</span>
+          <span>Günlük & Yansıma</span>
           <span class="diary-title-spark" aria-hidden="true">✦</span>
         </h2>
         <p class="page-header__subtitle">

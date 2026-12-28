@@ -252,6 +252,10 @@ export function renderPhasesView(container: HTMLElement): ViewCleanup {
           <span class="badge-lilac">Modül 5 · Makro Planlayıcı</span>
           <span class="badge-gold tabular-nums">${phases.length} Dönem</span>
         </div>
+        <div class="script-eyebrow">
+          <span>kendi ritminde</span>
+          <span class="script-eyebrow__spark" aria-hidden="true">✦</span>
+        </div>
         <h2 class="page-header__title font-display phase-header__title">
           <span>Faz & Dönem Yönetimi</span>
           <span class="phase-title-spark" aria-hidden="true">✦</span>
