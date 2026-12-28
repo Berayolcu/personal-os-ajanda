@@ -1,7 +1,7 @@
 /**
  * Modül 8: Pomodoro & Odak Sayacı
- * SVG dairesel ilerleme halkası, 50/10 · 25/5 · 15/3 ön ayarları,
- * ders/görev bağlama, Web Audio API yumuşak zil sesi ve otomatik oturum kaydı.
+ * Lila · Mor · Altın · Gümüş çalışma odası: mor→altın gradyanlı SVG halka,
+ * 50/10 · 25/5 · 15/3 pill ön ayarları, Web Audio API zil sesi ve odak geçmişi.
  */
 
 import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -51,7 +51,7 @@ const FOCUS_PRESETS: readonly FocusPreset[] = [
   },
 ];
 
-const RING_RADIUS = 108;
+const RING_RADIUS = 110;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function formatMmSs(totalSeconds: number): string {
@@ -149,11 +149,13 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
     const circleEl = container.querySelector<SVGCircleElement>('[data-focus-circle]');
     const subEl = container.querySelector<HTMLElement>('[data-focus-sub]');
     const modeEl = container.querySelector<HTMLElement>('[data-focus-mode]');
+    const ringWrap = container.querySelector<HTMLElement>('[data-focus-ring-wrap]');
 
     const formatted = formatMmSs(remainingSeconds);
     if (timeEl) timeEl.textContent = formatted;
     if (modeEl) {
-      modeEl.textContent = mode === 'focus' ? 'Odak Oturumu' : 'Kısa Mola';
+      modeEl.textContent = mode === 'focus' ? '✦ Odak Oturumu' : '🌿 Kısa Mola';
+      modeEl.className = `focus-ring__mode ${mode === 'focus' ? 'badge-lilac' : 'badge-gold'}`;
     }
     if (subEl) {
       const elapsedMins = Math.floor((totalSeconds - remainingSeconds) / 60);
@@ -168,11 +170,14 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
       circleEl.style.strokeDashoffset = String(offset);
       circleEl.classList.toggle('focus-ring__progress--break', mode === 'break');
     }
+    if (ringWrap) {
+      ringWrap.classList.toggle('focus-ring-wrap--running', isRunning);
+    }
 
     if (isRunning) {
-      document.title = `${formatted} · ${mode === 'focus' ? 'Odak' : 'Mola'} · Personal OS`;
+      document.title = `${formatted} · ${mode === 'focus' ? 'Odak' : 'Mola'} · ResetOS`;
     } else {
-      document.title = 'Odak Sayacı · Personal OS';
+      document.title = 'Odak Sayacı · ResetOS';
     }
   };
 
@@ -288,17 +293,20 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 8 · Derin Çalışma & Pomodoro</span>
-          <span class="badge badge--indigo tabular-nums">Bugün ${dailyMinutes} dk / ${targetMinutes} dk (%${dailyPct})</span>
-          <span class="badge badge--neutral tabular-nums">Son 7 gün: ${(weeklyMinutes / 60).toFixed(1)} saat</span>
+          <span class="badge-lilac">Modül 8 · Derin Çalışma & Pomodoro</span>
+          <span class="badge-gold tabular-nums">Bugün ${dailyMinutes} dk / ${targetMinutes} dk (%${dailyPct})</span>
+          <span class="badge-silver tabular-nums">Son 7 gün: ${(weeklyMinutes / 60).toFixed(1)} saat</span>
         </div>
-        <h2 class="page-header__title">Pomodoro & Odak Sayacı</h2>
+        <h2 class="page-header__title font-display focus-header__title">
+          <span>Pomodoro & Odak Sayacı</span>
+          <span class="focus-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Tek bir ders veya göreve bağlan, dikkat dağıtıcıları kapat ve biten her bloğu otomatik olarak veritabanına kaydet.
+          Tek bir ders veya göreve bağlan, dikkat dağıtıcıları kapat ve biten her bloğu sakin bir zil sesiyle otomatik kaydet.
         </p>
       </div>
       <div class="page-header__actions">
-        <button type="button" class="btn btn-secondary btn-sm" data-focus-action="test-sound" title="Zil sesini dinle">
+        <button type="button" class="btn btn-secondary btn-sm focus-pill-btn" data-focus-action="test-sound" title="Zil sesini dinle">
           ${iconSvg('volume-2', 14)}
           <span>Zil Sesi Test</span>
         </button>
@@ -316,7 +324,7 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
     const elapsedWholeMinutes = Math.floor(elapsedSeconds / 60);
 
     const chamberCard = document.createElement('section');
-    chamberCard.className = 'card focus-chamber';
+    chamberCard.className = 'card surface-glass border-gold-soft focus-chamber';
     chamberCard.innerHTML = `
       <div class="preset-bar" role="tablist" aria-label="Odak ön ayarları">
         ${FOCUS_PRESETS.map(
@@ -327,28 +335,42 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
             data-preset="${p.id}"
           >
             <strong class="tabular-nums">${p.label}</strong>
-            <span style="margin-left:5px;color:var(--text-muted);">${p.subtitle}</span>
+            <span class="preset-btn__sub">${p.subtitle}</span>
           </button>
         `
         ).join('')}
       </div>
 
-      <div class="focus-ring-wrap">
-        <svg class="focus-ring__svg" width="248" height="248" viewBox="0 0 248 248" aria-hidden="true">
-          <circle class="focus-ring__track" cx="124" cy="124" r="${RING_RADIUS}" />
+      <div class="focus-ring-wrap${isRunning ? ' focus-ring-wrap--running' : ''}" data-focus-ring-wrap>
+        <svg class="focus-ring__svg" width="260" height="260" viewBox="0 0 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="focus-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--purple-500)" />
+              <stop offset="56%" stop-color="var(--purple-600)" />
+              <stop offset="100%" stop-color="var(--gold-400)" />
+            </linearGradient>
+            <linearGradient id="focus-break-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--cat-nutrition)" />
+              <stop offset="100%" stop-color="var(--gold-400)" />
+            </linearGradient>
+          </defs>
+          <circle class="focus-ring__inner-ornament" cx="130" cy="130" r="97" />
+          <circle class="focus-ring__track" cx="130" cy="130" r="${RING_RADIUS}" />
           <circle
             data-focus-circle
             class="focus-ring__progress${mode === 'break' ? ' focus-ring__progress--break' : ''}"
-            cx="124"
-            cy="124"
+            cx="130"
+            cy="130"
             r="${RING_RADIUS}"
             stroke-dasharray="${RING_CIRCUMFERENCE}"
             stroke-dashoffset="${strokeOffset}"
           />
         </svg>
         <div class="focus-ring__center">
-          <span class="focus-ring__mode" data-focus-mode>${mode === 'focus' ? 'Odak Oturumu' : 'Kısa Mola'}</span>
-          <span class="focus-ring__time tabular-nums" data-focus-time>${formatMmSs(remainingSeconds)}</span>
+          <span class="focus-ring__mode ${mode === 'focus' ? 'badge-lilac' : 'badge-gold'}" data-focus-mode>
+            ${mode === 'focus' ? '✦ Odak Oturumu' : '🌿 Kısa Mola'}
+          </span>
+          <span class="focus-ring__time font-display tabular-nums" data-focus-time>${formatMmSs(remainingSeconds)}</span>
           <span class="focus-ring__sub tabular-nums" data-focus-sub>
             ${
               mode === 'focus'
@@ -362,32 +384,34 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
       <div class="focus-controls">
         ${
           isRunning
-            ? `<button type="button" class="btn btn-primary" style="min-width:136px;height:40px;" data-focus-action="pause">
+            ? `<button type="button" class="btn btn-primary focus-cta-btn glow-hover" data-focus-action="pause">
                  ${iconSvg('pause', 15)}
                  <span>Duraklat</span>
                </button>`
-            : `<button type="button" class="btn btn-primary" style="min-width:136px;height:40px;" data-focus-action="start">
+            : `<button type="button" class="btn btn-primary focus-cta-btn glow-hover" data-focus-action="start">
                  ${iconSvg('play', 15)}
                  <span>${elapsedSeconds > 0 ? 'Devam Et' : 'Başlat'}</span>
                </button>`
         }
-        <button type="button" class="btn btn-secondary" style="height:40px;" data-focus-action="reset">
+        <button type="button" class="btn btn-secondary focus-pill-btn" data-focus-action="reset">
           ${iconSvg('rotate-ccw', 14)}
           <span>Sıfırla</span>
         </button>
-        <button type="button" class="btn btn-ghost" style="height:40px;" data-focus-action="skip">
+        <button type="button" class="btn btn-secondary focus-pill-btn" data-focus-action="skip">
           ${iconSvg('skip-forward', 14)}
           <span>${mode === 'focus' ? 'Molaya Geç' : 'Odağa Geç'}</span>
         </button>
         ${
           mode === 'focus' && elapsedWholeMinutes >= 1
-            ? `<button type="button" class="btn btn-secondary btn-sm" data-focus-action="complete-early">
+            ? `<button type="button" class="btn btn-secondary btn-sm focus-pill-btn" data-focus-action="complete-early">
                  ${iconSvg('check', 13)}
                  <span>${elapsedWholeMinutes} dk Kaydet</span>
                </button>`
             : ''
         }
       </div>
+
+      <div class="sparkle-divider" style="margin:2px 0;" aria-hidden="true"></div>
 
       <div class="focus-bind-grid">
         <div class="field-group">
@@ -452,8 +476,8 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
                 <div class="mini-bar-col">
                   <span class="mini-bar-col__val tabular-nums">${point.minutes > 0 ? point.minutes : ''}</span>
                   <div
-                    class="mini-bar-col__bar"
-                    style="height:${heightPct}%;opacity:${point.minutes > 0 ? (isSelected ? '1' : '0.68') : '0.18'};"
+                    class="mini-bar-col__bar${isSelected ? ' mini-bar-col__bar--active' : ''}"
+                    style="height:${heightPct}%;opacity:${point.minutes > 0 ? (isSelected ? '1' : '0.72') : '0.2'};"
                     title="${escapeHtml(point.date)}: ${point.minutes} dk"
                   ></div>
                   <span class="mini-bar-col__day">${escapeHtml(point.day_short)}</span>
@@ -469,9 +493,10 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
     const courseDistHtml =
       byCourse.length > 0
         ? `
-        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">
-            Ders Bazlı Haftalık Dağılım
+        <div class="sparkle-divider" style="margin:16px 0 12px;" aria-hidden="true"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="acad-section-label" style="margin-bottom:2px;">
+            <span>Ders Bazlı Haftalık Dağılım</span>
           </div>
           ${byCourse
             .map((item) => {
@@ -479,12 +504,12 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
                 weeklyMinutes > 0 ? Math.round((item.total_minutes / weeklyMinutes) * 100) : 0;
               return `
                 <div>
-                  <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:4px;">
+                  <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:5px;">
                     <span><strong class="font-mono">${escapeHtml(item.course_code)}</strong> · ${escapeHtml(item.course_name)}</span>
                     <span class="tabular-nums" style="color:var(--text-secondary);">${item.total_minutes} dk (%${share})</span>
                   </div>
-                  <div class="progress-track">
-                    <div class="progress-fill" style="width:${share}%;background:var(--accent-${escapeHtml(item.color_token)});"></div>
+                  <div class="acad-progress-track">
+                    <div class="acad-progress-fill" style="width:${share}%;"></div>
                   </div>
                 </div>
               `;
@@ -495,12 +520,12 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
         : `<p style="font-size:var(--text-xs);color:var(--text-muted);margin-top:12px;">Son 7 günde ders bazlı kayıt oluştuğunda dağılım burada görünür.</p>`;
 
     statsBody.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <span style="font-size:var(--text-xs);color:var(--text-secondary);">Günlük hedef ilerlemesi</span>
-        <strong class="tabular-nums" style="font-size:var(--text-sm);">${dailyMinutes} / ${targetMinutes} dk</strong>
+        <span class="badge-gold tabular-nums">${dailyMinutes} / ${targetMinutes} dk</span>
       </div>
-      <div class="progress-track" style="margin-bottom:14px;">
-        <div class="progress-fill" style="width:${dailyPct}%;background:var(--accent-indigo);"></div>
+      <div class="acad-progress-track" style="margin-bottom:14px;">
+        <div class="acad-progress-fill" style="width:${dailyPct}%;"></div>
       </div>
       ${trendBarsHtml}
       ${courseDistHtml}
@@ -526,27 +551,27 @@ export function renderFocusView(container: HTMLElement): ViewCleanup {
       );
     } else {
       historyBody.innerHTML = `
-        <div class="checklist">
+        <div class="focus-history-list">
           ${todaySessions
             .map(
-              (s) => `
-            <div class="check-row">
-              <span style="color:var(--accent-indigo);margin-top:2px;">${iconSvg('clock', 15)}</span>
+              (s, idx) => `
+            ${idx > 0 ? '<div class="sparkle-divider focus-history-divider" aria-hidden="true"></div>' : ''}
+            <div class="focus-history-row">
+              <span class="focus-history-icon" aria-hidden="true">${iconSvg('clock', 14)}</span>
               <div class="check-row__content">
                 <div class="check-row__title">
                   ${escapeHtml(s.topic || s.course_name || 'Derin Odak Oturumu')}
                 </div>
                 <div class="check-row__meta">
-                  <span class="badge badge--indigo tabular-nums">${s.duration_minutes} dk</span>
-                  ${s.course_code ? `<span class="badge badge--neutral font-mono">${escapeHtml(s.course_code)}</span>` : ''}
-                  ${s.task_title ? `<span>Görev: ${escapeHtml(s.task_title)}</span>` : ''}
-                  <span class="tabular-nums">${escapeHtml(formatClockTime(s.ended_at ?? s.started_at))}</span>
+                  <span class="badge-gold tabular-nums">${s.duration_minutes} dk</span>
+                  ${s.course_code ? `<span class="badge-lilac font-mono">${escapeHtml(s.course_code)}</span>` : ''}
+                  ${s.task_title ? `<span class="badge-silver">Görev: ${escapeHtml(s.task_title)}</span>` : ''}
+                  <span class="tabular-nums" style="color:var(--text-muted);">${escapeHtml(formatClockTime(s.ended_at ?? s.started_at))}</span>
                 </div>
               </div>
               <button
                 type="button"
-                class="btn-icon"
-                style="width:26px;height:26px;"
+                class="btn-icon agenda-action-btn"
                 data-delete-session="${s.id}"
                 title="Oturumu sil"
               >

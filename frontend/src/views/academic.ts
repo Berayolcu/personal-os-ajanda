@@ -1,7 +1,7 @@
 /**
  * Modül 7: Akademik & Büt Takip Modülü
- * Üstte yaklaşan Büt Sınavları Geri Sayım Şeridi, altta ders bazlı akordeon kartlar,
- * konu durumları, "Çıkmış soru çözüldü" rozeti/toggle'ı ve hızlı yeni konu ekleme satırı.
+ * Lila · Mor · Altın · Gümüş çalışma alanı estetiğiyle yaklaşan Büt Geri Sayım şeridi,
+ * cam ders kartları, konu şeritleri, çıkmış soru hap rozeti ve cam modallar.
  */
 
 import { createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -31,6 +31,14 @@ const EXAM_TYPE_LABELS: Record<ExamType, string> = {
   final: 'Final',
   quiz: 'Quiz',
   project: 'Proje',
+};
+
+const COURSE_BADGE_MAP: Record<string, string> = {
+  indigo: 'badge--indigo',
+  sage: 'badge-lilac',
+  terracotta: 'badge-rose',
+  olive: 'badge--olive',
+  plum: 'badge--plum',
 };
 
 function formatExamDateTr(iso: string): string {
@@ -84,14 +92,14 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
     if (activeModal === 'course') {
       const c = editingCourse;
       modalBackdrop.innerHTML = `
-        <div class="modal">
+        <div class="modal surface-glass border-gold-soft">
           <div class="modal__header">
-            <div class="modal__title">
-              ${iconSvg('book', 16)}
+            <div class="modal__title font-display">
+              <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
               <span>${c ? 'Dersi Düzenle' : 'Yeni Ders / Büt Ekle'}</span>
             </div>
-            <button type="button" class="btn-icon" data-acad-modal-close="true" aria-label="Kapat">
-              ${iconSvg('x', 17)}
+            <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-acad-modal-close="true" aria-label="Kapat">
+              ${iconSvg('x', 16)}
             </button>
           </div>
           <form class="course-modal-form">
@@ -122,10 +130,10 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
                 <div class="field-group">
                   <label class="field-label" for="cm-color">Renk</label>
                   <select id="cm-color" name="color_token" class="select">
-                    <option value="indigo"${(c?.color_token ?? 'indigo') === 'indigo' ? ' selected' : ''}>İndigo</option>
-                    <option value="sage"${c?.color_token === 'sage' ? ' selected' : ''}>Adaçayı</option>
-                    <option value="terracotta"${c?.color_token === 'terracotta' ? ' selected' : ''}>Toprak</option>
-                    <option value="olive"${c?.color_token === 'olive' ? ' selected' : ''}>Zeytin</option>
+                    <option value="indigo"${(c?.color_token ?? 'indigo') === 'indigo' ? ' selected' : ''}>Lavanta Mor</option>
+                    <option value="sage"${c?.color_token === 'sage' ? ' selected' : ''}>Lila</option>
+                    <option value="terracotta"${c?.color_token === 'terracotta' ? ' selected' : ''}>Pudra Gül</option>
+                    <option value="olive"${c?.color_token === 'olive' ? ' selected' : ''}>İnci Nane</option>
                     <option value="plum"${c?.color_token === 'plum' ? ' selected' : ''}>Mürdüm</option>
                   </select>
                 </div>
@@ -142,8 +150,8 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
             <div class="modal__footer">
               <span class="field-label">Ders ilerlemesi eklenen konulara göre otomatik hesaplanır.</span>
               <div style="display:flex;gap:8px;">
-                <button type="button" class="btn btn-ghost btn-sm" data-acad-modal-close="true">Vazgeç</button>
-                <button type="submit" class="btn btn-primary btn-sm" ${isSavingModal ? 'disabled' : ''}>
+                <button type="button" class="btn btn-ghost btn-sm acad-pill-btn" data-acad-modal-close="true">Vazgeç</button>
+                <button type="submit" class="btn btn-primary btn-sm acad-cta-btn glow-hover" ${isSavingModal ? 'disabled' : ''}>
                   ${isSavingModal ? 'Kaydediliyor...' : c ? 'Güncelle' : 'Dersi Kaydet'}
                 </button>
               </div>
@@ -157,14 +165,14 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
     // Exam modal
     const ex = editingExam;
     modalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('calendar', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>${ex ? 'Sınavı Düzenle' : 'Yeni Sınav / Büt Ekle'}</span>
           </div>
-          <button type="button" class="btn-icon" data-acad-modal-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-acad-modal-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
         <form class="exam-modal-form">
@@ -211,8 +219,8 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
           <div class="modal__footer">
             <span class="field-label">Geri sayım üst şeritte otomatik güncellenir.</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-acad-modal-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm" ${isSavingModal ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm acad-pill-btn" data-acad-modal-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm acad-cta-btn glow-hover" ${isSavingModal ? 'disabled' : ''}>
                 ${isSavingModal ? 'Kaydediliyor...' : ex ? 'Güncelle' : 'Sınav Ekle'}
               </button>
             </div>
@@ -240,21 +248,24 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 7 · Akademik & Büt Merkezi</span>
-          <span class="badge badge--indigo tabular-nums">${doneTopics}/${totalTopics} konu tamam</span>
-          <span class="badge badge--sage tabular-nums">${pastPaperCount} çıkmış soru çözüldü</span>
+          <span class="badge-lilac">Modül 7 · Akademik & Büt Merkezi</span>
+          <span class="badge-gold tabular-nums">${doneTopics}/${totalTopics} konu tamam</span>
+          <span class="badge-rose tabular-nums">✦ ${pastPaperCount} çıkmış soru çözüldü</span>
         </div>
-        <h2 class="page-header__title">Akademik & Büt Takibi</h2>
+        <h2 class="page-header__title font-display acad-header__title">
+          <span>Akademik & Büt Takibi</span>
+          <span class="acad-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Bütünleme sınav geri sayımlarını, ders bazlı konu hakimiyetini ve çıkmış soru çözüm durumunu tek ekranda netleştir.
+          Bütünleme sınav geri sayımlarını, ders bazlı konu hakimiyetini ve çıkmış soru çözüm durumunu sakin ve net bir çalışma alanında takip et.
         </p>
       </div>
       <div class="page-header__actions">
-        <button type="button" class="btn btn-secondary" data-acad-action="new-exam" ${courses.length === 0 ? 'disabled' : ''}>
+        <button type="button" class="btn btn-secondary acad-pill-btn" data-acad-action="new-exam" ${courses.length === 0 ? 'disabled' : ''}>
           ${iconSvg('calendar', 14)}
           <span>Sınav Ekle</span>
         </button>
-        <button type="button" class="btn btn-primary" data-acad-action="new-course">
+        <button type="button" class="btn btn-primary acad-cta-btn glow-hover" data-acad-action="new-course">
           ${iconSvg('plus', 15)}
           <span>Ders Ekle</span>
         </button>
@@ -264,8 +275,10 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
 
     if (isLoading && courses.length === 0) {
       const loading = document.createElement('div');
-      loading.className = 'card';
-      loading.appendChild(createEmptyState('Akademik veriler yükleniyor...', 'Ders ve sınav kayıtları getiriliyor.'));
+      loading.className = 'card surface-glass';
+      loading.appendChild(
+        createEmptyState('Akademik veriler yükleniyor...', 'Ders ve sınav kayıtları getiriliyor.')
+      );
       container.appendChild(loading);
       return;
     }
@@ -277,13 +290,14 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
 
     if (upcomingExams.length > 0) {
       countdownSection.innerHTML = `
-        <div style="font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:10px;">
-          Yaklaşan Sınavlar & Büt Geri Sayım Şeridi
+        <div class="acad-section-label">
+          <span>✦ Yaklaşan Sınavlar & Büt Geri Sayım Şeridi</span>
         </div>
         <div class="exam-countdown-grid">
           ${upcomingExams
             .map((exam) => {
               const isUrgent = exam.days_remaining <= 5;
+              const codeBadge = COURSE_BADGE_MAP[exam.course_color_token] ?? 'badge-lilac';
               const daysLabel =
                 exam.days_remaining > 0
                   ? `${exam.days_remaining}`
@@ -292,41 +306,41 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
                     : `${Math.abs(exam.days_remaining)}g geçti`;
               const unitLabel = exam.days_remaining > 0 ? 'gün kaldı' : '';
               return `
-                <article class="card exam-countdown-card">
+                <article class="card surface-glass border-gold-soft exam-countdown-card glow-hover">
                   <div class="exam-countdown-card__top">
-                    <div>
-                      <span class="badge badge--${escapeHtml(exam.course_color_token)} font-mono">${escapeHtml(exam.course_code)}</span>
-                      <span class="badge badge--neutral" style="margin-left:4px;">${EXAM_TYPE_LABELS[exam.exam_type]}</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      <span class="${codeBadge} font-mono">${escapeHtml(exam.course_code)}</span>
+                      <span class="badge-silver">${EXAM_TYPE_LABELS[exam.exam_type]}</span>
                     </div>
-                    <div style="display:flex;gap:2px;">
-                      <button type="button" class="btn-icon" style="width:26px;height:26px;" data-edit-exam="${exam.id}" title="Düzenle">
+                    <div style="display:flex;gap:3px;">
+                      <button type="button" class="btn-icon agenda-action-btn" data-edit-exam="${exam.id}" title="Düzenle">
                         ${iconSvg('edit', 13)}
                       </button>
-                      <button type="button" class="btn-icon" style="width:26px;height:26px;" data-delete-exam="${exam.id}" title="Sil">
+                      <button type="button" class="btn-icon agenda-action-btn" data-delete-exam="${exam.id}" title="Sil">
                         ${iconSvg('trash', 13)}
                       </button>
                     </div>
                   </div>
 
-                  <div style="display:flex;align-items:baseline;gap:8px;">
-                    <span class="exam-countdown-days tabular-nums${isUrgent ? ' exam-countdown-days--urgent' : ''}">${daysLabel}</span>
-                    ${unitLabel ? `<span style="font-size:var(--text-xs);color:var(--text-muted);">${unitLabel}</span>` : ''}
+                  <div class="exam-countdown-hero">
+                    <span class="exam-countdown-days font-display tabular-nums${isUrgent ? ' exam-countdown-days--urgent' : ''}">${daysLabel}</span>
+                    ${unitLabel ? `<span class="exam-countdown-unit">${unitLabel}</span>` : ''}
                   </div>
 
                   <div>
-                    <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">${escapeHtml(exam.title)}</div>
-                    <div class="tabular-nums" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+                    <div class="exam-countdown-title">${escapeHtml(exam.title)}</div>
+                    <div class="tabular-nums exam-countdown-date">
                       ${escapeHtml(formatExamDateTr(exam.exam_date))}${exam.location ? ` · ${escapeHtml(exam.location)}` : ''}
                     </div>
                   </div>
 
                   <div>
-                    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-bottom:4px;" class="tabular-nums">
+                    <div class="exam-countdown-prog-meta tabular-nums">
                       <span>Ders hazırlık</span>
-                      <span>%${exam.course_progress}</span>
+                      <span class="badge-gold">%${exam.course_progress}</span>
                     </div>
-                    <div class="progress-track">
-                      <div class="progress-fill" style="width:${exam.course_progress}%;background:var(--accent-indigo);"></div>
+                    <div class="acad-progress-track">
+                      <div class="acad-progress-fill" style="width:${exam.course_progress}%;"></div>
                     </div>
                   </div>
                 </article>
@@ -341,10 +355,10 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
     // 2. Ders Bazlı Akordeon Kartları
     if (courses.length === 0) {
       const emptyCard = document.createElement('div');
-      emptyCard.className = 'card';
+      emptyCard.className = 'card surface-glass border-gold-soft';
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn btn-primary btn-sm';
+      btn.className = 'btn btn-primary btn-sm acad-cta-btn glow-hover';
       btn.dataset.acadAction = 'new-course';
       btn.textContent = '+ İlk Dersini Ekle';
       emptyCard.appendChild(
@@ -364,18 +378,16 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
       .map((course) => {
         const isExpanded = expandedCourseIds.has(course.id);
         const solvedCount = course.topics.filter((t) => t.solved_past_paper).length;
+        const codeBadge = COURSE_BADGE_MAP[course.color_token] ?? 'badge-lilac';
+
         const topicsHtml =
           course.topics.length > 0
             ? course.topics
                 .map(
                   (topic) => `
-                <div class="topic-row">
+                <div class="topic-row${topic.status === 'done' ? ' topic-row--done' : ''}">
                   <div class="topic-row__main">
-                    <div class="topic-row__title" style="${
-                      topic.status === 'done'
-                        ? 'text-decoration:line-through;color:var(--text-muted);'
-                        : ''
-                    }">
+                    <div class="topic-row__title">
                       ${escapeHtml(topic.title)}
                     </div>
                     <div class="topic-row__note">
@@ -403,18 +415,17 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
 
                     <button
                       type="button"
-                      class="past-paper-btn${topic.solved_past_paper ? ' past-paper-btn--solved' : ''}"
+                      class="past-paper-btn ${topic.solved_past_paper ? 'badge-gold past-paper-btn--solved' : 'badge-lilac'}"
                       data-toggle-past-paper="${topic.id}"
                       title="Çıkmış soru çözüm durumunu değiştir"
                     >
                       ${iconSvg('file-check', 13)}
-                      <span>${topic.solved_past_paper ? 'Çıkmış çözüldü' : 'Çıkmış çözülmedi'}</span>
+                      <span>${topic.solved_past_paper ? '✦ Çıkmış çözüldü' : 'Çıkmış çözülmedi'}</span>
                     </button>
 
                     <button
                       type="button"
-                      class="btn-icon"
-                      style="width:26px;height:26px;"
+                      class="btn-icon agenda-action-btn"
                       data-edit-topic-note="${topic.id}"
                       title="Konu notunu düzenle"
                     >
@@ -423,8 +434,7 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
 
                     <button
                       type="button"
-                      class="btn-icon"
-                      style="width:26px;height:26px;"
+                      class="btn-icon agenda-action-btn"
                       data-delete-topic="${topic.id}"
                       title="Konuyu sil"
                     >
@@ -435,39 +445,40 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
               `
                 )
                 .join('')
-            : `<p style="font-size:var(--text-xs);color:var(--text-muted);">Bu ders için henüz konu eklenmedi. Aşağıdaki satırdan hemen ekleyebilirsin.</p>`;
+            : `<p class="milestone-empty-note">Bu ders için henüz konu eklenmedi. Aşağıdaki satırdan hemen ekleyebilirsin.</p>`;
 
         return `
-          <article class="card">
+          <article class="card surface-glass course-card glow-hover">
+            <div class="course-card__ribbon" aria-hidden="true"></div>
             <div class="course-card__summary" data-toggle-course="${course.id}">
               <div class="course-card__left">
-                <span class="badge badge--${escapeHtml(course.color_token)} font-mono">${escapeHtml(course.code)}</span>
+                <span class="${codeBadge} font-mono">${escapeHtml(course.code)}</span>
                 <div style="min-width:0;">
-                  <div style="font-size:var(--text-base);font-weight:600;color:var(--text-primary);">
+                  <div class="course-card__title font-display">
                     ${escapeHtml(course.name)}
                   </div>
-                  <div style="font-size:11.5px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:8px;">
-                    <span>${course.is_resit ? 'Bütünleme' : escapeHtml(course.term)}</span>
-                    <span>Hedef: ${escapeHtml(course.target_grade)}</span>
+                  <div class="course-card__meta">
+                    <span class="badge-silver">${course.is_resit ? 'Bütünleme' : escapeHtml(course.term)}</span>
+                    <span class="badge-gold">Hedef: ${escapeHtml(course.target_grade)}</span>
                     <span class="tabular-nums">${course.topics.length} konu · ${solvedCount} çıkmış</span>
                   </div>
                 </div>
               </div>
 
               <div class="course-card__progress">
-                <div class="progress-track" style="flex:1;">
-                  <div class="progress-fill" style="width:${course.current_progress}%;background:var(--accent-${escapeHtml(course.color_token)});"></div>
+                <div class="acad-progress-track" style="flex:1;">
+                  <div class="acad-progress-fill" style="width:${course.current_progress}%;"></div>
                 </div>
-                <span class="tabular-nums" style="font-size:var(--text-xs);font-weight:600;min-width:36px;text-align:right;">
+                <span class="badge-lilac tabular-nums" style="min-width:46px;justify-content:center;">
                   %${course.current_progress}
                 </span>
-                <button type="button" class="btn-icon" style="width:28px;height:28px;" data-edit-course="${course.id}" title="Dersi düzenle">
+                <button type="button" class="btn-icon agenda-action-btn" data-edit-course="${course.id}" title="Dersi düzenle">
                   ${iconSvg('edit', 14)}
                 </button>
-                <button type="button" class="btn-icon" style="width:28px;height:28px;" data-delete-course="${course.id}" title="Dersi sil">
+                <button type="button" class="btn-icon agenda-action-btn" data-delete-course="${course.id}" title="Dersi sil">
                   ${iconSvg('trash', 14)}
                 </button>
-                <span style="color:var(--text-muted);transform:rotate(${isExpanded ? '180deg' : '0deg'});transition:transform 0.2s;">
+                <span class="course-card__chevron" style="transform:rotate(${isExpanded ? '180deg' : '0deg'});">
                   ${iconSvg('chevron-down', 16)}
                 </span>
               </div>
@@ -479,17 +490,18 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
               <div class="course-card__panel">
                 ${
                   course.notes
-                    ? `<div style="font-size:var(--text-xs);color:var(--text-secondary);padding:8px 12px;border-radius:var(--radius-sm);background:var(--bg-surface-subtle);">${escapeHtml(course.notes)}</div>`
+                    ? `<div class="course-card__note-box">${escapeHtml(course.notes)}</div>`
                     : ''
                 }
+                <div class="sparkle-divider" style="margin:2px 0 6px;" aria-hidden="true"></div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   ${topicsHtml}
                 </div>
-                <form class="inline-add-form" data-add-topic-form="${course.id}">
+                <form class="inline-add-form acad-inline-form" data-add-topic-form="${course.id}">
                   <input
                     type="text"
                     name="title"
-                    class="input"
+                    class="input acad-inline-input"
                     placeholder="Yeni konu başlığı ekle (Enter ile kaydet)..."
                     autocomplete="off"
                     required
@@ -497,12 +509,12 @@ export function renderAcademicView(container: HTMLElement): ViewCleanup {
                   <input
                     type="text"
                     name="notes"
-                    class="input"
-                    style="max-width:260px;"
+                    class="input acad-inline-input"
+                    style="max-width:250px;"
                     placeholder="Kısa not (opsiyonel)"
                     autocomplete="off"
                   />
-                  <button type="submit" class="btn btn-secondary btn-sm">Konu Ekle</button>
+                  <button type="submit" class="btn btn-secondary btn-sm acad-pill-btn">Konu Ekle</button>
                 </form>
               </div>
             `
