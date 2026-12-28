@@ -6,18 +6,23 @@
   display: flex;
   min-height: 100vh;
   width: 100%;
-  background: var(--bg-app);
+  background: transparent;
 }
 
 /* --------------------------------------------------------------------------
-   Sidebar
+   Sidebar — Lila-Cam & Gümüş-Altın Dijital Ajanda Kenar Çubuğu
    -------------------------------------------------------------------------- */
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--sidebar-width);
   background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  border: none;
+  border-right: 1px solid var(--border-silver-soft);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  box-shadow: var(--shadow-sm), inset -1px 0 0 var(--inner-sheen);
   display: flex;
   flex-direction: column;
   z-index: var(--z-sidebar);
@@ -42,20 +47,22 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
 }
 
 .brand__mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--accent-primary);
-  color: var(--text-inverse);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-lilac);
+  color: var(--gold-300);
+  border: 1px solid var(--border-gold-soft);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .brand__text {
@@ -66,22 +73,33 @@
 }
 
 .brand__title {
-  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 1.12rem;
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--tracking-display);
   color: var(--text-primary);
+}
+
+.brand__sparkle {
+  color: var(--accent-gold);
+  font-size: 0.78rem;
+  line-height: 1;
 }
 
 .brand__subtitle {
   font-size: 11px;
   color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .app-shell--collapsed .brand__text,
 .app-shell--collapsed .nav-group__label,
 .app-shell--collapsed .nav-item__label,
 .app-shell--collapsed .nav-item__tag,
-.app-shell--collapsed .sidebar__footer-meta {
+.app-shell--collapsed .sidebar__footer-meta,
+.app-shell--collapsed .sidebar__divider {
   display: none;
 }
 
@@ -96,48 +114,65 @@
   padding: var(--space-3) var(--space-3) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
+}
+
+.sidebar__divider {
+  margin: 6px 10px 4px;
+  opacity: 0.72;
 }
 
 .nav-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .nav-group__label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: var(--weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  padding: var(--space-1) var(--space-2) 6px;
+  letter-spacing: 0.1em;
+  color: var(--silver-500);
+  padding: var(--space-1) 11px 5px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 8px 11px;
   border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
   transition: background-color var(--duration-fast) var(--ease-snappy),
-    color var(--duration-fast) var(--ease-snappy);
+    border-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    transform var(--duration-fast) var(--ease-float);
   position: relative;
 }
 
 .nav-item:hover {
   background: var(--bg-surface-hover);
   color: var(--text-primary);
+  transform: translateX(2px);
 }
 
 .nav-item--active {
-  background: var(--bg-surface);
+  background: var(--accent-primary-soft);
   color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
-  border: 1px solid var(--border-subtle);
+  border-color: var(--border-gold-soft);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.10),
+    0 0 0 1px rgba(223, 196, 142, 0.28);
+  transform: translate(3px, -1px);
+}
+
+.nav-item--active:hover {
+  background: var(--accent-primary-soft);
+  transform: translate(3px, -1px);
 }
 
 .nav-item--active .nav-item__icon {
@@ -149,6 +184,10 @@
   padding: 9px 0;
 }
 
+.app-shell--collapsed .nav-item--active {
+  transform: none;
+}
+
 .nav-item__icon {
   width: 18px;
   height: 18px;
@@ -156,6 +195,7 @@
   color: var(--text-muted);
   display: grid;
   place-items: center;
+  transition: color var(--duration-fast) var(--ease-snappy);
 }
 
 .nav-item__label {
@@ -167,17 +207,17 @@
 }
 
 .nav-item__tag {
-  font-size: 10.5px;
+  font-size: 10px;
   font-family: var(--font-mono);
-  color: var(--text-muted);
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--bg-surface-hover);
+  color: var(--silver-600);
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--silver-soft);
 }
 
 .nav-item--active .nav-item__tag {
-  background: var(--accent-primary-soft);
-  color: var(--accent-primary);
+  background: var(--gold-soft);
+  color: var(--gold-600);
 }
 
 .sidebar__footer {
@@ -192,7 +232,7 @@
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: var(--text-xs);
   color: var(--text-secondary);
 }
@@ -201,17 +241,18 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: var(--silver-500);
 }
 
 .status-pill--online .status-pill__dot {
-  background: var(--status-success);
-  box-shadow: 0 0 0 3px var(--status-success-soft);
+  background: var(--cat-nutrition);
+  box-shadow: 0 0 0 3px var(--cat-nutrition-soft),
+    0 0 10px rgba(123, 181, 157, 0.58);
 }
 
 .status-pill--offline .status-pill__dot {
-  background: var(--status-warning);
-  box-shadow: 0 0 0 3px var(--status-warning-soft);
+  background: var(--accent-gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
 .sidebar-backdrop {
@@ -219,12 +260,13 @@
   position: fixed;
   inset: 0;
   background: var(--bg-backdrop);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: calc(var(--z-sidebar) - 1);
 }
 
 /* --------------------------------------------------------------------------
-   Main Column & Topbar
+   Main Column & Topbar — Buzlu Cam & Altın-Lila Şerit
    -------------------------------------------------------------------------- */
 .app-main {
   flex: 1;
@@ -245,9 +287,10 @@
   height: var(--topbar-height);
   z-index: var(--z-topbar);
   background: var(--bg-topbar);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(var(--blur-topbar));
+  -webkit-backdrop-filter: blur(var(--blur-topbar));
+  border-bottom: 1px solid var(--border-silver-soft);
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.04);
   padding: 0 var(--space-6);
   display: flex;
   align-items: center;
@@ -275,25 +318,64 @@
 }
 
 .topbar__title {
-  font-size: var(--text-base);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .topbar__module-code {
-  font-size: 11px;
+  font-size: 10.5px;
   font-family: var(--font-mono);
-  color: var(--text-muted);
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface-subtle);
+  padding: 2px 8px;
 }
 
-/* Phase Selector Pill */
+.topbar-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-silver-soft);
+  box-shadow: var(--shadow-xs);
+  color: var(--text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    transform var(--duration-fast) var(--ease-float);
+}
+
+.topbar-icon-btn:hover {
+  background: var(--bg-glass-hover);
+  border-color: var(--border-gold-soft);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.topbar-today-btn {
+  border-radius: var(--radius-pill);
+  height: 34px;
+}
+
+.btn-quick-add {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--purple-500) 0%, var(--purple-600) 76%, var(--gold-500) 130%);
+  border: 1px solid rgba(243, 227, 184, 0.42);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.24);
+}
+
+.btn-quick-add:hover:not(:disabled) {
+  box-shadow: var(--shadow-glow);
+}
+
+/* Phase Selector Pill — Altın-Lila Parıltılı Hap */
 .phase-dropdown {
   position: relative;
 }
@@ -302,51 +384,66 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 32px;
-  padding: 0 11px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  border: 1px solid var(--border-gold-soft);
+  background: linear-gradient(
+    135deg,
+    var(--lilac-100) 0%,
+    var(--gold-soft) 100%
+  );
   color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 4px 14px rgba(201, 162, 91, 0.12),
+    inset 0 1px 0 var(--inner-sheen);
   transition: border-color var(--duration-fast) var(--ease-snappy),
-    background-color var(--duration-fast) var(--ease-snappy);
+    box-shadow var(--duration-base) var(--ease-calm),
+    transform var(--duration-fast) var(--ease-float);
 }
 
 .phase-pill:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-surface-hover);
+  border-color: var(--accent-gold);
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-1px);
+}
+
+.phase-pill__spark {
+  font-size: 11px;
+  line-height: 1;
 }
 
 .phase-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
-  width: 268px;
+  width: 280px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-gold-soft);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  padding: 6px;
+  padding: 8px;
   z-index: var(--z-dropdown);
   display: none;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .phase-menu--open {
   display: flex;
+  animation: modal-pop var(--duration-fast) var(--ease-calm);
 }
 
 .phase-menu__header {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: var(--weight-semibold);
-  color: var(--text-muted);
+  color: var(--silver-600);
   padding: 6px 10px 4px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 
 .phase-menu__item {
@@ -354,9 +451,11 @@
   align-items: flex-start;
   gap: 10px;
   text-align: left;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) var(--ease-snappy);
+  border: 1px solid transparent;
+  transition: background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy);
 }
 
 .phase-menu__item:hover {
@@ -365,6 +464,7 @@
 
 .phase-menu__item--active {
   background: var(--accent-primary-soft);
+  border-color: var(--border-gold-soft);
 }
 
 .phase-menu__name {
@@ -378,43 +478,50 @@
   color: var(--text-muted);
 }
 
-/* Date Switcher */
+/* Date Switcher — Gümüş Kenarlıklı Yuvarlatılmış Hap */
 .date-nav {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 0 3px;
+  height: 36px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-silver-soft);
+  border-radius: var(--radius-pill);
+  padding: 0 4px;
   box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast) var(--ease-snappy);
+}
+
+.date-nav:hover {
+  border-color: var(--border-gold-soft);
 }
 
 .date-nav__btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   color: var(--text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy);
 }
 
 .date-nav__btn:hover {
   background: var(--bg-surface-hover);
-  color: var(--text-primary);
+  color: var(--accent-primary);
 }
 
 .date-nav__label {
   position: relative;
-  padding: 0 8px;
+  padding: 0 10px;
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  border-radius: 6px;
+  height: 28px;
+  border-radius: var(--radius-pill);
 }
 
 .date-nav__label:hover {
@@ -502,19 +609,23 @@
 }
 
 /* --------------------------------------------------------------------------
-   Cards & Widgets
+   Cards & Widgets — İnci / Kadife Cam Yüzey & Gümüş-Lila Çerçeve
    -------------------------------------------------------------------------- */
 .card {
-  background: var(--bg-surface);
+  background: var(--bg-glass);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-  transition: border-color var(--duration-fast) var(--ease-snappy),
-    box-shadow var(--duration-base) var(--ease-calm);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--inner-sheen);
+  transition: border-color var(--duration-base) var(--ease-calm),
+    box-shadow var(--duration-base) var(--ease-calm),
+    transform var(--duration-base) var(--ease-float);
 }
 
 .card:hover {
   border-color: var(--border-default);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
 }
 
 .card--subtle {
@@ -882,19 +993,19 @@
 }
 
 /* --------------------------------------------------------------------------
-   Quick Add Modal (Ctrl+K / Cmd+K)
+   Quick Add Modal (Ctrl+K / Cmd+K) — Lila-Cam & Altın Çerçeveli Modal
    -------------------------------------------------------------------------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   background: var(--bg-backdrop);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: var(--z-backdrop);
   display: none;
   align-items: flex-start;
   justify-content: center;
-  padding: 10vh var(--space-4) var(--space-6);
+  padding: 9vh var(--space-4) var(--space-6);
   overflow-y: auto;
 }
 
@@ -905,11 +1016,13 @@
 
 .modal {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-gold-soft);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 var(--inner-sheen);
   overflow: hidden;
   animation: modal-pop var(--duration-base) var(--ease-calm);
 }
@@ -918,35 +1031,52 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .modal__title {
-  font-size: var(--text-base);
+  font-size: 1.15rem;
   font-weight: var(--weight-semibold);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  color: var(--text-primary);
+}
+
+.modal__title-spark {
+  color: var(--accent-gold);
+  display: grid;
+  place-items: center;
+}
+
+.modal__tabs-wrap {
+  padding: var(--space-3) var(--space-6) 0;
 }
 
 .modal__tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  padding: var(--space-3) var(--space-5) 0;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .modal__tab {
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+  flex: 1 1 auto;
+  padding: 7px 11px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
   background: transparent;
   border: 1px solid transparent;
   transition: background-color var(--duration-fast) var(--ease-snappy),
-    color var(--duration-fast) var(--ease-snappy);
+    color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-fast) var(--ease-calm);
 }
 
 .modal__tab:hover {
@@ -957,11 +1087,29 @@
 .modal__tab--active {
   background: var(--accent-primary-soft);
   color: var(--accent-primary);
-  border-color: var(--accent-sage-border);
+  border-color: var(--border-gold-soft);
+  box-shadow: 0 3px 10px rgba(139, 92, 246, 0.12);
+}
+
+.quick-water-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-water-chip {
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-fast) var(--ease-calm);
+}
+
+.quick-water-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-xs);
 }
 
 .modal__body {
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  padding: var(--space-4) var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -981,7 +1129,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-5);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-surface-subtle);
 }
@@ -996,7 +1145,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Toast Notifications
+   Toast Notifications — Sağ Kenar Altın/Lila/Gül Vurgulu Cam Bildirim
    -------------------------------------------------------------------------- */
 .toast-container {
   position: fixed;
@@ -1005,8 +1154,8 @@
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  max-width: 360px;
+  gap: 10px;
+  max-width: 375px;
   width: calc(100vw - 40px);
   pointer-events: none;
 }
@@ -1014,32 +1163,68 @@
 .toast {
   pointer-events: auto;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+  border-radius: var(--radius-lg);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
   font-size: var(--text-sm);
   color: var(--text-primary);
-  animation: toast-in var(--duration-base) var(--ease-calm);
+  animation: toast-in var(--duration-base) var(--ease-float);
+}
+
+.toast__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.toast__close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .toast--success {
-  border-left: 3px solid var(--status-success);
+  border-right: 4px solid var(--cat-nutrition);
+}
+
+.toast--success .toast__dot {
+  background: var(--cat-nutrition);
+  box-shadow: 0 0 0 3px var(--cat-nutrition-soft);
 }
 
 .toast--warning {
-  border-left: 3px solid var(--status-warning);
+  border-right: 4px solid var(--accent-gold);
+}
+
+.toast--warning .toast__dot {
+  background: var(--accent-gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
 .toast--error {
-  border-left: 3px solid var(--status-danger);
+  border-right: 4px solid var(--rose-500);
+}
+
+.toast--error .toast__dot {
+  background: var(--status-danger);
+  box-shadow: 0 0 0 3px var(--status-danger-soft);
 }
 
 .toast--info {
-  border-left: 3px solid var(--accent-primary);
+  border-right: 4px solid var(--accent-primary);
+}
+
+.toast--info .toast__dot {
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
 }
 
 .toast__body {
@@ -1110,11 +1295,11 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateX(20px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -1177,7 +1362,7 @@
   }
 
   .modal__tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: var(--radius-lg);
   }
 }
 
@@ -1208,9 +1393,15 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--accent-primary);
-  opacity: 0.7;
+  background: var(--silver-400);
+  opacity: 0.72;
   flex-shrink: 0;
+}
+
+.nav-item--active .nav-item__live {
+  background: var(--accent-gold);
+  box-shadow: 0 0 6px rgba(201, 162, 91, 0.55);
+  opacity: 1;
 }
 
 .app-shell--collapsed .nav-item__live {
@@ -2542,10 +2733,10 @@
 
 .insight-bell-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 15px;
-  height: 15px;
+  top: -2px;
+  right: -2px;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--accent-terracotta);
@@ -2555,27 +2746,29 @@
   display: grid;
   place-items: center;
   line-height: 1;
+  box-shadow: 0 0 0 2px var(--bg-surface-solid);
 }
 
 .insights-popover {
-  width: 332px;
-  padding: 10px;
+  width: 344px;
+  padding: 12px;
 }
 
 .insight-item {
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
   background: var(--bg-surface-subtle);
-  border-left: 3px solid var(--accent-sage);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-primary);
 }
 
 .insight-item--attention {
-  border-left-color: var(--accent-terracotta);
-  background: var(--accent-terracotta-soft);
+  border-left-color: var(--rose-500);
+  background: var(--rose-soft);
 }
 
 .insight-item--gentle {
-  border-left-color: var(--accent-indigo);
+  border-left-color: var(--accent-gold);
 }
 
 .insight-item__title {

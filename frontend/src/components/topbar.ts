@@ -117,29 +117,29 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
       <div class="topbar__left">
         <button
           type="button"
-          class="btn-icon topbar__mobile-toggle"
+          class="btn-icon topbar-icon-btn topbar__mobile-toggle"
           data-action="toggle-mobile-menu"
           aria-label="Menüyü aç"
         >
-          ${iconSvg('menu', 18)}
+          ${iconSvg('menu', 17)}
         </button>
 
         <button
           type="button"
-          class="btn-icon topbar__desktop-collapse"
+          class="btn-icon topbar-icon-btn topbar__desktop-collapse"
           data-action="toggle-sidebar"
           title="${state.sidebarCollapsed ? 'Kenar çubuğunu genişlet' : 'Kenar çubuğunu daralt'}"
           aria-label="Kenar çubuğunu daralt"
         >
-          ${iconSvg('panel-left', 17)}
+          ${iconSvg('panel-left', 16)}
         </button>
 
         <div class="topbar__title-group">
-          <h1 class="topbar__title">${escapeHtml(routeMeta.title)}</h1>
-          <span class="topbar__module-code">${routeMeta.code}</span>
+          <h1 class="topbar__title font-display">${escapeHtml(routeMeta.title)}</h1>
+          <span class="topbar__module-code badge-silver">${routeMeta.code}</span>
           ${
             state.flexMode
-              ? `<button type="button" class="badge badge--sage" data-action="toggle-flex-mode" title="Esneme Modu aktif — kapatmak için tıkla">🌿 Esneme Modu</button>`
+              ? `<button type="button" class="badge-lilac" data-action="toggle-flex-mode" title="Esneme Modu aktif — kapatmak için tıkla">🌿 Esneme Modu</button>`
               : ''
           }
         </div>
@@ -149,17 +149,17 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
         <div class="phase-dropdown">
           <button
             type="button"
-            class="phase-pill"
+            class="phase-pill${activePhase ? ' phase-pill--active' : ''}"
             data-action="toggle-phase-menu"
             aria-expanded="${phaseMenuOpen ? 'true' : 'false'}"
             title="Aktif Yaşam Fazını Değiştir"
           >
-            <span class="dot" style="color:${phaseColor};"></span>
+            <span class="phase-pill__spark" style="color:${activePhase ? phaseColor : 'var(--accent-gold)'};" aria-hidden="true">✦</span>
             <span>${escapeHtml(phaseLabel)}</span>
             ${iconSvg('chevron-down', 13)}
           </button>
 
-          <div class="phase-menu${phaseMenuOpen ? ' phase-menu--open' : ''}" role="menu">
+          <div class="phase-menu surface-glass border-gold-soft${phaseMenuOpen ? ' phase-menu--open' : ''}" role="menu">
             <div class="phase-menu__header">Aktif Dönem / Faz</div>
             ${phaseItemsHtml}
           </div>
@@ -185,20 +185,20 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
 
         ${
           !isToday
-            ? `<button type="button" class="btn btn-ghost btn-sm date-nav__today-hide" data-action="jump-today">Bugün</button>`
+            ? `<button type="button" class="btn btn-secondary btn-sm topbar-today-btn date-nav__today-hide" data-action="jump-today">Bugün</button>`
             : ''
         }
 
         <div class="phase-dropdown">
           <button
             type="button"
-            class="btn-icon insight-bell-btn"
+            class="btn-icon topbar-icon-btn insight-bell-btn"
             data-action="toggle-insights-menu"
             aria-expanded="${insightsMenuOpen ? 'true' : 'false'}"
             title="Akıllı Öneriler & Esneme Modu (M19)"
             aria-label="Akıllı öneriler"
           >
-            ${iconSvg('bell', 17)}
+            ${iconSvg('bell', 16)}
             ${
               attentionCount > 0
                 ? `<span class="insight-bell-badge tabular-nums">${attentionCount}</span>`
@@ -206,13 +206,13 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
             }
           </button>
 
-          <div class="phase-menu insights-popover${insightsMenuOpen ? ' phase-menu--open' : ''}" role="dialog" aria-label="Akıllı öneriler">
+          <div class="phase-menu insights-popover surface-glass border-gold-soft${insightsMenuOpen ? ' phase-menu--open' : ''}" role="dialog" aria-label="Akıllı öneriler">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px 8px;border-bottom:1px solid var(--border-subtle);margin-bottom:6px;">
               <span class="phase-menu__header" style="padding:0;">Akıllı Öneriler (M19)</span>
               <button
                 type="button"
                 class="btn ${state.flexMode ? 'btn-primary' : 'btn-secondary'} btn-sm"
-                style="height:26px;font-size:11px;"
+                style="height:26px;font-size:11px;border-radius:var(--radius-pill);"
                 data-action="toggle-flex-mode"
               >
                 ${state.flexMode ? 'Esneme: Açık' : 'Esneme Modu'}
@@ -226,8 +226,7 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
 
         <button
           type="button"
-          class="btn btn-primary btn-sm"
-          style="height:32px;padding:0 11px;"
+          class="btn btn-primary btn-sm btn-quick-add glow-hover"
           data-action="open-quick-add"
           title="Hızlı Görev veya Kayıt Ekle (${shortcutLabel})"
         >
@@ -238,12 +237,12 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
 
         <button
           type="button"
-          class="btn-icon"
+          class="btn-icon topbar-icon-btn"
           data-action="toggle-theme"
           title="${state.theme === 'dark' ? 'Aydınlık temaya geç' : 'Karanlık temaya geç'}"
           aria-label="Tema değiştir"
         >
-          ${iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 17)}
+          ${iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 16)}
         </button>
       </div>
     `;

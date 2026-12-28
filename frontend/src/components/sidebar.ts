@@ -22,7 +22,7 @@ export interface SidebarHandle {
 
 export function createSidebar(onNavigate: (path: string) => void): SidebarHandle {
   const aside = document.createElement('aside');
-  aside.className = 'sidebar';
+  aside.className = 'sidebar surface-glass';
   aside.setAttribute('aria-label', 'Ana navigasyon');
 
   const backdrop = document.createElement('div');
@@ -33,7 +33,7 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
     // 4 çekirdek (M01–M04) + 15 görünüm modülü + 1 global akıllı bildirim/esneme modülü (M19) = 20/20
     const activeCount = 5 + MODULE_ROUTES.filter((m) => m.status === 'active').length;
 
-    const groupsHtml = SECTION_ORDER.map((section) => {
+    const groupsHtml = SECTION_ORDER.map((section, idx) => {
       const items = MODULE_ROUTES.filter((m) => m.section === section);
       const linksHtml = items
         .map((item) => {
@@ -55,7 +55,13 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
         })
         .join('');
 
+      const dividerHtml =
+        idx > 0
+          ? '<div class="sparkle-divider sidebar__divider" aria-hidden="true"></div>'
+          : '';
+
       return `
+        ${dividerHtml}
         <div class="nav-group">
           <div class="nav-group__label">${escapeHtml(section)}</div>
           ${linksHtml}
@@ -79,10 +85,13 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
     aside.innerHTML = `
       <div class="sidebar__header">
         <a href="#/dashboard" class="brand" data-route="/dashboard">
-          <span class="brand__mark">${iconSvg('compass', 17)}</span>
+          <span class="brand__mark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
           <span class="brand__text">
-            <span class="brand__title">Personal OS</span>
-            <span class="brand__subtitle">v1.0 · 20/20 Modül Aktif</span>
+            <span class="brand__title font-display">
+              <span>ResetOS</span>
+              <span class="brand__sparkle" aria-hidden="true">✦</span>
+            </span>
+            <span class="brand__subtitle">Kişisel Yaşam Ajandası</span>
           </span>
         </a>
       </div>
@@ -96,7 +105,7 @@ export function createSidebar(onNavigate: (path: string) => void): SidebarHandle
           <span class="status-pill__dot"></span>
           <span class="sidebar__footer-meta">${statusText}</span>
         </div>
-        <span class="sidebar__footer-meta nav-item__tag tabular-nums" style="background:var(--accent-sage-soft);color:var(--accent-sage);">${activeCount}/20</span>
+        <span class="sidebar__footer-meta badge-gold tabular-nums">${activeCount}/20</span>
       </div>
     `;
   };

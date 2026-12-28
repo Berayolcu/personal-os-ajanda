@@ -16,7 +16,7 @@ import {
 } from '@/core/api';
 import { actions, store } from '@/core/store';
 
-type QuickAddTab = 'task' | 'study' | 'wellness' | 'journal';
+type QuickAddTab = 'task' | 'study' | 'water' | 'workout' | 'journal';
 
 export interface QuickAddHandle {
   element: HTMLElement;
@@ -31,7 +31,6 @@ export function createQuickAddModal(): QuickAddHandle {
   backdrop.setAttribute('aria-label', 'Hızlı Kayıt Ekle');
 
   let activeTab: QuickAddTab = 'task';
-  let wellnessMode: 'water' | 'workout' = 'water';
   let isSubmitting = false;
 
   const renderFormFields = (): string => {
@@ -139,57 +138,73 @@ export function createQuickAddModal(): QuickAddHandle {
       `;
     }
 
-    if (activeTab === 'wellness') {
+    if (activeTab === 'water') {
       return `
+        <input type="hidden" name="title" value="Su tüketimi" />
+        <div class="field-group">
+          <label class="field-label" for="qa-water">Eklenecek Su Miktarı (ml)</label>
+          <input
+            id="qa-water"
+            name="water_delta_ml"
+            class="input tabular-nums"
+            type="number"
+            min="50"
+            max="3000"
+            step="50"
+            value="500"
+            required
+          />
+        </div>
+        <div class="quick-water-presets" aria-label="Hızlı miktar seçimi">
+          <button type="button" class="badge-lilac quick-water-chip" data-water-preset="250">+250 ml · 1 Bardak</button>
+          <button type="button" class="badge-lilac quick-water-chip" data-water-preset="500">+500 ml · 1 Şişe</button>
+          <button type="button" class="badge-gold quick-water-chip" data-water-preset="750">+750 ml · Matara</button>
+        </div>
+      `;
+    }
+
+    if (activeTab === 'workout') {
+      return `
+        <div class="field-group">
+          <label class="field-label" for="qa-title">Antrenman / Hareket Başlığı</label>
+          <input
+            id="qa-title"
+            name="title"
+            class="input"
+            type="text"
+            placeholder="Örn: Akşam yürüyüşü + esneme veya Full Body"
+            required
+            autocomplete="off"
+          />
+        </div>
         <div class="modal__row">
           <div class="field-group">
-            <label class="field-label" for="qa-wellness-mode">Kayıt Türü</label>
-            <select id="qa-wellness-mode" name="wellness_mode" class="select">
-              <option value="water"${wellnessMode === 'water' ? ' selected' : ''}>Su Ekle (Hidrasyon)</option>
-              <option value="workout"${wellnessMode === 'workout' ? ' selected' : ''}>Antrenman / Hareket</option>
+            <label class="field-label" for="qa-workout-type">Antrenman Türü</label>
+            <select id="qa-workout-type" name="workout_type" class="select">
+              <option value="full_body" selected>Full Body (Tüm Vücut)</option>
+              <option value="strength">Kuvvet</option>
+              <option value="metcon">MetCon / Kondisyon</option>
+              <option value="punching_bag">Kum Torbası</option>
+              <option value="cardio">Kardiyo</option>
+              <option value="walk">Yürüyüş</option>
+              <option value="mobility">Mobilite</option>
+              <option value="flexibility">Esneklik</option>
             </select>
           </div>
-          ${
-            wellnessMode === 'water'
-              ? `
-            <div class="field-group">
-              <label class="field-label" for="qa-water">Miktar (ml)</label>
-              <input id="qa-water" name="water_delta_ml" class="input tabular-nums" type="number" min="50" max="2000" step="50" value="500" required />
-            </div>
-          `
-              : `
-            <div class="field-group">
-              <label class="field-label" for="qa-duration">Süre (dk)</label>
-              <input id="qa-duration" name="duration_minutes" class="input tabular-nums" type="number" min="5" max="300" value="35" required />
-            </div>
-          `
-          }
-        </div>
-        ${
-          wellnessMode === 'workout'
-            ? `
-          <div class="modal__row">
-            <div class="field-group">
-              <label class="field-label" for="qa-title">Antrenman Başlığı</label>
-              <input id="qa-title" name="title" class="input" type="text" placeholder="Örn: Akşam yürüyüşü + esneme" required autocomplete="off" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="qa-workout-type">Tür</label>
-              <select id="qa-workout-type" name="workout_type" class="select">
-                <option value="full_body" selected>Full Body (Tüm Vücut)</option>
-                <option value="strength">Kuvvet</option>
-                <option value="metcon">MetCon / Kondisyon</option>
-                <option value="punching_bag">Kum Torbası</option>
-                <option value="cardio">Kardiyo</option>
-                <option value="walk">Yürüyüş</option>
-                <option value="mobility">Mobilite</option>
-                <option value="flexibility">Esneklik</option>
-              </select>
-            </div>
+          <div class="field-group">
+            <label class="field-label" for="qa-duration">Süre (dk)</label>
+            <input
+              id="qa-duration"
+              name="duration_minutes"
+              class="input tabular-nums"
+              type="number"
+              min="5"
+              max="300"
+              value="35"
+              required
+            />
           </div>
-        `
-            : `<input type="hidden" name="title" value="Su tüketimi" />`
-        }
+        </div>
       `;
     }
 
@@ -255,38 +270,41 @@ export function createQuickAddModal(): QuickAddHandle {
     const tabs: Array<{ id: QuickAddTab; label: string }> = [
       { id: 'task', label: 'Görev' },
       { id: 'study', label: 'Çalışma' },
-      { id: 'wellness', label: 'Su / Spor' },
-      { id: 'journal', label: 'Mental Not' },
+      { id: 'water', label: 'Su' },
+      { id: 'workout', label: 'Antrenman' },
+      { id: 'journal', label: 'Ruh Hali/Not' },
     ];
 
     backdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('sparkles', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>Hızlı Kayıt Ekle</span>
           </div>
-          <button type="button" class="btn-icon" data-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
 
-        <div class="modal__tabs" role="tablist">
-          ${tabs
-            .map(
-              (tab) => `
-              <button
-                type="button"
-                role="tab"
-                class="modal__tab${activeTab === tab.id ? ' modal__tab--active' : ''}"
-                aria-selected="${activeTab === tab.id ? 'true' : 'false'}"
-                data-tab="${tab.id}"
-              >
-                ${tab.label}
-              </button>
-            `
-            )
-            .join('')}
+        <div class="modal__tabs-wrap">
+          <div class="modal__tabs" role="tablist">
+            ${tabs
+              .map(
+                (tab) => `
+                <button
+                  type="button"
+                  role="tab"
+                  class="modal__tab${activeTab === tab.id ? ' modal__tab--active' : ''}"
+                  aria-selected="${activeTab === tab.id ? 'true' : 'false'}"
+                  data-tab="${tab.id}"
+                >
+                  ${tab.label}
+                </button>
+              `
+              )
+              .join('')}
+          </div>
         </div>
 
         <form class="quick-add-form">
@@ -296,8 +314,8 @@ export function createQuickAddModal(): QuickAddHandle {
           <div class="modal__footer">
             <span class="field-label">Tarih: <strong class="tabular-nums">${store.getState().selectedDate}</strong> · ESC kapat</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm" ${isSubmitting ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm" style="border-radius:var(--radius-pill);" data-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm glow-hover" style="border-radius:var(--radius-pill);padding:0 18px;" ${isSubmitting ? 'disabled' : ''}>
                 ${isSubmitting ? 'Kaydediliyor...' : 'Kaydet'}
               </button>
             </div>
@@ -328,14 +346,16 @@ export function createQuickAddModal(): QuickAddHandle {
     if (tabBtn?.dataset.tab) {
       activeTab = tabBtn.dataset.tab as QuickAddTab;
       render(true);
+      return;
     }
-  });
 
-  backdrop.addEventListener('change', (event) => {
-    const target = event.target as HTMLSelectElement | null;
-    if (target?.id === 'qa-wellness-mode') {
-      wellnessMode = target.value === 'workout' ? 'workout' : 'water';
-      render(true);
+    const waterPresetBtn = target?.closest<HTMLElement>('[data-water-preset]');
+    if (waterPresetBtn?.dataset.waterPreset) {
+      const input = backdrop.querySelector<HTMLInputElement>('#qa-water');
+      if (input) {
+        input.value = waterPresetBtn.dataset.waterPreset;
+        input.focus();
+      }
     }
   });
 
@@ -348,9 +368,11 @@ export function createQuickAddModal(): QuickAddHandle {
 
     const rawTitle = String(data.get('title') ?? '').trim();
     const rawNotes = String(data.get('notes') ?? '').trim();
+    const apiKind: QuickAddPayload['kind'] =
+      activeTab === 'water' || activeTab === 'workout' ? 'wellness' : activeTab;
 
     const payload: QuickAddPayload = {
-      kind: activeTab,
+      kind: apiKind,
       target_date: selectedDate,
       title: rawTitle || 'Hızlı Kayıt',
       notes: rawNotes || undefined,
@@ -365,14 +387,13 @@ export function createQuickAddModal(): QuickAddHandle {
       payload.duration_minutes = Number(data.get('duration_minutes') ?? 45);
       payload.technique = String(data.get('technique') ?? 'deep_work') as StudyTechnique;
       payload.focus_rating = Number(data.get('focus_rating') ?? 4);
-    } else if (activeTab === 'wellness') {
-      payload.wellness_mode = wellnessMode;
-      if (wellnessMode === 'water') {
-        payload.water_delta_ml = Number(data.get('water_delta_ml') ?? 250);
-      } else {
-        payload.duration_minutes = Number(data.get('duration_minutes') ?? 30);
-        payload.workout_type = String(data.get('workout_type') ?? 'walk') as WorkoutType;
-      }
+    } else if (activeTab === 'water') {
+      payload.wellness_mode = 'water';
+      payload.water_delta_ml = Number(data.get('water_delta_ml') ?? 250);
+    } else if (activeTab === 'workout') {
+      payload.wellness_mode = 'workout';
+      payload.duration_minutes = Number(data.get('duration_minutes') ?? 30);
+      payload.workout_type = String(data.get('workout_type') ?? 'walk') as WorkoutType;
     } else if (activeTab === 'journal') {
       payload.mood_score = Number(data.get('mood_score') ?? 4);
       payload.energy_score = Number(data.get('energy_score') ?? 3);

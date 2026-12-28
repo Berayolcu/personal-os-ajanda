@@ -84,6 +84,10 @@ const ICON_PATHS: Record<string, string> = {
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
   'alert-triangle': '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  'star-sparkle':
+    '<path d="M12 2.5 14.3 9.7 21.5 12 14.3 14.3 12 21.5 9.7 14.3 2.5 12 9.7 9.7 Z"/><circle cx="19" cy="5" r="1.2" fill="currentColor" stroke="none"/>',
+  flower:
+    '<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C12 6.5 9.5 4.2 12 3c2.5 1.2 0 3.5 0 6.8Z"/><path d="M14.2 12c3.3 0 5.6-2.5 6.8 0-1.2 2.5-3.5 0-6.8 0Z"/><path d="M12 14.2c0 3.3 2.5 5.6 0 6.8-2.5-1.2 0-3.5 0-6.8Z"/><path d="M9.8 12c-3.3 0-5.6 2.5-6.8 0 1.2-2.5 3.5 0 6.8 0Z"/>',
 };
 
 export function iconSvg(name: string, size = 16): string {
@@ -103,7 +107,7 @@ export interface CardOptions {
 
 export function createCard(options: CardOptions): HTMLElement {
   const card = document.createElement('section');
-  card.className = `card${options.subtle ? ' card--subtle' : ''}${
+  card.className = `card surface-glass${options.subtle ? ' card--subtle' : ''}${
     options.className ? ` ${options.className}` : ''
   }`;
 
@@ -176,7 +180,7 @@ export function createKpiCard(options: KpiCardOptions): HTMLElement {
   const clamped = Math.max(0, Math.min(100, Math.round(options.progressPercent)));
 
   const card = document.createElement('article');
-  card.className = 'card kpi-card';
+  card.className = 'card surface-glass kpi-card glow-hover';
 
   const top = document.createElement('div');
   top.className = 'kpi-card__top';
@@ -273,14 +277,15 @@ class ToastManager {
   ): void {
     const container = this.ensureContainer();
     const item = document.createElement('div');
-    item.className = `toast toast--${kind}`;
+    item.className = `toast surface-glass toast--${kind}`;
     item.innerHTML = `
+      <span class="toast__dot" aria-hidden="true"></span>
       <div class="toast__body">
         <div class="toast__title">${escapeHtml(title)}</div>
         ${description ? `<div class="toast__desc">${escapeHtml(description)}</div>` : ''}
       </div>
-      <button type="button" class="btn-icon" style="width:24px;height:24px;" aria-label="Kapat">
-        ${iconSvg('x', 14)}
+      <button type="button" class="btn-icon toast__close" aria-label="Kapat">
+        ${iconSvg('x', 13)}
       </button>
     `;
 
