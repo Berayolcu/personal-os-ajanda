@@ -1,7 +1,7 @@
 /**
  * Modül 15: Sosyal & Hobi Alanı
- * "Büt Sonrası Planlar" vurgusu, Yakın Arkadaşlar / Hobi / Dinlenme filtreleri,
- * kalan gün rozetleri, tamamlama kutusu ve etkinlik ekleme/düzenleme modalı.
+ * Lila · Mor · Şampanya Altın · Gümüş kişisel ajanda estetiği:
+ * "Büt Sonrası Planlar" çiçekli vurgu kartı, pill kategori sekmeleri, cam kartlar ve modal.
  */
 
 import { createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -22,22 +22,35 @@ const SOCIAL_CATEGORY_META: Record<
   friends: {
     label: 'Yakın Arkadaşlar',
     shortLabel: 'Arkadaşlar',
-    badge: 'badge--terracotta',
+    badge: 'badge-rose',
     icon: 'users',
   },
   hobby: {
     label: 'Hobi (Resim / Yazı / Okuma)',
     shortLabel: 'Hobi',
-    badge: 'badge--plum',
+    badge: 'badge-lilac',
     icon: 'feather',
   },
   rest: {
     label: 'Dinlenme & Kendime Zaman',
     shortLabel: 'Dinlenme',
-    badge: 'badge--sage',
+    badge: 'badge-mint',
     icon: 'sun',
   },
 };
+
+const POST_EXAM_FLORAL_SVG = `
+  <svg class="social-hero__floral" viewBox="0 0 210 130" fill="none" aria-hidden="true">
+    <path d="M202 10 C168 32, 146 66, 134 114" stroke="var(--accent-gold)" stroke-width="1.2" stroke-linecap="round" opacity="0.52" />
+    <path d="M174 36 C160 28, 148 31, 142 42 C154 48, 166 46, 174 36 Z" fill="var(--lilac-200)" stroke="var(--purple-500)" stroke-width="0.9" opacity="0.68" />
+    <path d="M158 64 C172 66, 181 76, 177 88 C164 86, 156 76, 158 64 Z" fill="var(--gold-soft)" stroke="var(--accent-gold)" stroke-width="0.9" opacity="0.72" />
+    <path d="M144 86 C130 80, 118 86, 116 98 C128 102, 140 97, 144 86 Z" fill="var(--rose-soft)" stroke="var(--rose-500)" stroke-width="0.9" opacity="0.65" />
+    <path d="M116 26 L118.2 33.4 L125.5 35.5 L118.2 37.6 L116 45 L113.8 37.6 L106.5 35.5 L113.8 33.4 Z" fill="var(--accent-gold)" opacity="0.78" />
+    <path d="M188 94 L189.4 98.6 L194 100 L189.4 101.4 L188 106 L186.6 101.4 L182 100 L186.6 98.6 Z" fill="var(--purple-500)" opacity="0.64" />
+    <circle cx="94" cy="64" r="2" fill="var(--silver-500)" opacity="0.6" />
+    <circle cx="152" cy="18" r="1.8" fill="var(--accent-gold)" opacity="0.72" />
+  </svg>
+`;
 
 function formatDateTr(iso: string): string {
   const parts = iso.split('-').map(Number);
@@ -76,14 +89,14 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
     const ev = editingEvent;
     const defaultDate = ev?.event_date ?? shiftIsoDate(getTodayIsoDate(), 7);
     modalBackdrop.innerHTML = `
-      <div class="modal">
+      <div class="modal surface-glass border-gold-soft">
         <div class="modal__header">
-          <div class="modal__title">
-            ${iconSvg('users', 16)}
+          <div class="modal__title font-display">
+            <span class="modal__title-spark" aria-hidden="true">${iconSvg('star-sparkle', 16)}</span>
             <span>${ev ? 'Planı Düzenle' : 'Yeni Sosyal / Hobi Planı Ekle'}</span>
           </div>
-          <button type="button" class="btn-icon" data-soc-modal-close="true" aria-label="Kapat">
-            ${iconSvg('x', 17)}
+          <button type="button" class="btn-icon topbar-icon-btn" style="width:32px;height:32px;" data-soc-modal-close="true" aria-label="Kapat">
+            ${iconSvg('x', 16)}
           </button>
         </div>
 
@@ -138,8 +151,8 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
           <div class="modal__footer">
             <span class="field-label">Sınav temposunun sonunda seni bekleyen güzel anlar.</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-soc-modal-close="true">Vazgeç</button>
-              <button type="submit" class="btn btn-primary btn-sm" ${isSavingModal ? 'disabled' : ''}>
+              <button type="button" class="btn btn-ghost btn-sm well-pill-btn" data-soc-modal-close="true">Vazgeç</button>
+              <button type="submit" class="btn btn-primary btn-sm well-cta-btn glow-hover" ${isSavingModal ? 'disabled' : ''}>
                 ${isSavingModal ? 'Kaydediliyor...' : ev ? 'Güncelle' : 'Planı Kaydet'}
               </button>
             </div>
@@ -160,21 +173,24 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 15 · Sosyal Şarj & Yaratıcı Hobi</span>
-          <span class="badge badge--terracotta tabular-nums">${upcomingCount} yaklaşan plan</span>
+          <span class="badge-rose">Modül 15 · Sosyal Şarj & Yaratıcı Hobi</span>
+          <span class="badge-gold tabular-nums">${upcomingCount} yaklaşan plan</span>
           ${
             postExamCount > 0
-              ? `<span class="badge badge--sage tabular-nums">✨ ${postExamCount} Büt Sonrası Ödül</span>`
+              ? `<span class="badge-lilac tabular-nums">✦ ${postExamCount} Büt Sonrası Ödül</span>`
               : ''
           }
         </div>
-        <h2 class="page-header__title">Sosyal & Hobi Alanı</h2>
+        <h2 class="page-header__title font-display diary-header__title">
+          <span>Sosyal & Hobi Alanı</span>
+          <span class="diary-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
           Büt sonrası buluşmalarını, resim/yazı/okuma hobi seanslarını ve kendine ayıracağın sakin dinlenme zamanlarını görünür kıl.
         </p>
       </div>
       <div class="page-header__actions">
-        <button type="button" class="btn btn-primary" data-soc-action="open-create">
+        <button type="button" class="btn btn-primary well-cta-btn glow-hover" data-soc-action="open-create">
           ${iconSvg('plus', 15)}
           <span>Yeni Plan / Hobi Ekle</span>
         </button>
@@ -184,9 +200,9 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
 
     // Kategori Filtre Sekmeleri + Sadece Yaklaşanlar
     const toolbar = document.createElement('div');
-    toolbar.className = 'agenda-toolbar';
+    toolbar.className = 'agenda-toolbar well-toolbar';
     toolbar.innerHTML = `
-      <div class="view-tabs" style="margin-bottom:0;" role="tablist">
+      <div class="view-tabs surface-glass" style="margin-bottom:0;" role="tablist">
         <button type="button" class="view-tab${activeCategory === 'all' ? ' view-tab--active' : ''}" data-soc-cat="all">
           Tümü
         </button>
@@ -201,40 +217,49 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
         </button>
       </div>
 
-      <label class="checkbox-inline">
+      <label class="checkbox-inline social-upcoming-pill surface-glass">
         <input type="checkbox" data-soc-upcoming="true" ${upcomingOnly ? 'checked' : ''} />
         <span>Sadece yaklaşanlar</span>
       </label>
     `;
     container.appendChild(toolbar);
 
-    // Büt Sonrası Planlar Vurgu Şeridi
+    // Büt Sonrası Planlar Çiçekli Vurgu Şeridi
     const postExamUpcoming = events.filter((e) => e.is_post_exam && !e.is_completed);
     if (postExamUpcoming.length > 0 && activeCategory === 'all') {
       const nextReward = postExamUpcoming[0]!;
-      const banner = document.createElement('div');
-      banner.className = 'notice-banner';
+      const banner = document.createElement('section');
+      banner.className = 'card surface-glass border-gold-soft social-post-exam-hero';
       banner.innerHTML = `
-        <div>
-          <div class="notice-banner__title">Büt Sonrası Planlar Seni Bekliyor</div>
-          <div class="notice-banner__text">
-            Sıradaki ödül planın: <strong>${escapeHtml(nextReward.title)}</strong> — ${escapeHtml(formatDateTr(nextReward.event_date))} (${
-              nextReward.days_remaining > 0
-                ? `${nextReward.days_remaining} gün kaldı`
-                : nextReward.days_remaining === 0
-                  ? 'Bugün!'
-                  : 'Plan günü geldi'
-            })
+        ${POST_EXAM_FLORAL_SVG}
+        <div class="social-post-exam-hero__content">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="badge-gold">✦ Büt Sonrası Ödül Şeridi</span>
+            <span class="badge-lilac tabular-nums">${postExamUpcoming.length} Büt Sonrası Plan</span>
           </div>
+          <h3 class="social-post-exam-hero__title font-display">Büt Sonrası Planlar Seni Bekliyor</h3>
+          <p class="social-post-exam-hero__text">
+            Sıradaki ödül planın: <strong>${escapeHtml(nextReward.title)}</strong> — ${escapeHtml(formatDateTr(nextReward.event_date))}
+          </p>
         </div>
-        <span class="badge badge--sage tabular-nums">${postExamUpcoming.length} Büt Sonrası Plan</span>
+        <div class="social-post-exam-hero__badge">
+          <span class="badge-gold tabular-nums" style="padding:7px 14px;font-size:12.5px;">
+            ${
+              nextReward.days_remaining > 0
+                ? `✦ ${nextReward.days_remaining} gün kaldı`
+                : nextReward.days_remaining === 0
+                  ? '✦ Bugün!'
+                  : '✦ Plan günü geldi'
+            }
+          </span>
+        </div>
       `;
       container.appendChild(banner);
     }
 
     if (isLoading && events.length === 0) {
       const loading = document.createElement('div');
-      loading.className = 'card';
+      loading.className = 'card surface-glass';
       loading.appendChild(
         createEmptyState('Planlar yükleniyor...', 'Sosyal ve hobi kayıtları getiriliyor.')
       );
@@ -244,10 +269,10 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
 
     if (events.length === 0) {
       const emptyCard = document.createElement('div');
-      emptyCard.className = 'card';
+      emptyCard.className = 'card surface-glass border-gold-soft';
       const cta = document.createElement('button');
       cta.type = 'button';
-      cta.className = 'btn btn-primary btn-sm';
+      cta.className = 'btn btn-primary btn-sm well-cta-btn glow-hover';
       cta.dataset.socAction = 'open-create';
       cta.textContent = '+ İlk Sosyal veya Hobi Planını Ekle';
       emptyCard.appendChild(
@@ -267,41 +292,48 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
       .map((ev) => {
         const meta = SOCIAL_CATEGORY_META[ev.category] ?? SOCIAL_CATEGORY_META.friends;
         const countdownLabel = ev.is_completed
-          ? 'Tamamlandı ✓'
+          ? '✦ Tamamlandı'
           : ev.days_remaining > 0
             ? `${ev.days_remaining} gün kaldı`
             : ev.days_remaining === 0
               ? 'Bugün'
               : `${Math.abs(ev.days_remaining)} gün geçti`;
+        const countdownBadgeClass = ev.is_completed
+          ? 'badge-mint'
+          : ev.days_remaining <= 3 && ev.days_remaining >= 0
+            ? 'badge-rose'
+            : 'badge-gold';
 
         return `
-          <article class="card social-card${ev.is_completed ? ' social-card--done' : ''}">
+          <article class="card surface-glass social-card glow-hover${
+            ev.is_post_exam && !ev.is_completed ? ' border-gold-soft' : ''
+          }${ev.is_completed ? ' social-card--done' : ''}">
             <div class="social-card__top">
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <span class="badge ${meta.badge}">
+                <span class="${meta.badge}">
                   ${iconSvg(meta.icon, 12)}
                   <span>${meta.shortLabel}</span>
                 </span>
                 ${
                   ev.is_post_exam
-                    ? '<span class="badge badge--sage">Büt Sonrası</span>'
+                    ? '<span class="badge-gold">✦ Büt Sonrası</span>'
                     : ''
                 }
               </div>
-              <span class="badge badge--neutral tabular-nums">${countdownLabel}</span>
+              <span class="${countdownBadgeClass} tabular-nums">${countdownLabel}</span>
             </div>
 
-            <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="display:flex;align-items:flex-start;gap:11px;">
               <button
                 type="button"
-                class="check-btn${ev.is_completed ? ' check-btn--checked' : ''}"
+                class="well-check-btn${ev.is_completed ? ' well-check-btn--checked' : ''}"
                 data-soc-toggle="${ev.id}"
                 aria-label="Etkinliği tamamla"
               >
-                ${ev.is_completed ? iconSvg('check', 12) : ''}
+                ${ev.is_completed ? iconSvg('check', 11) : ''}
               </button>
               <div style="flex:1;min-width:0;">
-                <h3 class="social-card__title">${escapeHtml(ev.title)}</h3>
+                <h3 class="social-card__title font-display">${escapeHtml(ev.title)}</h3>
                 ${
                   ev.notes
                     ? `<p class="social-card__notes" style="margin-top:6px;">${escapeHtml(ev.notes)}</p>`
@@ -311,16 +343,16 @@ export function renderSocialView(container: HTMLElement): ViewCleanup {
             </div>
 
             <div class="social-card__footer">
-              <span class="tabular-nums" style="font-size:var(--text-xs);color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;">
+              <span class="tabular-nums social-card__date">
                 ${iconSvg('calendar', 13)}
                 <span>${escapeHtml(formatDateTr(ev.event_date))}</span>
               </span>
               <div style="display:flex;gap:4px;">
-                <button type="button" class="btn-icon" style="width:28px;height:28px;" data-soc-edit="${ev.id}" title="Düzenle">
-                  ${iconSvg('edit', 14)}
+                <button type="button" class="btn-icon agenda-action-btn" style="width:28px;height:28px;" data-soc-edit="${ev.id}" title="Düzenle">
+                  ${iconSvg('edit', 13)}
                 </button>
-                <button type="button" class="btn-icon" style="width:28px;height:28px;" data-soc-delete="${ev.id}" title="Sil">
-                  ${iconSvg('trash', 14)}
+                <button type="button" class="btn-icon agenda-action-btn" style="width:28px;height:28px;" data-soc-delete="${ev.id}" title="Sil">
+                  ${iconSvg('trash', 13)}
                 </button>
               </div>
             </div>

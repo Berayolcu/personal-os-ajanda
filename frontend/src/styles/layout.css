@@ -4071,59 +4071,303 @@
 
 
 /* ==========================================================================
-   Faz 4 Modül Stilleri — Ruh Hali & Stres, Sosyal & Hobi, Hızlı Günlük
+   Faz 4 Modül Stilleri — Kişisel Defter & Dijital Ajanda (Adım 9)
+   Ruh Hali & Stres · Sosyal & Hobi · Hızlı Günlük & Noktalı Defter
    ========================================================================== */
+
+.diary-header__title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.diary-title-spark {
+  color: var(--accent-gold);
+  font-size: 0.72em;
+}
+
+.diary-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.diary-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.diary-legend__swatch {
+  display: inline-block;
+}
+
+.diary-legend__swatch--mood {
+  width: 14px;
+  height: 3.5px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--purple-500), var(--gold-400));
+}
+
+.diary-legend__swatch--stress {
+  width: 14px;
+  height: 0;
+  border-top: 2.5px dashed var(--rose-500);
+}
+
+/* Modül 14: Ruh Hali & Stres Takibi */
+.mood-checkin-card,
+.journal-editor-card {
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
+}
+
+.mood-checkin-card .card__title,
+.journal-editor-card .card__title {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  letter-spacing: var(--tracking-display);
+}
+
+.mood-score-btn {
+  padding: 13px 10px;
+}
+
+.rating-5-btn--mood {
+  background: linear-gradient(
+    135deg,
+    var(--purple-500) 0%,
+    var(--purple-600) 62%,
+    var(--gold-400) 100%
+  );
+  border-color: var(--border-gold-soft);
+  color: var(--text-inverse);
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.28),
+    0 0 0 2px rgba(223, 196, 142, 0.25);
+}
+
+.rating-5-btn--mood .rating-5-btn__label {
+  color: inherit;
+  opacity: 0.94;
+}
 
 .mood-tag-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 
 .mood-tag-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 13px;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-silver-soft);
+  background: var(--bg-glass);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease-snappy);
+  transition: transform var(--duration-fast) var(--ease-float),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm),
+    background var(--duration-base) var(--ease-calm),
+    color var(--duration-fast) var(--ease-snappy);
 }
 
 .mood-tag-chip:hover {
-  border-color: var(--border-strong);
+  transform: translateY(-1.5px);
+  border-color: var(--border-gold-soft);
   color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 .mood-tag-chip--active {
-  background: var(--accent-plum-soft);
-  border-color: var(--accent-plum-border);
-  color: var(--accent-plum);
+  background: linear-gradient(
+    135deg,
+    var(--lilac-200) 0%,
+    var(--gold-soft) 100%
+  );
+  border-color: var(--border-gold-soft);
+  color: var(--purple-600);
+  font-weight: var(--weight-semibold);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.16),
+    0 0 0 1px rgba(223, 196, 142, 0.35);
 }
 
-.rating-5-btn--mood {
-  background: var(--accent-plum-soft);
-  border-color: var(--accent-plum-border);
-  color: var(--accent-plum);
+[data-theme="dark"] .mood-tag-chip--active {
+  color: var(--gold-300);
 }
 
-.rating-5-btn--stress {
-  background: var(--accent-terracotta-soft);
-  border-color: var(--accent-terracotta-border);
-  color: var(--accent-terracotta);
+/* Stres Seviyesi (1–5): Adaçayı-Nane → Şampanya Altın → Pudra Gül */
+.stress-btn--calm {
+  background: var(--cat-nutrition-soft);
+  border-color: var(--cat-nutrition-border);
+  color: var(--accent-olive);
 }
 
-.rating-5-btn--mood .rating-5-btn__label,
-.rating-5-btn--stress .rating-5-btn__label {
+.stress-btn--calm .rating-5-btn__label {
   color: inherit;
+  opacity: 0.86;
 }
 
-/* Modül 15: Sosyal & Hobi Kart Grid'i */
+.stress-btn--mid {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold-600);
+}
+
+.stress-btn--mid .rating-5-btn__label {
+  color: inherit;
+  opacity: 0.86;
+}
+
+.stress-btn--high {
+  background: var(--rose-soft);
+  border-color: var(--rose-border);
+  color: var(--rose-600);
+}
+
+.stress-btn--high .rating-5-btn__label {
+  color: inherit;
+  opacity: 0.86;
+}
+
+.stress-btn--calm.stress-btn--active {
+  background: linear-gradient(135deg, var(--cat-nutrition) 0%, var(--well-aqua) 100%);
+  border-color: transparent;
+  color: var(--text-inverse);
+  box-shadow: 0 8px 18px rgba(123, 181, 157, 0.32);
+}
+
+.stress-btn--mid.stress-btn--active {
+  background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-400) 100%);
+  border-color: transparent;
+  color: var(--text-inverse);
+  box-shadow: 0 8px 18px rgba(201, 162, 91, 0.34);
+}
+
+.stress-btn--high.stress-btn--active {
+  background: linear-gradient(135deg, var(--rose-500) 0%, var(--purple-600) 100%);
+  border-color: transparent;
+  color: var(--text-inverse);
+  box-shadow: 0 8px 18px rgba(217, 138, 169, 0.36);
+}
+
+.stress-btn--active .rating-5-btn__label {
+  color: inherit;
+  opacity: 0.94;
+}
+
+.mood-note-textarea {
+  min-height: 108px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border-color: var(--border-silver-soft);
+  line-height: 1.68;
+}
+
+.mood-history-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-silver-soft);
+  transition: border-color var(--duration-fast) var(--ease-snappy);
+}
+
+.mood-history-row:hover {
+  border-color: var(--border-gold-soft);
+}
+
+.mood-history-row__date {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mood-history-row__quote {
+  font-family: var(--font-serif);
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.mood-history-row__empty {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Modül 15: Sosyal & Hobi Alanı */
+.social-upcoming-pill {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill) !important;
+  border-color: var(--border-silver-soft);
+}
+
+.social-post-exam-hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.93) 0%,
+    rgba(243, 232, 255, 0.78) 48%,
+    rgba(243, 227, 184, 0.44) 100%
+  );
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inner-sheen);
+}
+
+[data-theme="dark"] .social-post-exam-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(44, 32, 70, 0.92) 0%,
+    rgba(62, 42, 92, 0.80) 52%,
+    rgba(227, 197, 130, 0.16) 100%
+  );
+}
+
+.social-hero__floral {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 210px;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.78;
+  z-index: 0;
+}
+
+.social-post-exam-hero__content,
+.social-post-exam-hero__badge {
+  position: relative;
+  z-index: 1;
+}
+
+.social-post-exam-hero__title {
+  font-size: 1.32rem;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.social-post-exam-hero__text {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
 .social-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4134,11 +4378,12 @@
   padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
+  border: 1px solid var(--border-silver-soft);
 }
 
 .social-card--done {
-  opacity: 0.68;
+  opacity: 0.66;
 }
 
 .social-card--done .social-card__title {
@@ -4154,21 +4399,21 @@
 }
 
 .social-card__title {
-  font-size: var(--text-base);
+  font-size: 1.08rem;
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
-  line-height: 1.35;
+  line-height: 1.32;
 }
 
 .social-card__notes {
   font-size: var(--text-xs);
   color: var(--text-secondary);
-  line-height: var(--leading-normal);
+  line-height: 1.55;
 }
 
 .social-card__footer {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 11px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -4176,56 +4421,110 @@
   gap: 8px;
 }
 
-/* Modül 16: Hızlı Günlük & Beyin Boşaltma */
+.social-card__date {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Modül 16: Hızlı Günlük & Noktalı Defter Editörü */
 .journal-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--space-5);
   align-items: start;
 }
 
-.journal-editor-textarea {
-  width: 100%;
-  min-height: 220px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface-subtle);
-  color: var(--text-primary);
-  font-family: var(--font-serif);
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
-  resize: vertical;
-  transition: border-color var(--duration-fast) var(--ease-snappy),
-    background-color var(--duration-fast) var(--ease-snappy);
+.journal-title-input {
+  font-size: 1.02rem;
+  font-weight: var(--weight-medium);
+  border-color: var(--border-silver-soft);
 }
 
-.journal-editor-textarea:focus {
+.journal-editor-textarea,
+.journal-prompt-textarea {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-silver-soft);
+  background-color: var(--bg-surface-subtle);
+  background-image: radial-gradient(rgba(155, 114, 207, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 10px 10px;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.85;
+  resize: vertical;
+  transition: border-color var(--duration-fast) var(--ease-snappy),
+    background-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm);
+}
+
+[data-theme="dark"] .journal-editor-textarea,
+[data-theme="dark"] .journal-prompt-textarea {
+  background-image: radial-gradient(rgba(214, 208, 230, 0.16) 1px, transparent 1px);
+}
+
+.journal-editor-textarea {
+  min-height: 256px;
+}
+
+.journal-prompt-textarea {
+  min-height: 98px;
+}
+
+.journal-editor-textarea:focus,
+.journal-prompt-textarea:focus {
   outline: none;
-  background: var(--bg-surface);
-  border-color: var(--accent-plum);
+  background-color: var(--bg-surface-solid);
+  border-color: var(--border-gold-soft);
   box-shadow: var(--focus-ring);
 }
 
-.journal-entry-card {
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-subtle);
-  border: 1px solid var(--border-subtle);
+.journal-weekly-prompt {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color var(--duration-fast) var(--ease-snappy);
 }
 
-.journal-entry-card:hover {
-  border-color: var(--border-strong);
+.journal-prompt-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.journal-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.journal-entry-card {
+  padding: 15px 17px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-silver-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.journal-entry-card__title {
+  font-size: 1.05rem;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  line-height: 1.3;
 }
 
 .journal-entry-card__body {
   font-family: var(--font-serif);
   font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  line-height: 1.65;
   color: var(--text-secondary);
   white-space: pre-line;
   display: -webkit-box;
@@ -4242,13 +4541,23 @@
 
 .search-box__icon {
   position: absolute;
-  left: 11px;
-  color: var(--text-muted);
+  left: 14px;
+  color: var(--silver-500);
   pointer-events: none;
 }
 
 .search-box .input {
-  padding-left: 34px;
+  padding-left: 38px;
+}
+
+.journal-search-input {
+  border-radius: var(--radius-pill) !important;
+  background: var(--bg-glass) !important;
+  border-color: var(--border-silver-soft) !important;
+}
+
+.journal-search-input:focus {
+  border-color: var(--border-gold-soft) !important;
 }
 
 @media (max-width: 1120px) {

@@ -1,7 +1,7 @@
 /**
  * Modül 14: Ruh Hali (Mood) & Stres Takibi
- * 5'li ruh hali puanı + duygu etiketleri, stres seviyesi (1–5), "Bugün bana ne iyi geldi?"
- * not alanı, 14 günlük ruh hali/stres SVG çizgi-nokta grafiği ve tarihçe listesi.
+ * Lila · Mor · Altın · Gümüş kişisel defter estetiği:
+ * 5'li pastel ruh hali puanı, duygu etiketleri, nane→altın→gül stres seçici ve 14g gradyan grafik.
  */
 
 import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -26,12 +26,12 @@ const MOOD_LEVELS: ReadonlyArray<{ score: number; emoji: string; label: string }
   { score: 5, emoji: '☀️', label: 'Çok İyi' },
 ];
 
-const STRESS_LEVELS: ReadonlyArray<{ score: number; label: string }> = [
-  { score: 1, label: 'Çok Sakin' },
-  { score: 2, label: 'Hafif' },
-  { score: 3, label: 'Orta' },
-  { score: 4, label: 'Yüksek' },
-  { score: 5, label: 'Yoğun' },
+const STRESS_LEVELS: ReadonlyArray<{ score: number; label: string; tier: string }> = [
+  { score: 1, label: 'Çok Sakin', tier: 'stress-btn--calm' },
+  { score: 2, label: 'Hafif', tier: 'stress-btn--calm' },
+  { score: 3, label: 'Orta', tier: 'stress-btn--mid' },
+  { score: 4, label: 'Yüksek', tier: 'stress-btn--high' },
+  { score: 5, label: 'Yoğun', tier: 'stress-btn--high' },
 ];
 
 const MOOD_TAGS: ReadonlyArray<{ tag: string; emoji: string }> = [
@@ -52,13 +52,14 @@ function formatShortDateTr(iso: string): string {
 
 function renderMoodBalanceSvg(history: MoodHistoryResponse): string {
   const width = 680;
-  const height = 220;
+  const height = 232;
   const padLeft = 36;
   const padRight = 24;
-  const padTop = 22;
-  const padBottom = 34;
+  const padTop = 24;
+  const padBottom = 36;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
+  const baselineY = padTop + chartH;
 
   const slotW = chartW / Math.max(1, history.points.length);
 
@@ -67,7 +68,7 @@ function renderMoodBalanceSvg(history: MoodHistoryResponse): string {
       const y = padTop + chartH - ((lvl - 1) / 4) * chartH;
       return `
         <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}"
-          stroke="var(--border-subtle)" stroke-width="1" />
+          stroke="var(--border-silver-soft)" stroke-width="${lvl === 1 ? '1' : '0.85'}" ${lvl === 1 ? '' : 'stroke-dasharray="2 5" opacity="0.65"'} />
         <text x="10" y="${(y + 4).toFixed(1)}" font-size="10" fill="var(--text-muted)">${lvl}</text>
       `;
     })
@@ -93,16 +94,23 @@ function renderMoodBalanceSvg(history: MoodHistoryResponse): string {
     }
   });
 
+  const moodAreaPath =
+    moodPts.length > 1
+      ? `M ${moodPts[0]!.x.toFixed(1)},${baselineY.toFixed(1)} L ${moodPts
+          .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+          .join(' L ')} L ${moodPts[moodPts.length - 1]!.x.toFixed(1)},${baselineY.toFixed(1)} Z`
+      : '';
+
   const moodLine =
     moodPts.length > 1
-      ? `<polyline fill="none" stroke="var(--accent-plum)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${moodPts
+      ? `<polyline fill="none" stroke="url(#mood-line-grad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${moodPts
           .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
           .join(' ')}" />`
       : '';
 
   const stressLine =
     stressPts.length > 1
-      ? `<polyline fill="none" stroke="var(--accent-terracotta)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" points="${stressPts
+      ? `<polyline fill="none" stroke="url(#stress-line-grad)" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" points="${stressPts
           .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
           .join(' ')}" />`
       : '';
@@ -110,7 +118,7 @@ function renderMoodBalanceSvg(history: MoodHistoryResponse): string {
   const moodDots = moodPts
     .map(
       (p) => `
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--bg-surface)" stroke="var(--accent-plum)" stroke-width="2.4">
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="var(--bg-surface-solid)" stroke="var(--purple-600)" stroke-width="2.4">
         <title>${escapeHtml(p.date)} — Ruh Hali: ${p.val}/5${p.tag ? ` (${escapeHtml(p.tag)})` : ''}</title>
       </circle>
     `
@@ -120,7 +128,7 @@ function renderMoodBalanceSvg(history: MoodHistoryResponse): string {
   const stressDots = stressPts
     .map(
       (p) => `
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--accent-terracotta)" opacity="0.9">
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--bg-surface-solid)" stroke="var(--rose-500)" stroke-width="2.1">
         <title>${escapeHtml(p.date)} — Stres: ${p.val}/5</title>
       </circle>
     `
@@ -130,7 +138,24 @@ function renderMoodBalanceSvg(history: MoodHistoryResponse): string {
   return `
     <div class="trend-svg-wrap">
       <svg class="trend-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Son 14 günlük ruh hali ve stres grafiği">
+        <defs>
+          <linearGradient id="mood-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--purple-500)" />
+            <stop offset="56%" stop-color="var(--purple-600)" />
+            <stop offset="100%" stop-color="var(--gold-400)" />
+          </linearGradient>
+          <linearGradient id="mood-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--purple-500)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--purple-500)" stop-opacity="0.01" />
+          </linearGradient>
+          <linearGradient id="stress-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--gold-400)" />
+            <stop offset="50%" stop-color="var(--rose-500)" />
+            <stop offset="100%" stop-color="var(--rose-600)" />
+          </linearGradient>
+        </defs>
         ${gridLines}
+        ${moodAreaPath ? `<path d="${moodAreaPath}" fill="url(#mood-area-grad)" />` : ''}
         ${stressLine}
         ${moodLine}
         ${stressDots}
@@ -181,21 +206,24 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 14 · Mental Reset & Duygu Dengesi</span>
+          <span class="badge-lilac">Modül 14 · Mental Reset & Duygu Dengesi</span>
           ${
             history?.avg_mood != null
-              ? `<span class="badge badge--plum tabular-nums">14 Gün Ort. Ruh Hali: ${history.avg_mood}/5</span>`
+              ? `<span class="badge-gold tabular-nums">✦ 14 Gün Ort. Ruh Hali: ${history.avg_mood}/5</span>`
               : ''
           }
           ${
             history?.avg_stress != null
-              ? `<span class="badge badge--terracotta tabular-nums">Ort. Stres: ${history.avg_stress}/5</span>`
+              ? `<span class="badge-rose tabular-nums">Ort. Stres: ${history.avg_stress}/5</span>`
               : ''
           }
         </div>
-        <h2 class="page-header__title">Ruh Hali & Stres Takibi</h2>
+        <h2 class="page-header__title font-display diary-header__title">
+          <span>Ruh Hali & Stres Takibi</span>
+          <span class="diary-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Günü yargılamadan etiketle, stres yoğunluğunu fark et ve zihnini güçlendiren küçük iyi anları biriktir.
+          Günü yargılamadan etiketle, stres yoğunluğunu fark et ve zihnini güçlendiren küçük iyi anları zarif bir defterde biriktir.
         </p>
       </div>
     `;
@@ -203,29 +231,28 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
 
     // Tarih Seçici
     const toolbar = document.createElement('div');
-    toolbar.className = 'agenda-toolbar';
+    toolbar.className = 'agenda-toolbar well-toolbar';
     toolbar.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" data-mood-action="prev-day">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-mood-action="prev-day">
           ${iconSvg('chevron-left', 14)}
           <span>Önceki Gün</span>
         </button>
-        <button type="button" class="btn ${isToday ? 'btn-primary' : 'btn-secondary'} btn-sm" data-mood-action="today">
+        <button type="button" class="btn ${isToday ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-mood-action="today">
           Bugün
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" data-mood-action="next-day">
+        <button type="button" class="btn btn-secondary btn-sm well-pill-btn" data-mood-action="next-day">
           <span>Sonraki Gün</span>
           ${iconSvg('chevron-right', 14)}
         </button>
         <input
           type="date"
-          class="input"
-          style="width:auto;height:30px;padding:0 10px;font-size:var(--text-xs);"
+          class="input well-date-input"
           data-mood-date-input="true"
           value="${escapeHtml(selectedDate)}"
         />
       </div>
-      <span style="font-size:var(--text-xs);color:var(--text-secondary);">
+      <span class="badge-silver">
         ${escapeHtml(formatTurkishDate(selectedDate, true))} ${
           existingEntry ? '· Kayıt mevcut' : '· Check-in bekliyor'
         }
@@ -238,7 +265,7 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
     form.dataset.moodForm = 'true';
     form.style.display = 'flex';
     form.style.flexDirection = 'column';
-    form.style.gap = '18px';
+    form.style.gap = '20px';
     form.innerHTML = `
       <div class="field-group">
         <label class="field-label">Bugün genel ruh halin nasıl? (1–5)</label>
@@ -247,10 +274,10 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
             (lvl) => `
             <button
               type="button"
-              class="rating-5-btn${moodScore === lvl.score ? ' rating-5-btn--mood' : ''}"
+              class="rating-5-btn mood-score-btn${moodScore === lvl.score ? ' rating-5-btn--mood' : ''}"
               data-mood-score="${lvl.score}"
             >
-              <span class="rating-5-btn__num">${lvl.emoji} <span class="tabular-nums">${lvl.score}</span></span>
+              <span class="rating-5-btn__num">${lvl.emoji} <span class="font-display tabular-nums">${lvl.score}</span></span>
               <span class="rating-5-btn__label">${lvl.label}</span>
             </button>
           `
@@ -283,10 +310,10 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
             (lvl) => `
             <button
               type="button"
-              class="rating-5-btn${stressLevel === lvl.score ? ' rating-5-btn--stress' : ''}"
+              class="rating-5-btn stress-btn ${lvl.tier}${stressLevel === lvl.score ? ' stress-btn--active' : ''}"
               data-stress-score="${lvl.score}"
             >
-              <span class="rating-5-btn__num tabular-nums">${lvl.score}</span>
+              <span class="rating-5-btn__num font-display tabular-nums">${lvl.score}</span>
               <span class="rating-5-btn__label">${lvl.label}</span>
             </button>
           `
@@ -294,18 +321,20 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
         </div>
       </div>
 
+      <div class="sparkle-divider" style="margin:0;" aria-hidden="true"></div>
+
       <div class="field-group">
-        <label class="field-label" for="md-good-thing">Bugün bana ne iyi geldi?</label>
+        <label class="field-label" for="md-good-thing">✦ Bugün bana ne iyi geldi?</label>
         <textarea
           id="md-good-thing"
           name="good_thing_note"
-          class="textarea"
+          class="textarea mood-note-textarea"
           placeholder="Örn: Kısa bir yürüyüş, sıcak bir kahve, zorlandığım bir konuyu bölünmeden bitirmek..."
         >${escapeHtml(goodThingNote)}</textarea>
       </div>
 
       <div style="display:flex;justify-content:flex-end;">
-        <button type="submit" class="btn btn-primary" ${isSaving ? 'disabled' : ''}>
+        <button type="submit" class="btn btn-primary well-cta-btn glow-hover" ${isSaving ? 'disabled' : ''}>
           ${iconSvg('check', 15)}
           <span>${isSaving ? 'Kaydediliyor...' : existingEntry ? 'Check-in Güncelle' : 'Ruh Halini Kaydet'}</span>
         </button>
@@ -313,11 +342,12 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
     `;
 
     const checkInCard = createCard({
-      title: 'Günlük Ruh Hali & Stres Check-in',
-      subtitle: 'Tek tıkla puanla ve iyi gelen bir anı not et',
+      title: '✦ Günlük Ruh Hali & Stres Check-in',
+      subtitle: 'Tek tıkla puanla, duygunu seç ve iyi gelen bir anı not et',
+      className: 'border-gold-soft mood-checkin-card',
       body: form,
     });
-    checkInCard.style.marginBottom = '20px';
+    checkInCard.style.marginBottom = '22px';
     container.appendChild(checkInCard);
 
     // 2. 14 Günlük Grafik + Tarihçe (2 Sütun)
@@ -327,18 +357,18 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
     const chartBody = document.createElement('div');
     if (history && history.entries.length > 0) {
       chartBody.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span class="badge badge--plum tabular-nums">Ort. Ruh Hali: ${history.avg_mood ?? '—'}/5</span>
-            <span class="badge badge--terracotta tabular-nums">Ort. Stres: ${history.avg_stress ?? '—'}/5</span>
+            <span class="badge-lilac tabular-nums">Ort. Ruh Hali: ${history.avg_mood ?? '—'}/5</span>
+            <span class="badge-rose tabular-nums">Ort. Stres: ${history.avg_stress ?? '—'}/5</span>
           </div>
-          <div style="display:flex;gap:14px;font-size:11.5px;color:var(--text-secondary);">
-            <span style="display:inline-flex;align-items:center;gap:5px;">
-              <span style="width:12px;height:3px;border-radius:2px;background:var(--accent-plum);display:inline-block;"></span>
+          <div class="diary-legend">
+            <span class="diary-legend__item">
+              <span class="diary-legend__swatch diary-legend__swatch--mood"></span>
               Ruh Hali
             </span>
-            <span style="display:inline-flex;align-items:center;gap:5px;">
-              <span style="width:12px;height:2px;border-top:2px dashed var(--accent-terracotta);display:inline-block;"></span>
+            <span class="diary-legend__item">
+              <span class="diary-legend__swatch diary-legend__swatch--stress"></span>
               Stres
             </span>
           </div>
@@ -369,35 +399,36 @@ export function renderMoodView(container: HTMLElement): ViewCleanup {
       );
     } else {
       historyBody.innerHTML = `
-        <div class="checklist">
+        <div class="well-list">
           ${entries
             .slice(0, 14)
             .map(
-              (entry) => `
-            <div class="check-row">
+              (entry, idx) => `
+            ${idx > 0 ? '<div class="sparkle-divider well-list-divider" aria-hidden="true"></div>' : ''}
+            <div class="mood-history-row">
               <div class="check-row__content">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px;">
-                  <span class="tabular-nums" style="font-size:var(--text-xs);font-weight:600;color:var(--text-primary);">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:5px;">
+                  <span class="tabular-nums mood-history-row__date">
                     ${escapeHtml(formatShortDateTr(entry.entry_date))}
                   </span>
-                  <span class="badge badge--plum tabular-nums">Ruh Hali ${entry.mood_score}/5</span>
-                  <span class="badge badge--terracotta tabular-nums">Stres ${entry.stress_level}/5</span>
+                  <span class="badge-lilac tabular-nums">Ruh Hali ${entry.mood_score}/5</span>
+                  <span class="badge-rose tabular-nums">Stres ${entry.stress_level}/5</span>
                   ${
                     entry.mood_tag
-                      ? `<span class="badge badge--neutral">${escapeHtml(entry.mood_tag)}</span>`
+                      ? `<span class="badge-gold">✦ ${escapeHtml(entry.mood_tag)}</span>`
                       : ''
                   }
                 </div>
                 ${
                   entry.good_thing_note
-                    ? `<p style="font-size:var(--text-xs);color:var(--text-secondary);line-height:1.45;">“${escapeHtml(entry.good_thing_note)}”</p>`
-                    : `<p style="font-size:11px;color:var(--text-muted);">İyi gelen not eklenmemiş</p>`
+                    ? `<p class="mood-history-row__quote">“${escapeHtml(entry.good_thing_note)}”</p>`
+                    : `<p class="mood-history-row__empty">İyi gelen not eklenmemiş</p>`
                 }
               </div>
               <button
                 type="button"
-                class="btn-icon"
-                style="width:26px;height:26px;"
+                class="btn-icon agenda-action-btn"
+                style="width:28px;height:28px;"
                 data-mood-delete="${entry.id}"
                 title="Kaydı sil"
               >

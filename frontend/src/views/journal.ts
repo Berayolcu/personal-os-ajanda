@@ -1,7 +1,7 @@
 /**
  * Modül 16: Hızlı Günlük (Journaling) & Beyin Boşaltma
- * 3 sekmeli sakin yazı alanı: Günlük Not (daily), Beyin Boşaltma (brain_dump),
- * ve 3 hazır sorulu Haftalık Değerlendirme (weekly_review) + aranabilir geçmiş arşivi.
+ * Lila · Mor · Şampanya Altın · Gümüş noktalı defter estetiği:
+ * 3 sekmeli yazı alanı (daily, brain_dump, weekly_review), sparkle ayraçlı şablon ve Türkçe arama.
  */
 
 import { createCard, createEmptyState, escapeHtml, iconSvg, toast } from '@/components/card';
@@ -21,21 +21,21 @@ const TAB_META: Record<
 > = {
   daily: {
     label: 'Günlük Not',
-    badge: 'badge--plum',
+    badge: 'badge-lilac',
     titlePlaceholder: 'Güne sakin bir başlık (opsiyonel)...',
     bodyPlaceholder:
       'Bugün nasıl geçti? Seni yavaşlatan ya da iyi hissettiren anları yargılamadan yaz...',
   },
   brain_dump: {
     label: 'Beyin Boşaltma',
-    badge: 'badge--sage',
+    badge: 'badge-mint',
     titlePlaceholder: 'Örn: Zihnimi dolduranlar — hızlı boşaltma',
     bodyPlaceholder:
       'Aklında dönen tüm düşünceleri, yarım kalan endişeleri ve dağınık fikirleri filtresiz buraya bırak. Düzenlemek zorunda değilsin...',
   },
   weekly_review: {
     label: 'Haftalık Değerlendirme',
-    badge: 'badge--indigo',
+    badge: 'badge-gold',
     titlePlaceholder: 'Otomatik tarihli haftalık değerlendirme başlığı',
     bodyPlaceholder: '',
   },
@@ -136,12 +136,15 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span>Modül 16 · Apple Journal Hissiyatlı Yazı Alanı</span>
-          <span class="badge badge--plum tabular-nums">${entries.length} kayıt</span>
+          <span class="badge-lilac">Modül 16 · Kişisel Defter & Yazı Alanı</span>
+          <span class="badge-gold tabular-nums">✦ ${entries.length} kayıt</span>
         </div>
-        <h2 class="page-header__title">Hızlı Günlük & Beyin Boşaltma</h2>
+        <h2 class="page-header__title font-display diary-header__title">
+          <span>Hızlı Günlük & Beyin Boşaltma</span>
+          <span class="diary-title-spark" aria-hidden="true">✦</span>
+        </h2>
         <p class="page-header__subtitle">
-          Günlük notlarını sakin bir sayfada tut, zihnini beyin boşaltma ile hafiflet ve her haftayı 3 net soruyla değerlendir.
+          Günlük notlarını noktalı sakin bir sayfada tut, zihnini beyin boşaltma ile hafiflet ve her haftayı 3 zarif soruyla değerlendir.
         </p>
       </div>
     `;
@@ -150,7 +153,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
     const layout = document.createElement('div');
     layout.className = 'journal-layout';
 
-    // Sol Sütun: 3 Sekmeli Yazı Editörü
+    // Sol Sütun: 3 Sekmeli Noktalı Defter Editörü
     const editorWrap = document.createElement('div');
 
     const tabsHtml = (['daily', 'brain_dump', 'weekly_review'] as EditorTab[])
@@ -172,38 +175,50 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
     editorForm.dataset.jrForm = 'true';
     editorForm.style.display = 'flex';
     editorForm.style.flexDirection = 'column';
-    editorForm.style.gap = '14px';
+    editorForm.style.gap = '16px';
 
     const bodyFieldsHtml =
       activeTab === 'weekly_review'
         ? `
-        <div class="field-group">
-          <label class="field-label" for="jr-q1">1. Bu hafta ne iyi gitti?</label>
+        <div class="journal-weekly-prompt">
+          <label class="journal-prompt-label" for="jr-q1">
+            <span class="badge-lilac">✦ 1</span>
+            <span>Bu hafta ne iyi gitti?</span>
+          </label>
           <textarea
             id="jr-q1"
             name="weekly_q1"
-            class="textarea"
-            style="min-height:92px;font-family:var(--font-serif);"
+            class="textarea journal-prompt-textarea"
             placeholder="Küçük kazanımlar, sürdürdüğün rutinler, iyi hissettiren seçimler..."
           >${escapeHtml(weeklyQ1)}</textarea>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="jr-q2">2. Neyi esnetmeliyim?</label>
+
+        <div class="sparkle-divider" style="margin:2px 0;" aria-hidden="true"></div>
+
+        <div class="journal-weekly-prompt">
+          <label class="journal-prompt-label" for="jr-q2">
+            <span class="badge-gold">✦ 2</span>
+            <span>Neyi esnetmeliyim?</span>
+          </label>
           <textarea
             id="jr-q2"
             name="weekly_q2"
-            class="textarea"
-            style="min-height:92px;font-family:var(--font-serif);"
+            class="textarea journal-prompt-textarea"
             placeholder="Seni gereksiz yoran beklenti, plan veya alışkanlık hangisi?"
           >${escapeHtml(weeklyQ2)}</textarea>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="jr-q3">3. Gelecek haftanın tek önceliği ne?</label>
+
+        <div class="sparkle-divider" style="margin:2px 0;" aria-hidden="true"></div>
+
+        <div class="journal-weekly-prompt">
+          <label class="journal-prompt-label" for="jr-q3">
+            <span class="badge-rose">✦ 3</span>
+            <span>Gelecek haftanın tek önceliği ne?</span>
+          </label>
           <textarea
             id="jr-q3"
             name="weekly_q3"
-            class="textarea"
-            style="min-height:84px;font-family:var(--font-serif);"
+            class="textarea journal-prompt-textarea"
             placeholder="Sadece bir şey yolunda gitse haftayı başarılı sayacağın odak..."
           >${escapeHtml(weeklyQ3)}</textarea>
         </div>
@@ -211,7 +226,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
         : `
         <div class="field-group">
           <label class="field-label" for="jr-content">
-            ${activeTab === 'brain_dump' ? 'Serbest Akış (Yargısız Boşaltma)' : 'Günün Satırları'}
+            ${activeTab === 'brain_dump' ? '✦ Serbest Akış (Yargısız Boşaltma)' : '✦ Günün Satırları'}
           </label>
           <textarea
             id="jr-content"
@@ -224,7 +239,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
       `;
 
     editorForm.innerHTML = `
-      <div class="view-tabs" style="margin-bottom:4px;align-self:flex-start;" role="tablist">
+      <div class="view-tabs surface-glass" style="margin-bottom:2px;align-self:flex-start;" role="tablist">
         ${tabsHtml}
       </div>
 
@@ -234,7 +249,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
           <input
             id="jr-title"
             name="title"
-            class="input"
+            class="input journal-title-input font-display"
             type="text"
             placeholder="${escapeHtml(meta.titlePlaceholder)}"
             value="${escapeHtml(title)}"
@@ -248,17 +263,17 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
 
       ${bodyFieldsHtml}
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;">
         <span style="font-size:var(--text-xs);color:var(--text-muted);">
           ${editingId !== null ? 'Mevcut kaydı düzenliyorsun' : 'Yerel SQLite veritabanına güvenle kaydedilir'}
         </span>
         <div style="display:flex;gap:8px;">
           ${
             editingId !== null
-              ? `<button type="button" class="btn btn-ghost btn-sm" data-jr-action="cancel-edit">Yeni Kayıt</button>`
+              ? `<button type="button" class="btn btn-ghost btn-sm well-pill-btn" data-jr-action="cancel-edit">Yeni Kayıt</button>`
               : ''
           }
-          <button type="submit" class="btn btn-primary" ${isSaving ? 'disabled' : ''}>
+          <button type="submit" class="btn btn-primary well-cta-btn glow-hover" ${isSaving ? 'disabled' : ''}>
             ${iconSvg('feather', 15)}
             <span>${isSaving ? 'Kaydediliyor...' : editingId !== null ? 'Güncelle' : 'Kaydet'}</span>
           </button>
@@ -268,35 +283,36 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
 
     editorWrap.appendChild(
       createCard({
-        title: editingId !== null ? 'Kaydı Düzenle' : meta.label,
+        title: editingId !== null ? '✦ Kaydı Düzenle' : `✦ ${meta.label}`,
         subtitle:
           activeTab === 'weekly_review'
             ? '3 rehberli soruyla haftanı 5 dakikada kalibre et'
             : activeTab === 'brain_dump'
               ? 'Dağınık düşünceleri zihninden ekrana bırak'
-              : 'Dikkat dağıtmasız sakin günlük sayfası',
+              : 'Noktalı defter hissiyatlı, dikkat dağıtmasız sakin günlük sayfası',
+        className: 'border-gold-soft journal-editor-card',
         body: editorForm,
       })
     );
 
-    // Sağ Sütun: Arama, Filtreleme & Geçmiş Kayıtlar
+    // Sağ Sütun: Yumuşak Cam Türkçe Arama, Filtreler & Geçmiş Kayıtlar
     const archiveBody = document.createElement('div');
     archiveBody.style.display = 'flex';
     archiveBody.style.flexDirection = 'column';
-    archiveBody.style.gap = '12px';
+    archiveBody.style.gap = '13px';
 
     const controlsHtml = `
-      <div class="search-box">
+      <div class="search-box journal-search-box">
         <span class="search-box__icon">${iconSvg('search', 14)}</span>
         <input
           type="search"
-          class="input"
+          class="input journal-search-input"
           data-jr-search="true"
-          placeholder="Başlık veya içerikte ara..."
+          placeholder="Başlık veya içerikte Türkçe ara..."
           value="${escapeHtml(searchQuery)}"
         />
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <div class="journal-filter-pills">
         ${(
           [
             { id: 'all', label: 'Tümü' },
@@ -309,7 +325,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
             (f) => `
             <button
               type="button"
-              class="btn ${filterType === f.id ? 'btn-primary' : 'btn-secondary'} btn-sm"
+              class="btn ${filterType === f.id ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm"
               data-jr-filter="${f.id}"
             >
               ${f.label}
@@ -335,24 +351,24 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
           const norm = normalizeEntryType(entry.entry_type);
           const tMeta = TAB_META[norm];
           return `
-            <article class="journal-entry-card">
+            <article class="journal-entry-card surface-glass glow-hover">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span class="badge ${tMeta.badge}">${tMeta.label}</span>
-                  <span class="tabular-nums" style="font-size:11px;color:var(--text-muted);">${escapeHtml(entry.entry_date)}</span>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <span class="${tMeta.badge}">${tMeta.label}</span>
+                  <span class="badge-silver tabular-nums" style="font-size:10.5px;">${escapeHtml(entry.entry_date)}</span>
                 </div>
-                <div style="display:flex;gap:2px;">
-                  <button type="button" class="btn-icon" style="width:26px;height:26px;" data-jr-edit="${entry.id}" title="Düzenle">
+                <div style="display:flex;gap:3px;">
+                  <button type="button" class="btn-icon agenda-action-btn" style="width:28px;height:28px;" data-jr-edit="${entry.id}" title="Düzenle">
                     ${iconSvg('edit', 13)}
                   </button>
-                  <button type="button" class="btn-icon" style="width:26px;height:26px;" data-jr-delete="${entry.id}" title="Sil">
+                  <button type="button" class="btn-icon agenda-action-btn" style="width:28px;height:28px;" data-jr-delete="${entry.id}" title="Sil">
                     ${iconSvg('trash', 13)}
                   </button>
                 </div>
               </div>
               ${
                 entry.title
-                  ? `<div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">${escapeHtml(entry.title)}</div>`
+                  ? `<div class="journal-entry-card__title font-display">${escapeHtml(entry.title)}</div>`
                   : ''
               }
               <div class="journal-entry-card__body">${escapeHtml(entry.content)}</div>
@@ -362,7 +378,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
         .join('');
     }
 
-    archiveBody.innerHTML = `${controlsHtml}<div style="display:flex;flex-direction:column;gap:10px;">${listHtml}</div>`;
+    archiveBody.innerHTML = `${controlsHtml}<div style="display:flex;flex-direction:column;gap:11px;">${listHtml}</div>`;
 
     layout.appendChild(editorWrap);
     layout.appendChild(
@@ -487,6 +503,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
           ? `Beyin Boşaltma — ${formatTurkishDate(entryDate, false)}`
           : null);
 
+    const wasEditing = editingId !== null;
     isSaving = true;
     render();
 
@@ -508,7 +525,7 @@ export function renderJournalView(container: HTMLElement): ViewCleanup {
         resetEditor(activeTab);
         await Promise.all([loadEntries(), actions.refreshOverview()]);
         toast.success(
-          editingId !== null ? 'Günlük güncellendi' : 'Günlük kaydedildi',
+          wasEditing ? 'Günlük güncellendi' : 'Günlük kaydedildi',
           TAB_META[activeTab].label
         );
       })
