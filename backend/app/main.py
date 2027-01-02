@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import (
     academic_router,
     analytics_router,
+    finance_router,
     focus_router,
     focus_sessions_router,
     habits_router,
@@ -99,6 +100,7 @@ def create_app() -> FastAPI:
     application.include_router(journal_router, prefix=prefix)
     application.include_router(library_router, prefix=prefix)
     application.include_router(vision_router, prefix=prefix)
+    application.include_router(finance_router, prefix=prefix)
     application.include_router(media_router, prefix=prefix)
     application.include_router(analytics_router, prefix=prefix)
     application.include_router(insights_router, prefix=prefix)

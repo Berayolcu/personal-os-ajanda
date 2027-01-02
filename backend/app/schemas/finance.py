@@ -29,7 +29,7 @@ class BudgetEntryBase(BaseModel):
 
 
 class BudgetEntryCreate(BudgetEntryBase):
-    pass
+    amount: float = Field(..., gt=0.0)
 
 
 class BudgetEntryUpdate(BaseModel):
@@ -37,7 +37,7 @@ class BudgetEntryUpdate(BaseModel):
     entry_type: Optional[BudgetEntryType] = None
     category: Optional[str] = Field(default=None, min_length=1, max_length=80)
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    amount: Optional[float] = Field(default=None, ge=0.0)
+    amount: Optional[float] = Field(default=None, gt=0.0)
     currency: Optional[str] = Field(default=None, min_length=1, max_length=8)
     is_recurring: Optional[bool] = None
     billing_day: Optional[int] = Field(default=None, ge=1, le=31)
@@ -48,6 +48,46 @@ class BudgetEntryRead(ORMModel, BudgetEntryBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class BudgetEntryResponse(BudgetEntryRead):
+    """REST API bütçe hareketi yanıt şeması."""
+
+
+# ---------------------------------------------------------------------------
+# Finance Summary & 6-Month Cashflow
+# ---------------------------------------------------------------------------
+class CategorySpendItem(BaseModel):
+    category: str
+    amount: float
+    percentage: float
+    count: int
+
+
+class CashflowMonthPoint(BaseModel):
+    year: int
+    month: int
+    label: str
+    income: float
+    outflow: float
+    saving: float
+
+
+class FinanceSummaryResponse(BaseModel):
+    year: int
+    month: int
+    month_label: str
+    currency: str = "TRY"
+    total_income: float
+    total_expense: float
+    total_saving: float
+    total_subscription: float
+    net_balance: float
+    savings_rate_pct: int
+    category_breakdown: list[CategorySpendItem]
+    trend_6m: list[CashflowMonthPoint]
+    subscriptions: list[BudgetEntryResponse]
+    subscriptions_monthly_total: float
 
 
 # ---------------------------------------------------------------------------
@@ -85,3 +125,19 @@ class WishlistItemRead(ORMModel, WishlistItemBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class WishlistItemResponse(WishlistItemRead):
+    """REST API istek listesi öğesi yanıt şeması."""
+
+
+class WishlistSummaryResponse(BaseModel):
+    total_items: int
+    pending_count: int
+    purchased_count: int
+    pending_estimated_total: float
+
+
+class WishlistListResponse(BaseModel):
+    items: list[WishlistItemResponse]
+    summary: WishlistSummaryResponse

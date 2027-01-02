@@ -24,6 +24,7 @@ import { renderAgendaView } from '@/views/agenda';
 import { renderAnalyticsView } from '@/views/analytics';
 import { renderBiometricsView } from '@/views/biometrics';
 import { renderDashboardView } from '@/views/dashboard';
+import { renderFinanceView } from '@/views/finance';
 import { renderFocusView } from '@/views/focus';
 import { renderHabitsView } from '@/views/habits';
 import { renderJournalView } from '@/views/journal';
@@ -33,7 +34,6 @@ import { renderNutritionView } from '@/views/nutrition';
 import { renderPhasesView } from '@/views/phases';
 import { renderSettingsView } from '@/views/settings';
 import { renderSocialView } from '@/views/social';
-import { renderV3PreviewView } from '@/views/v3-preview';
 import { renderVisionView } from '@/views/vision';
 import { renderWorkoutsView } from '@/views/workouts';
 
@@ -128,7 +128,7 @@ function bootstrap(): void {
       case '/vision':
         return renderVisionView(outlet, navigate);
       case '/finance':
-        return renderV3PreviewView(outlet, meta, navigate);
+        return renderFinanceView(outlet);
       case '/analytics':
         return renderAnalyticsView(outlet, navigate);
       case '/settings':

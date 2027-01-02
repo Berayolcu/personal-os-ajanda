@@ -932,6 +932,113 @@ export interface VisionSummary {
   by_category: Record<string, number>;
 }
 
+export type BudgetEntryType = 'income' | 'expense' | 'saving' | 'subscription';
+export type WishlistPriority = 'low' | 'medium' | 'high';
+export type WishlistStatusFilter = 'all' | 'pending' | 'purchased';
+
+export interface BudgetEntryItem {
+  id: number;
+  entry_date: string;
+  entry_type: BudgetEntryType;
+  category: string;
+  title: string;
+  amount: number;
+  currency: string;
+  is_recurring: boolean;
+  billing_day: number | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BudgetEntryCreatePayload {
+  entry_date: string;
+  entry_type: BudgetEntryType;
+  category: string;
+  title: string;
+  amount: number;
+  currency?: string;
+  is_recurring?: boolean;
+  billing_day?: number | null;
+  notes?: string | null;
+}
+
+export type BudgetEntryUpdatePayload = Partial<BudgetEntryCreatePayload>;
+
+export interface CategorySpendItem {
+  category: string;
+  amount: number;
+  percentage: number;
+  count: number;
+}
+
+export interface CashflowMonthPoint {
+  year: number;
+  month: number;
+  label: string;
+  income: number;
+  outflow: number;
+  saving: number;
+}
+
+export interface FinanceSummary {
+  year: number;
+  month: number;
+  month_label: string;
+  currency: string;
+  total_income: number;
+  total_expense: number;
+  total_saving: number;
+  total_subscription: number;
+  net_balance: number;
+  savings_rate_pct: number;
+  category_breakdown: CategorySpendItem[];
+  trend_6m: CashflowMonthPoint[];
+  subscriptions: BudgetEntryItem[];
+  subscriptions_monthly_total: number;
+}
+
+export interface WishlistItem {
+  id: number;
+  title: string;
+  category: string;
+  estimated_price: number | null;
+  currency: string;
+  priority: WishlistPriority;
+  image_url: string | null;
+  link_url: string | null;
+  is_purchased: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WishlistItemCreatePayload {
+  title: string;
+  category?: string;
+  estimated_price?: number | null;
+  currency?: string;
+  priority?: WishlistPriority;
+  image_url?: string | null;
+  link_url?: string | null;
+  is_purchased?: boolean;
+  notes?: string | null;
+}
+
+export type WishlistItemUpdatePayload = Partial<WishlistItemCreatePayload>;
+
+export interface WishlistSummary {
+  total_items: number;
+  pending_count: number;
+  purchased_count: number;
+  pending_estimated_total: number;
+}
+
+export interface WishlistListResponse {
+  items: WishlistItem[];
+  summary: WishlistSummary;
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -1738,6 +1845,79 @@ export const personalOsApi = {
     }),
   deleteVisionItem: (itemId: number): Promise<void> =>
     apiClient.delete<void>(`/vision/items/${itemId}`),
+
+  // Bütçe, Abonelikler & Görselli İstek Listesi (v3.0)
+  getFinanceEntries: (filters?: {
+    year?: number;
+    month?: number;
+    entryType?: BudgetEntryType | '';
+    category?: string;
+  }): Promise<BudgetEntryItem[]> => {
+    const params = new URLSearchParams();
+    if (filters?.year !== undefined) params.set('year', String(filters.year));
+    if (filters?.month !== undefined) params.set('month', String(filters.month));
+    if (filters?.entryType) params.set('entry_type', filters.entryType);
+    if (filters?.category?.trim()) params.set('category', filters.category.trim());
+    const qs = params.toString();
+    return apiClient.get<BudgetEntryItem[]>(
+      qs ? `/finance/entries?${qs}` : '/finance/entries'
+    );
+  },
+  getFinanceSummary: (year?: number, month?: number): Promise<FinanceSummary> => {
+    const params = new URLSearchParams();
+    if (year !== undefined) params.set('year', String(year));
+    if (month !== undefined) params.set('month', String(month));
+    const qs = params.toString();
+    return apiClient.get<FinanceSummary>(
+      qs ? `/finance/summary?${qs}` : '/finance/summary'
+    );
+  },
+  createFinanceEntry: (
+    payload: BudgetEntryCreatePayload
+  ): Promise<BudgetEntryItem> =>
+    apiClient.post<BudgetEntryItem>('/finance/entries', payload),
+  updateFinanceEntry: (
+    entryId: number,
+    payload: BudgetEntryUpdatePayload
+  ): Promise<BudgetEntryItem> =>
+    apiClient.request<BudgetEntryItem>(`/finance/entries/${entryId}`, {
+      method: 'PUT',
+      body: payload,
+    }),
+  deleteFinanceEntry: (entryId: number): Promise<void> =>
+    apiClient.delete<void>(`/finance/entries/${entryId}`),
+  getWishlist: (filters?: {
+    status?: WishlistStatusFilter;
+    category?: string;
+    priority?: WishlistPriority | '';
+  }): Promise<WishlistListResponse> => {
+    const params = new URLSearchParams();
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.category?.trim()) params.set('category', filters.category.trim());
+    if (filters?.priority) params.set('priority', filters.priority);
+    const qs = params.toString();
+    return apiClient.get<WishlistListResponse>(
+      qs ? `/finance/wishlist?${qs}` : '/finance/wishlist'
+    );
+  },
+  getWishlistSummary: (): Promise<WishlistSummary> =>
+    apiClient.get<WishlistSummary>('/finance/wishlist/summary'),
+  createWishlistItem: (
+    payload: WishlistItemCreatePayload
+  ): Promise<WishlistItem> =>
+    apiClient.post<WishlistItem>('/finance/wishlist', payload),
+  updateWishlistItem: (
+    itemId: number,
+    payload: WishlistItemUpdatePayload
+  ): Promise<WishlistItem> =>
+    apiClient.request<WishlistItem>(`/finance/wishlist/${itemId}`, {
+      method: 'PUT',
+      body: payload,
+    }),
+  toggleWishlistItem: (itemId: number): Promise<WishlistItem> =>
+    apiClient.patch<WishlistItem>(`/finance/wishlist/${itemId}/toggle`),
+  deleteWishlistItem: (itemId: number): Promise<void> =>
+    apiClient.delete<void>(`/finance/wishlist/${itemId}`),
 
   // Birleşik Global Arama (v3.0)
   globalSearch: (

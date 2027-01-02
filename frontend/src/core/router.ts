@@ -213,7 +213,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     section: 'Yaşam Klasörlerim',
     icon: 'wallet',
     tone: 'olive',
-    status: 'planned',
+    status: 'active',
     isV3: true,
     summary:
       'Sakin gelir/gider/birikim defteri, tekrarlanan abonelik hatırlatıcıları ve bilinçli alışveriş için görselli istek listesi.',
