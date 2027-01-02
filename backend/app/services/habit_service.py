@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import calendar
 from datetime import date, timedelta
 
 from fastapi import HTTPException, status
@@ -18,9 +19,34 @@ from app.schemas import (
     HabitWeeklyItem,
     HabitWeeklyMatrixResponse,
     HabitWithStatus,
+    MonthlyHabitItem,
+    MonthlyHabitMatrixResponse,
 )
 
 _TR_WEEKDAYS_SHORT = ("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+_TR_MONTHS_FULL = (
+    "",
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık",
+)
+
+
+def _resolve_target_per_week(habit: Habit) -> int:
+    if habit.frequency == "weekdays":
+        return 5
+    if habit.frequency == "weekly":
+        return max(1, min(7, int(habit.target_count or 3)))
+    return 7
 
 
 def compute_streaks(
@@ -153,7 +179,8 @@ def toggle_habit_for_date(
             )
         ).scalars()
     )
-    current_streak, _ = compute_streaks(completed_dates, target_date)
+    streak_ref = max(target_date, date.today())
+    current_streak, _ = compute_streaks(completed_dates, streak_ref)
 
     return HabitWithStatus(
         id=habit.id,
@@ -266,4 +293,85 @@ def get_weekly_habit_matrix(
         habits=items,
         total_completed_week=total_completed_week,
         total_possible_week=total_possible_week,
+    )
+
+
+def get_monthly_habit_matrix(
+    db: Session,
+    year: int,
+    month: int,
+    include_archived: bool = False,
+) -> MonthlyHabitMatrixResponse:
+    """Seçili ayın 28–31 günlük nokta matrisini N+1 sorgu olmadan tek geçişte üretir."""
+    days_in_month = calendar.monthrange(year, month)[1]
+    month_start = date(year, month, 1)
+    month_end = date(year, month, days_in_month)
+    today = date.today()
+    today_day = today.day if (today.year == year and today.month == month) else None
+
+    stmt = select(Habit)
+    if not include_archived:
+        stmt = stmt.where(Habit.is_active.is_(True))
+    stmt = stmt.order_by(Habit.is_active.desc(), Habit.sort_order.asc(), Habit.id.asc())
+    habits = list(db.execute(stmt).scalars())
+
+    habit_ids = [h.id for h in habits]
+    month_days_by_habit: dict[int, set[int]] = {hid: set() for hid in habit_ids}
+    all_completed_dates_by_habit: dict[int, set[date]] = {hid: set() for hid in habit_ids}
+
+    if habit_ids:
+        upper_bound = max(month_end, today)
+        logs = db.execute(
+            select(HabitLog.habit_id, HabitLog.log_date)
+            .where(HabitLog.habit_id.in_(habit_ids))
+            .where(HabitLog.is_completed.is_(True))
+            .where(HabitLog.log_date <= upper_bound)
+        ).all()
+        for hid, log_day in logs:
+            all_completed_dates_by_habit[hid].add(log_day)
+            if month_start <= log_day <= month_end:
+                month_days_by_habit[hid].add(log_day.day)
+
+    items: list[MonthlyHabitItem] = []
+    today_done_count = 0
+    active_habit_count = 0
+
+    for habit in habits:
+        if habit.is_active:
+            active_habit_count += 1
+        completed_days = sorted(month_days_by_habit[habit.id])
+        completed_today = today in all_completed_dates_by_habit[habit.id]
+        if habit.is_active and completed_today:
+            today_done_count += 1
+
+        streak, _ = compute_streaks(all_completed_dates_by_habit[habit.id], today)
+        done_count = len(completed_days)
+        pct = min(100, int(round((done_count / days_in_month) * 100))) if days_in_month > 0 else 0
+
+        items.append(
+            MonthlyHabitItem(
+                id=habit.id,
+                name=habit.title,
+                icon=habit.icon,
+                category=habit.category,
+                frequency=habit.frequency,
+                target_per_week=_resolve_target_per_week(habit),
+                color=habit.color_token,
+                streak=streak,
+                completed_days=completed_days,
+                completed_today=completed_today,
+                month_completion_count=done_count,
+                month_completion_pct=pct,
+            )
+        )
+
+    return MonthlyHabitMatrixResponse(
+        year=year,
+        month=month,
+        month_label=f"{_TR_MONTHS_FULL[month]} {year}",
+        days_in_month=days_in_month,
+        today_day=today_day,
+        today_done_count=today_done_count,
+        active_habit_count=active_habit_count,
+        habits=items,
     )

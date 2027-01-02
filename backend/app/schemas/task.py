@@ -179,3 +179,39 @@ class HabitWeeklyMatrixResponse(BaseModel):
     habits: list[HabitWeeklyItem]
     total_completed_week: int
     total_possible_week: int
+
+
+class HabitToggleRequest(BaseModel):
+    """Belirli bir tarih için alışkanlık durumunu aç/kapa gövdesi (v3.0)."""
+
+    log_date: Optional[date] = None
+
+
+class MonthlyHabitItem(BaseModel):
+    """Aylık 31 günlük nokta matrisinde tek bir alışkanlık satırı (v3.0)."""
+
+    id: int
+    name: str
+    icon: str = "sparkles"
+    category: str
+    frequency: str = "daily"
+    target_per_week: int
+    color: str
+    streak: int
+    completed_days: list[int] = Field(default_factory=list)
+    completed_today: bool = False
+    month_completion_count: int = 0
+    month_completion_pct: int = 0
+
+
+class MonthlyHabitMatrixResponse(BaseModel):
+    """Seçili ayın (28–31 gün) alışkanlık nokta matrisi yanıtı (v3.0)."""
+
+    year: int
+    month: int
+    month_label: str
+    days_in_month: int
+    today_day: Optional[int] = None
+    today_done_count: int = 0
+    active_habit_count: int = 0
+    habits: list[MonthlyHabitItem] = Field(default_factory=list)

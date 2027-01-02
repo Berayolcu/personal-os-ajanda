@@ -175,3 +175,25 @@ class WeekStripResponse(BaseModel):
     week_end: date
     week_completion_pct: int = 0
     days: list[WeekStripDayResponse] = Field(default_factory=list)
+
+
+class BotanicalBreakdown(BaseModel):
+    """Haftalık botanik büyüme puanının alt kırılımı (v3.0)."""
+
+    habits_done: int = 0
+    water_days_met: int = 0
+    workouts_done: int = 0
+    tasks_done: int = 0
+
+
+class BotanicalStatusResponse(BaseModel):
+    """Haftalık büyüyen dijital botanik saksı durumu (v3.0)."""
+
+    week_label: str
+    growth_score: int = 0
+    stage: int = 0
+    stage_key: Literal["seed", "sprout", "leafy", "bud", "bloom"] = "seed"
+    stage_label: str = "Tohum"
+    next_stage_at: Optional[int] = 15
+    gentle_message: str
+    breakdown: BotanicalBreakdown

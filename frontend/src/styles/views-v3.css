@@ -1085,6 +1085,685 @@
 }
 
 /* --------------------------------------------------------------------------
+   0F. Büyüyen Dijital Botanik Köşesi (Compact & Full Varyantları)
+   -------------------------------------------------------------------------- */
+.v3-botanical-card {
+  overflow: visible !important;
+  border-radius: var(--radius-xl);
+}
+
+.v3-botanical-card--compact {
+  padding: 18px 18px 16px;
+}
+
+.v3-botanical-card--full {
+  padding: 22px 20px 18px;
+}
+
+.v3-botanical-compact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.v3-botanical-compact__art {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+}
+
+.v3-botanical-compact__art .v3-botanical-svg {
+  width: 92px;
+  height: 92px;
+}
+
+.v3-botanical-compact__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v3-botanical-compact__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v3-botanical-title {
+  margin: 0;
+  font-size: 1.04rem;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.v3-botanical-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-active);
+  overflow: hidden;
+}
+
+.v3-botanical-bar--lg {
+  height: 9px;
+}
+
+.v3-botanical-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cat-nutrition) 0%, var(--purple-500) 58%, var(--accent-gold) 100%);
+  transition: width var(--duration-slow) var(--ease-calm);
+}
+
+.v3-botanical-msg {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.v3-plant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v3-plant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-snappy),
+    background-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy);
+}
+
+.v3-plant-pill:hover {
+  border-color: var(--border-gold-soft);
+  color: var(--text-primary);
+}
+
+.v3-plant-pill--active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.v3-plant-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(45, 33, 64, 0.22);
+}
+
+.v3-botanical-full {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v3-botanical-full__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3-botanical-full__stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+.v3-botanical-full__art {
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-gold-soft);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.v3-botanical-full__art .v3-botanical-svg {
+  width: 150px;
+  height: 150px;
+}
+
+.v3-botanical-full__stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.v3-botanical-full__score {
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.v3-botanical-full__next {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.v3-botanical-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.v3-botanical-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.v3-botanical-chip strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/* --------------------------------------------------------------------------
+   0G. Alışkanlıklar v3 — Kare Pastel Kartlar & 31 Günlük Aylık Nokta Tablosu
+   -------------------------------------------------------------------------- */
+.v3-habits-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.95fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.v3-habit-square-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 14px;
+}
+
+.v3-habit-sq {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 176px;
+  padding: 15px 15px 13px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-base) var(--ease-float),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-calm);
+}
+
+/* 5 Pastel Kart Tonu (Gündüz & Gece uyumlu) */
+.v3-habit-sq--peach {
+  background: linear-gradient(145deg, rgba(254, 244, 234, 0.94) 0%, rgba(255, 250, 245, 0.92) 100%);
+  border-color: rgba(235, 198, 162, 0.65);
+}
+
+.v3-habit-sq--lilac {
+  background: linear-gradient(145deg, rgba(242, 235, 253, 0.95) 0%, rgba(251, 248, 255, 0.92) 100%);
+  border-color: rgba(208, 191, 242, 0.7);
+}
+
+.v3-habit-sq--rose {
+  background: linear-gradient(145deg, rgba(253, 239, 245, 0.95) 0%, rgba(255, 249, 252, 0.92) 100%);
+  border-color: rgba(238, 194, 212, 0.7);
+}
+
+.v3-habit-sq--mint {
+  background: linear-gradient(145deg, rgba(235, 248, 242, 0.95) 0%, rgba(248, 253, 250, 0.92) 100%);
+  border-color: rgba(188, 224, 206, 0.72);
+}
+
+.v3-habit-sq--pearl {
+  background: linear-gradient(145deg, rgba(252, 246, 232, 0.95) 0%, rgba(255, 253, 248, 0.94) 100%);
+  border-color: rgba(223, 196, 142, 0.68);
+}
+
+[data-theme="dark"] .v3-habit-sq--peach {
+  background: linear-gradient(145deg, rgba(72, 48, 42, 0.72) 0%, rgba(44, 30, 56, 0.86) 100%);
+  border-color: rgba(237, 192, 143, 0.32);
+}
+
+[data-theme="dark"] .v3-habit-sq--lilac {
+  background: linear-gradient(145deg, rgba(58, 42, 92, 0.78) 0%, rgba(38, 28, 62, 0.88) 100%);
+  border-color: rgba(181, 146, 248, 0.34);
+}
+
+[data-theme="dark"] .v3-habit-sq--rose {
+  background: linear-gradient(145deg, rgba(74, 38, 60, 0.76) 0%, rgba(44, 26, 52, 0.88) 100%);
+  border-color: rgba(233, 166, 192, 0.34);
+}
+
+[data-theme="dark"] .v3-habit-sq--mint {
+  background: linear-gradient(145deg, rgba(35, 62, 58, 0.76) 0%, rgba(32, 34, 58, 0.88) 100%);
+  border-color: rgba(154, 210, 186, 0.32);
+}
+
+[data-theme="dark"] .v3-habit-sq--pearl {
+  background: linear-gradient(145deg, rgba(64, 52, 44, 0.76) 0%, rgba(40, 30, 58, 0.88) 100%);
+  border-color: rgba(227, 197, 130, 0.36);
+}
+
+.v3-habit-sq--done {
+  border-color: var(--accent-gold);
+  box-shadow: var(--shadow-glow);
+}
+
+.v3-habit-sq__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.v3-habit-sq__check {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.78);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-snappy),
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-fast) var(--ease-calm);
+}
+
+[data-theme="dark"] .v3-habit-sq__check {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.v3-habit-sq__check:hover {
+  transform: scale(1.07);
+  border-color: var(--accent-primary);
+}
+
+.v3-habit-sq__check--done {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-gold) 125%);
+  border-color: rgba(243, 227, 184, 0.85);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.34);
+}
+
+.v3-habit-sq__tools {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0.65;
+  transition: opacity var(--duration-fast) var(--ease-snappy);
+}
+
+.v3-habit-sq:hover .v3-habit-sq__tools {
+  opacity: 1;
+}
+
+.v3-habit-sq__tool-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+
+.v3-habit-sq__body {
+  position: relative;
+  z-index: 2;
+  margin: 12px 0 8px;
+}
+
+.v3-habit-sq__title {
+  font-size: 1.02rem;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.v3-habit-sq__sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.v3-habit-sq__foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.v3-habit-sq__cat {
+  font-weight: var(--weight-medium);
+}
+
+.v3-habit-sq__botanical {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  color: var(--accent-primary);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.v3-habit-sq--add {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.v3-habit-sq--add:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+.v3-habit-sq__add-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px dashed var(--border-strong);
+  display: grid;
+  place-items: center;
+}
+
+.v3-habit-sq__add-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.v3-habits-empty-card {
+  overflow: visible !important;
+  padding: 32px 26px 26px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* 31 Günlük Aylık Nokta Takipçisi */
+.v3-tracker-card {
+  padding: 20px 22px 18px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v3-tracker-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v3-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-month-nav__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.v3-month-nav__btn:hover {
+  border-color: var(--border-gold-soft);
+  color: var(--accent-primary);
+}
+
+.v3-month-nav__label {
+  font-size: 1.14rem;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  min-width: 120px;
+  text-align: center;
+}
+
+.v3-mode-switcher {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  gap: 3px;
+}
+
+.v3-mode-pill {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy);
+}
+
+.v3-mode-pill--active {
+  background: var(--bg-elevated);
+  border-color: var(--border-gold-soft);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-xs);
+}
+
+.v3-monthly-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.v3-monthly-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  min-width: 820px;
+}
+
+.v3-monthly-name-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 210px;
+  min-width: 190px;
+  max-width: 220px;
+  padding: 6px 12px 6px 4px;
+  background: var(--bg-elevated);
+  text-align: left;
+}
+
+.v3-monthly-th-label {
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.v3-monthly-th {
+  text-align: center;
+  padding: 4px 2px 8px;
+}
+
+.v3-monthly-day-pill {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.v3-monthly-th--today .v3-monthly-day-pill {
+  background: linear-gradient(135deg, var(--sidebar-bg) 0%, var(--accent-gold) 140%);
+  color: #ffffff;
+  font-weight: var(--weight-bold);
+  box-shadow: 0 3px 10px rgba(91, 35, 88, 0.28);
+}
+
+.v3-monthly-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.v3-monthly-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.v3-monthly-name-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.v3-monthly-name {
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-monthly-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.v3-monthly-td {
+  text-align: center;
+  padding: 4px 2px;
+}
+
+.v3-monthly-td--today {
+  background: var(--gold-soft);
+  border-radius: 8px;
+}
+
+.v3-dot-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: middle;
+  transition:
+    transform var(--duration-fast) var(--ease-snappy),
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-fast) var(--ease-calm);
+}
+
+.v3-dot-btn:hover {
+  transform: scale(1.18);
+  border-color: var(--accent-primary);
+}
+
+.v3-dot-btn--future {
+  opacity: 0.45;
+}
+
+.v3-dot-btn--today:not(.v3-dot-btn--done) {
+  border-color: var(--accent-gold);
+}
+
+.v3-dot-btn--done {
+  border-color: rgba(243, 227, 184, 0.85);
+  background: linear-gradient(135deg, var(--sidebar-bg) 0%, var(--accent-primary) 55%, var(--accent-gold) 125%);
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.34);
+  opacity: 1;
+}
+
+.v3-tracker-footnote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.v3-tracker-empty {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* --------------------------------------------------------------------------
    Shared v3.0 Surface & Offline Media Upload Dropzone
    -------------------------------------------------------------------------- */
 .v3-section-grid {
@@ -1322,7 +2001,8 @@
 }
 
 @media (max-width: 900px) {
-  .v3-preview-grid {
+  .v3-preview-grid,
+  .v3-habits-top {
     grid-template-columns: 1fr;
   }
 }

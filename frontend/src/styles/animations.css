@@ -65,6 +65,16 @@
   }
 }
 
+@keyframes botanical-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
 @keyframes v3-sparkle-particle {
   0% {
     opacity: 0;
@@ -134,12 +144,18 @@
   animation: float-soft 5.2s ease-in-out infinite;
 }
 
+.v3-botanical-sway {
+  transform-origin: 90px 128px;
+  animation: botanical-sway 5.6s ease-in-out infinite;
+}
+
 /* Reduced Motion Accessibility Protection */
 @media (prefers-reduced-motion: reduce) {
   .anim-sparkle-burst,
   .anim-bloom-gentle,
   .anim-card-pop,
   .anim-float-soft,
+  .v3-botanical-sway,
   .v3-sparkle-particle {
     animation: none !important;
     transition: none !important;

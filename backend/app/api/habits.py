@@ -5,16 +5,18 @@ from __future__ import annotations
 from datetime import date as DateType
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Body, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.schemas import (
     HabitCreate,
     HabitRead,
+    HabitToggleRequest,
     HabitUpdate,
     HabitWeeklyMatrixResponse,
     HabitWithStatus,
+    MonthlyHabitMatrixResponse,
 )
 from app.services import habit_service
 
@@ -49,6 +51,28 @@ def get_weekly_habits(
     resolved_end = end_date or DateType.today()
     return habit_service.get_weekly_habit_matrix(
         db, resolved_end, include_archived=include_archived
+    )
+
+
+@router.get(
+    "/monthly",
+    response_model=MonthlyHabitMatrixResponse,
+    summary="Seçili ayın 28–31 günlük alışkanlık nokta matrisini getir (v3.0)",
+)
+def get_monthly_habits(
+    year: Optional[int] = Query(default=None, ge=2020, le=2100),
+    month: Optional[int] = Query(default=None, ge=1, le=12),
+    include_archived: bool = Query(default=False),
+    db: Session = Depends(get_db),
+) -> MonthlyHabitMatrixResponse:
+    today = DateType.today()
+    resolved_year = year or today.year
+    resolved_month = month or today.month
+    return habit_service.get_monthly_habit_matrix(
+        db,
+        year=resolved_year,
+        month=resolved_month,
+        include_archived=include_archived,
     )
 
 
@@ -88,15 +112,17 @@ def delete_habit(habit_id: int, db: Session = Depends(get_db)) -> Response:
 @router.post(
     "/{habit_id}/toggle",
     response_model=HabitWithStatus,
-    summary="Belirli bir gün için alışkanlık durumunu aç/kapa",
+    summary="Belirli bir gün için alışkanlık durumunu aç/kapa (query veya JSON log_date)",
 )
 def toggle_habit_post(
     habit_id: int,
     selected_date: Optional[DateType] = Query(default=None, alias="date"),
     target_date: Optional[DateType] = Query(default=None),
+    payload: Optional[HabitToggleRequest] = Body(default=None),
     db: Session = Depends(get_db),
 ) -> HabitWithStatus:
-    day = selected_date or target_date or DateType.today()
+    body_date = payload.log_date if payload is not None else None
+    day = body_date or selected_date or target_date or DateType.today()
     return habit_service.toggle_habit_for_date(db, habit_id, day)
 
 
@@ -109,7 +135,9 @@ def toggle_habit_patch(
     habit_id: int,
     selected_date: Optional[DateType] = Query(default=None, alias="date"),
     target_date: Optional[DateType] = Query(default=None),
+    payload: Optional[HabitToggleRequest] = Body(default=None),
     db: Session = Depends(get_db),
 ) -> HabitWithStatus:
-    day = selected_date or target_date or DateType.today()
+    body_date = payload.log_date if payload is not None else None
+    day = body_date or selected_date or target_date or DateType.today()
     return habit_service.toggle_habit_for_date(db, habit_id, day)

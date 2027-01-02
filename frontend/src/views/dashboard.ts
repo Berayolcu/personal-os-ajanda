@@ -8,6 +8,10 @@
  */
 
 import {
+  createBotanicalWidget,
+  notifyBotanicalRefresh,
+} from '@/components/botanical-widget';
+import {
   createCard,
   createEmptyState,
   escapeHtml,
@@ -607,6 +611,11 @@ export function renderDashboardView(
   let weekStripReqSeq = 0;
   let isAddingFocusTask = false;
   let disposed = false;
+
+  const botanicalWidget = createBotanicalWidget({
+    variant: 'compact',
+    targetDate: store.getState().selectedDate,
+  });
 
   const loadWeekStrip = (targetDate: string): void => {
     lastWeekTargetDate = targetDate;
@@ -1379,6 +1388,14 @@ export function renderDashboardView(
       })
     );
 
+    // Sağ 0: Büyüyen Dijital Botanik Köşesi (Compact)
+    rightStack.appendChild(botanicalWidget.element);
+
+    const rightDivider0 = document.createElement('div');
+    rightDivider0.className = 'sparkle-divider dash-stack-divider';
+    rightDivider0.setAttribute('aria-hidden', 'true');
+    rightStack.appendChild(rightDivider0);
+
     // Sağ 1: Ruh Hali, Uyku & Beden Özeti
     const mood = overview?.latest_mood;
     const nextSocial = overview?.next_social_event;
@@ -1687,9 +1704,10 @@ export function renderDashboardView(
         celebrateCompletion(actionEl, 'tick');
         void actions
           .incrementWater(250)
-          .then((waterMl) =>
-            toast.success('+250 ml su eklendi ✦', `Bugünkü toplam: ${waterMl} ml`)
-          )
+          .then((waterMl) => {
+            notifyBotanicalRefresh();
+            toast.success('+250 ml su eklendi ✦', `Bugünkü toplam: ${waterMl} ml`);
+          })
           .catch(() => toast.error('Su güncellenemedi', 'API bağlantısını kontrol edin.'));
       }
       return;
@@ -1705,7 +1723,10 @@ export function renderDashboardView(
         }
         void actions
           .toggleTask(taskId)
-          .then(() => loadWeekStrip(store.getState().selectedDate))
+          .then(() => {
+            loadWeekStrip(store.getState().selectedDate);
+            notifyBotanicalRefresh();
+          })
           .catch(() => toast.error('Görev güncellenemedi', 'API bağlantısını kontrol edin.'));
       }
       return;
@@ -1721,7 +1742,10 @@ export function renderDashboardView(
         }
         void actions
           .toggleHabit(habitId)
-          .then(() => loadWeekStrip(store.getState().selectedDate))
+          .then(() => {
+            loadWeekStrip(store.getState().selectedDate);
+            notifyBotanicalRefresh();
+          })
           .catch(() =>
             toast.error('Alışkanlık güncellenemedi', 'API bağlantısını kontrol edin.')
           );
@@ -1787,14 +1811,17 @@ export function renderDashboardView(
     }
     if (dateChanged || (overviewChanged && next.selectedDate !== lastWeekTargetDate)) {
       loadWeekStrip(next.selectedDate);
+      botanicalWidget.refresh(next.selectedDate);
     } else if (overviewChanged && next.backendOnline === true) {
       loadWeekStrip(next.selectedDate);
+      botanicalWidget.refresh(next.selectedDate);
     }
   });
 
   return () => {
     disposed = true;
     unsubscribe();
+    botanicalWidget.destroy();
     container.removeEventListener('click', handleClick);
     container.removeEventListener('submit', handleSubmit);
   };

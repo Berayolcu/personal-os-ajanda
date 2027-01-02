@@ -40,6 +40,7 @@ export type JournalEntryType =
 export type ExamType = 'resit' | 'midterm' | 'final' | 'quiz' | 'project';
 export type ExamStatus = 'upcoming' | 'completed' | 'missed';
 export type TopicStatus = 'todo' | 'in_progress' | 'review' | 'done';
+export type HabitFrequency = 'daily' | 'weekdays' | 'weekly';
 
 export interface PhaseMilestone {
   id: number;
@@ -779,6 +780,52 @@ export interface WeekStripResponse {
   days: WeekStripDay[];
 }
 
+export interface MonthlyHabitItem {
+  id: number;
+  name: string;
+  icon: string;
+  category: string;
+  frequency: string;
+  target_per_week: number;
+  color: string;
+  streak: number;
+  completed_days: number[];
+  completed_today: boolean;
+  month_completion_count: number;
+  month_completion_pct: number;
+}
+
+export interface MonthlyHabitMatrixResponse {
+  year: number;
+  month: number;
+  month_label: string;
+  days_in_month: number;
+  today_day: number | null;
+  today_done_count: number;
+  active_habit_count: number;
+  habits: MonthlyHabitItem[];
+}
+
+export type BotanicalStageKey = 'seed' | 'sprout' | 'leafy' | 'bud' | 'bloom';
+
+export interface BotanicalBreakdown {
+  habits_done: number;
+  water_days_met: number;
+  workouts_done: number;
+  tasks_done: number;
+}
+
+export interface BotanicalStatusResponse {
+  week_label: string;
+  growth_score: number;
+  stage: number;
+  stage_key: BotanicalStageKey;
+  stage_label: string;
+  next_stage_at: number | null;
+  gentle_message: string;
+  breakdown: BotanicalBreakdown;
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -1196,6 +1243,12 @@ export const personalOsApi = {
         ? `/system/week-strip?target_date=${encodeURIComponent(targetDate)}`
         : '/system/week-strip'
     ),
+  getBotanicalStatus: (targetDate?: string): Promise<BotanicalStatusResponse> =>
+    apiClient.get<BotanicalStatusResponse>(
+      targetDate
+        ? `/system/botanical?target_date=${encodeURIComponent(targetDate)}`
+        : '/system/botanical'
+    ),
   seedDatabase: (force = false): Promise<SeedResponse> =>
     apiClient.post<SeedResponse>('/system/seed', { force }),
 
@@ -1311,6 +1364,27 @@ export const personalOsApi = {
     apiClient.get<HabitWeeklyMatrixResponse>(
       `/habits/weekly?end_date=${encodeURIComponent(endDate)}&include_archived=${includeArchived ? 'true' : 'false'}`
     ),
+  getMonthlyHabits: (
+    year?: number,
+    month?: number,
+    includeArchived = false
+  ): Promise<MonthlyHabitMatrixResponse> => {
+    const params = new URLSearchParams();
+    if (year !== undefined) params.set('year', String(year));
+    if (month !== undefined) params.set('month', String(month));
+    if (includeArchived) params.set('include_archived', 'true');
+    const qs = params.toString();
+    return apiClient.get<MonthlyHabitMatrixResponse>(
+      qs ? `/habits/monthly?${qs}` : '/habits/monthly'
+    );
+  },
+  toggleHabitDate: (
+    habitId: number,
+    logDate: string
+  ): Promise<HabitWithStatus> =>
+    apiClient.post<HabitWithStatus>(`/habits/${habitId}/toggle`, {
+      log_date: logDate,
+    }),
   createHabit: (payload: HabitCreatePayload): Promise<HabitItem> =>
     apiClient.post<HabitItem>('/habits', payload),
   updateHabit: (

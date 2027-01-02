@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import engine, get_db, init_db
 from app.schemas import (
+    BotanicalStatusResponse,
     HealthResponse,
     InitResponse,
     OverviewResponse,
@@ -19,6 +20,7 @@ from app.schemas import (
     SeedResponse,
     WeekStripResponse,
 )
+from app.services.botanical_service import compute_botanical_status
 from app.services.overview_service import build_daily_overview, build_week_strip
 from app.services.seed_service import get_table_counts, seed_default_data
 
@@ -128,3 +130,20 @@ def get_system_week_strip(
     """Return Monday-Sunday 7-day completion, workout, and mood metrics without N+1 queries."""
     resolved_date = target_date or date.today()
     return build_week_strip(db, resolved_date)
+
+
+@router.get(
+    "/system/botanical",
+    response_model=BotanicalStatusResponse,
+    summary="Haftalık alışkanlık, su, spor ve görev ilerlemesine göre botanik büyüme durumu (v3.0)",
+)
+def get_system_botanical(
+    target_date: Optional[date] = Query(
+        default=None,
+        description="ISO tarih (YYYY-MM-DD). Boş bırakılırsa bugünün bulunduğu hafta hesaplanır.",
+    ),
+    db: Session = Depends(get_db),
+) -> BotanicalStatusResponse:
+    """Compute weekly 0-100 botanical growth score and 5-stage bloom status."""
+    resolved_date = target_date or date.today()
+    return compute_botanical_status(db, resolved_date)
