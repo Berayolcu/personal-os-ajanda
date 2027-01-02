@@ -27,6 +27,7 @@ import { renderDashboardView } from '@/views/dashboard';
 import { renderFocusView } from '@/views/focus';
 import { renderHabitsView } from '@/views/habits';
 import { renderJournalView } from '@/views/journal';
+import { renderLibraryView } from '@/views/library';
 import { renderMoodView } from '@/views/mood';
 import { renderNutritionView } from '@/views/nutrition';
 import { renderPhasesView } from '@/views/phases';
@@ -122,6 +123,7 @@ function bootstrap(): void {
       case '/journal':
         return renderJournalView(outlet);
       case '/library':
+        return renderLibraryView(outlet);
       case '/vision':
       case '/finance':
         return renderV3PreviewView(outlet, meta, navigate);

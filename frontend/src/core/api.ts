@@ -826,6 +826,65 @@ export interface BotanicalStatusResponse {
   breakdown: BotanicalBreakdown;
 }
 
+export type BookStatus = 'reading' | 'want_to_read' | 'finished' | 'paused';
+
+export interface BookItem {
+  id: number;
+  title: string;
+  author: string | null;
+  status: BookStatus;
+  total_pages: number;
+  current_page: number;
+  rating: number | null;
+  cover_url: string | null;
+  spine_color: string;
+  category: string | null;
+  favorite_quote: string | null;
+  notes: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+  progress_pct: number;
+  just_finished?: boolean;
+}
+
+export interface BookCreatePayload {
+  title: string;
+  author?: string | null;
+  status?: BookStatus;
+  total_pages?: number;
+  current_page?: number;
+  rating?: number | null;
+  cover_url?: string | null;
+  spine_color?: string;
+  category?: string | null;
+  favorite_quote?: string | null;
+  notes?: string | null;
+  started_at?: string | null;
+  finished_at?: string | null;
+}
+
+export type BookUpdatePayload = Partial<BookCreatePayload>;
+
+export interface BookProgressPayload {
+  current_page?: number;
+  delta_pages?: number;
+  auto_finish?: boolean;
+}
+
+export interface LibrarySummary {
+  total_books: number;
+  reading_count: number;
+  want_to_read_count: number;
+  finished_count: number;
+  paused_count: number;
+  finished_this_year: number;
+  total_pages_read: number;
+  quotes_count: number;
+  current_year: number;
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -1564,6 +1623,36 @@ export const personalOsApi = {
   // Yerel Offline Medya Yükleme & Silme (v3.0)
   uploadMedia,
   deleteMedia,
+
+  // Kişisel Kütüphane & Kültür Rafı (v3.0)
+  getBooks: (filters?: {
+    status?: BookStatus | '';
+    category?: string;
+    search?: string;
+  }): Promise<BookItem[]> => {
+    const params = new URLSearchParams();
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.category) params.set('category', filters.category);
+    if (filters?.search?.trim()) params.set('search', filters.search.trim());
+    const qs = params.toString();
+    return apiClient.get<BookItem[]>(qs ? `/library/books?${qs}` : '/library/books');
+  },
+  getLibrarySummary: (): Promise<LibrarySummary> =>
+    apiClient.get<LibrarySummary>('/library/summary'),
+  createBook: (payload: BookCreatePayload): Promise<BookItem> =>
+    apiClient.post<BookItem>('/library/books', payload),
+  updateBook: (bookId: number, payload: BookUpdatePayload): Promise<BookItem> =>
+    apiClient.request<BookItem>(`/library/books/${bookId}`, {
+      method: 'PUT',
+      body: payload,
+    }),
+  updateBookProgress: (
+    bookId: number,
+    payload: BookProgressPayload
+  ): Promise<BookItem> =>
+    apiClient.patch<BookItem>(`/library/books/${bookId}/progress`, payload),
+  deleteBook: (bookId: number): Promise<void> =>
+    apiClient.delete<void>(`/library/books/${bookId}`),
 
   // Birleşik Global Arama (v3.0)
   globalSearch: (

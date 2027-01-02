@@ -61,9 +61,12 @@ from app.schemas.journal import (
 from app.schemas.library import (
     BookBase,
     BookCreate,
+    BookProgressUpdate,
     BookRead,
+    BookResponse,
     BookStatus,
     BookUpdate,
+    LibrarySummaryResponse,
 )
 from app.schemas.media import MediaDeleteResponse, MediaUploadResponse
 from app.schemas.phase import (
@@ -160,7 +163,9 @@ __all__ = [
     "BiometricTrendResponse",
     "BookBase",
     "BookCreate",
+    "BookProgressUpdate",
     "BookRead",
+    "BookResponse",
     "BookStatus",
     "BookUpdate",
     "BotanicalBreakdown",
@@ -205,6 +210,7 @@ __all__ = [
     "JournalEntryCreate",
     "JournalEntryRead",
     "JournalEntryUpdate",
+    "LibrarySummaryResponse",
     "MediaDeleteResponse",
     "MediaUploadResponse",
     "MonthlyHabitItem",

@@ -171,7 +171,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     section: 'Yaşam Klasörlerim',
     icon: 'book-open',
     tone: 'plum',
-    status: 'planned',
+    status: 'active',
     isV3: true,
     summary:
       'Yerel çevrimdışı kitap kapakları, renkli kitap sırtları, sayfa ilerleme çubuğu, yıldızlı puanlama ve favori alıntı defteri.',
