@@ -22,6 +22,7 @@ from app.api import (
     media_router,
     phases_router,
     quick_add_router,
+    search_router,
     settings_router,
     tasks_router,
     wellness_router,
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     application.include_router(analytics_router, prefix=prefix)
     application.include_router(insights_router, prefix=prefix)
     application.include_router(settings_router, prefix=prefix)
+    application.include_router(search_router, prefix=prefix)
     application.include_router(quick_add_router, prefix=prefix)
 
     # 2. Vite üretim çıktısı (/assets/*) doğrudan servis edilir

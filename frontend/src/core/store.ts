@@ -13,8 +13,14 @@ import {
 } from '@/core/api';
 import {
   type ThemeMode,
+  type ThemePalette,
+  applyPalette,
+  applySoundEffects,
   applyTheme,
+  getInitialPalette,
+  getInitialSoundEffects,
   getInitialTheme,
+  isValidPalette,
   toggleTheme,
 } from '@/core/theme';
 
@@ -57,12 +63,15 @@ export function formatTurkishDate(isoDate: string, includeWeekday = true): strin
 
 export interface AppState {
   theme: ThemeMode;
+  palette: ThemePalette;
+  soundEffectsEnabled: boolean;
   flexMode: boolean;
   selectedDate: string;
   currentPath: string;
   sidebarCollapsed: boolean;
   mobileSidebarOpen: boolean;
   quickAddOpen: boolean;
+  searchModalOpen: boolean;
   backendOnline: boolean | null;
   isLoadingOverview: boolean;
   health: HealthResponse | null;
@@ -124,17 +133,23 @@ class ReactiveStore {
 
 const initialTheme = getInitialTheme();
 applyTheme(initialTheme, false);
+const initialPalette = getInitialPalette();
+applyPalette(initialPalette, false);
+const initialSoundEffects = getInitialSoundEffects();
 const initialFlexMode = readInitialFlexMode();
 applyFlexModeAttr(initialFlexMode);
 
 export const store = new ReactiveStore({
   theme: initialTheme,
+  palette: initialPalette,
+  soundEffectsEnabled: initialSoundEffects,
   flexMode: initialFlexMode,
   selectedDate: getTodayIsoDate(),
   currentPath: '/dashboard',
   sidebarCollapsed: readInitialSidebarCollapsed(),
   mobileSidebarOpen: false,
   quickAddOpen: false,
+  searchModalOpen: false,
   backendOnline: null,
   isLoadingOverview: false,
   health: null,
@@ -152,6 +167,40 @@ export const actions = {
   toggleTheme(): void {
     const next = toggleTheme(store.getState().theme);
     store.setState({ theme: next });
+  },
+
+  setPalette(palette: ThemePalette, syncServer = true): void {
+    const safePalette = applyPalette(palette, true);
+    const currentPrefs = store.getState().preferences;
+    store.setState({
+      palette: safePalette,
+      preferences: currentPrefs
+        ? { ...currentPrefs, theme_palette: safePalette }
+        : currentPrefs,
+    });
+    if (syncServer && store.getState().backendOnline !== false) {
+      void personalOsApi
+        .updatePreferences({ theme_palette: safePalette })
+        .then((prefs) => store.setState({ preferences: prefs }))
+        .catch(() => {});
+    }
+  },
+
+  setSoundEffectsEnabled(enabled: boolean, syncServer = true): void {
+    applySoundEffects(enabled, true);
+    const currentPrefs = store.getState().preferences;
+    store.setState({
+      soundEffectsEnabled: enabled,
+      preferences: currentPrefs
+        ? { ...currentPrefs, sound_effects_enabled: enabled }
+        : currentPrefs,
+    });
+    if (syncServer && store.getState().backendOnline !== false) {
+      void personalOsApi
+        .updatePreferences({ sound_effects_enabled: enabled })
+        .then((prefs) => store.setState({ preferences: prefs }))
+        .catch(() => {});
+    }
   },
 
   setFlexMode(enabled: boolean, syncServer = true): void {
@@ -195,7 +244,17 @@ export const actions = {
   },
 
   setQuickAddOpen(open: boolean): void {
-    store.setState({ quickAddOpen: open });
+    store.setState({
+      quickAddOpen: open,
+      ...(open ? { searchModalOpen: false } : {}),
+    });
+  },
+
+  setSearchModalOpen(open: boolean): void {
+    store.setState({
+      searchModalOpen: open,
+      ...(open ? { quickAddOpen: false } : {}),
+    });
   },
 
   async setSelectedDate(isoDate: string): Promise<void> {
@@ -217,12 +276,24 @@ export const actions = {
         personalOsApi.getHealth(),
         personalOsApi.getOverview(targetDate),
       ]);
+      const serverPrefs = overview.preferences;
+      const syncedPalette =
+        serverPrefs && isValidPalette(serverPrefs.theme_palette)
+          ? applyPalette(serverPrefs.theme_palette, true)
+          : store.getState().palette;
+      const syncedSound =
+        serverPrefs !== null && serverPrefs !== undefined
+          ? applySoundEffects(Boolean(serverPrefs.sound_effects_enabled), true)
+          : store.getState().soundEffectsEnabled;
+
       store.setState({
         backendOnline: health.database_ok,
         health,
         overview,
         activePhase: overview.active_phase,
-        preferences: overview.preferences,
+        preferences: serverPrefs,
+        palette: syncedPalette,
+        soundEffectsEnabled: syncedSound,
         isLoadingOverview: false,
       });
       return true;
@@ -253,10 +324,17 @@ export const actions = {
       confirmation_text: confirmationText,
     });
     actions.setFlexMode(false, false);
+    const resetPalette = applyPalette(result.preferences.theme_palette, true);
+    const resetSound = applySoundEffects(
+      Boolean(result.preferences.sound_effects_enabled),
+      true
+    );
     store.setState({
       selectedDate: getTodayIsoDate(),
       activePhase: null,
       preferences: result.preferences,
+      palette: resetPalette,
+      soundEffectsEnabled: resetSound,
     });
     await actions.refreshOverview();
     return result;

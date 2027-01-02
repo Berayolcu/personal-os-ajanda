@@ -1,6 +1,7 @@
 /**
- * Sticky Topbar component with route title, Active Phase selector badge,
- * Smart Notifications & Flex Mode popover (Modül 19), Date Navigator, Quick Add, and Theme Toggle.
+ * Sticky Topbar bileşeni: rota başlığı, Aktif Faz seçicisi,
+ * Akıllı Öneriler & Esneme Modu popover'ı (M19), Tarih gezgini,
+ * Hızlı Ekle (⌘⇧K) ve 4'lü Butik Tema Stüdyosu Popover'ı.
  */
 
 import { escapeHtml, iconSvg, toast } from '@/components/card';
@@ -12,6 +13,7 @@ import {
   store,
   type AppState,
 } from '@/core/store';
+import { BOUTIQUE_PALETTES, isValidPalette } from '@/core/theme';
 
 export interface TopbarHandle {
   element: HTMLElement;
@@ -39,6 +41,7 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
 
   let phaseMenuOpen = false;
   let insightsMenuOpen = false;
+  let themeStudioOpen = false;
 
   const render = (state: AppState): void => {
     const routeMeta = findRouteMeta(state.currentPath);
@@ -53,7 +56,7 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
     const todayIso = getTodayIsoDate();
     const isToday = state.selectedDate === todayIso;
     const dateLabel = formatTurkishDate(state.selectedDate, false);
-    const shortcutLabel = isMacPlatform ? '⌘K' : 'Ctrl K';
+    const quickAddShortcut = isMacPlatform ? '⌘⇧K' : 'Ctrl⇧K';
 
     const phaseLabel = activePhase ? activePhase.name : 'Faz Tanımlanmadı';
     const phaseColor = activePhase
@@ -113,6 +116,37 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
             .join('')
         : `<div class="phase-menu__meta" style="padding:10px;">Şu an için yeni bir öneri bulunmuyor.</div>`;
 
+    const paletteCardsHtml = BOUTIQUE_PALETTES.map((palette) => {
+      const isActive = state.palette === palette.id;
+      const swatches =
+        state.theme === 'dark' ? palette.swatchesDark : palette.swatchesLight;
+      return `
+        <button
+          type="button"
+          class="palette-card${isActive ? ' palette-card--active' : ''}"
+          data-select-palette="${palette.id}"
+          aria-pressed="${isActive ? 'true' : 'false'}"
+        >
+          <span class="palette-card__left">
+            <span class="palette-swatches" aria-hidden="true">
+              <span class="palette-swatch" style="background:${swatches[0]};"></span>
+              <span class="palette-swatch" style="background:${swatches[1]};"></span>
+              <span class="palette-swatch" style="background:${swatches[2]};"></span>
+            </span>
+            <span class="palette-card__info">
+              <span class="palette-card__name">${escapeHtml(palette.name)}</span>
+              <span class="palette-card__desc">${escapeHtml(palette.subtitle)}</span>
+            </span>
+          </span>
+          ${
+            isActive
+              ? `<span class="palette-card__check" aria-hidden="true">${iconSvg('check', 12)}</span>`
+              : ''
+          }
+        </button>
+      `;
+    }).join('');
+
     header.innerHTML = `
       <div class="topbar__left">
         <button
@@ -136,7 +170,7 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
 
         <div class="topbar__title-group">
           <h1 class="topbar__title font-display">${escapeHtml(routeMeta.title)}</h1>
-          <span class="topbar__module-code badge-silver">${routeMeta.code}</span>
+          <span class="topbar__module-code badge-silver">${escapeHtml(routeMeta.code)}</span>
           ${
             state.flexMode
               ? `<button type="button" class="badge-lilac" data-action="toggle-flex-mode" title="Esneme Modu aktif — kapatmak için tıkla">🌿 Esneme Modu</button>`
@@ -228,28 +262,113 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
           type="button"
           class="btn btn-primary btn-sm btn-quick-add glow-hover"
           data-action="open-quick-add"
-          title="Hızlı Görev veya Kayıt Ekle (${shortcutLabel})"
+          title="Hızlı Görev veya Kayıt Ekle (${quickAddShortcut})"
         >
           ${iconSvg('plus', 15)}
           <span class="btn-quick-add__label">Hızlı Ekle</span>
-          <kbd class="kbd btn-quick-add__kbd">${shortcutLabel}</kbd>
+          <kbd class="kbd btn-quick-add__kbd">${quickAddShortcut}</kbd>
         </button>
 
-        <button
-          type="button"
-          class="btn-icon topbar-icon-btn"
-          data-action="toggle-theme"
-          title="${state.theme === 'dark' ? 'Gündüz (Pudra Lila) temaya geç' : 'Gece (Kadife Mor) temaya geç'}"
-          aria-label="Tema değiştir"
-        >
-          ${iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 16)}
-        </button>
+        <div class="phase-dropdown">
+          <button
+            type="button"
+            class="theme-studio-btn"
+            data-action="toggle-theme-studio"
+            aria-expanded="${themeStudioOpen ? 'true' : 'false'}"
+            title="Butik Tema Stüdyosu (4 Palet & Gündüz/Gece)"
+            aria-label="Butik Tema Stüdyosu"
+          >
+            <span class="theme-studio-btn__dot" aria-hidden="true"></span>
+            ${iconSvg('palette', 15)}
+            ${iconSvg(state.theme === 'dark' ? 'moon' : 'sun', 14)}
+          </button>
+
+          <div
+            class="phase-menu theme-studio-popover surface-glass border-gold-soft${themeStudioOpen ? ' phase-menu--open' : ''}"
+            role="dialog"
+            aria-label="Butik Tema Stüdyosu"
+          >
+            <div class="theme-studio-popover__header">
+              <div>
+                <div class="eyebrow-script" style="font-size:1.1rem;margin-bottom:0;">butik görünüm ✦</div>
+                <h2 class="theme-studio-popover__title">Tema Stüdyosu</h2>
+              </div>
+              <span class="badge-gold">4 Palet</span>
+            </div>
+
+            <div class="theme-mode-pill" role="group" aria-label="Gündüz ve Gece modu">
+              <button
+                type="button"
+                class="theme-mode-pill__btn${state.theme === 'light' ? ' theme-mode-pill__btn--active' : ''}"
+                data-set-mode="light"
+              >
+                ${iconSvg('sun', 14)}
+                <span>Gündüz</span>
+              </button>
+              <button
+                type="button"
+                class="theme-mode-pill__btn${state.theme === 'dark' ? ' theme-mode-pill__btn--active' : ''}"
+                data-set-mode="dark"
+              >
+                ${iconSvg('moon', 14)}
+                <span>Gece</span>
+              </button>
+            </div>
+
+            <div class="palette-grid" role="group" aria-label="Butik renk paletleri">
+              ${paletteCardsHtml}
+            </div>
+
+            <div class="studio-sound-row">
+              <div class="studio-sound-row__text">
+                <span style="color:var(--accent-primary);display:grid;place-items:center;">
+                  ${iconSvg(state.soundEffectsEnabled ? 'volume-2' : 'volume-x', 16)}
+                </span>
+                <div>
+                  <div class="studio-sound-row__title">Mikro Ses Efektleri</div>
+                  <div class="studio-sound-row__sub">Görev tamamlama yumuşak sesi</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked="${state.soundEffectsEnabled ? 'true' : 'false'}"
+                aria-label="Mikro ses efektlerini aç veya kapat"
+                class="v3-switch${state.soundEffectsEnabled ? ' v3-switch--on' : ''}"
+                data-action="toggle-sound-effects"
+              ></button>
+            </div>
+          </div>
+        </div>
       </div>
     `;
   };
 
   header.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
+
+    const modeBtn = target?.closest<HTMLElement>('[data-set-mode]');
+    if (modeBtn) {
+      const mode = modeBtn.dataset.setMode;
+      if (mode === 'light' || mode === 'dark') {
+        actions.setTheme(mode, true);
+      }
+      return;
+    }
+
+    const paletteBtn = target?.closest<HTMLElement>('[data-select-palette]');
+    if (paletteBtn) {
+      const nextPalette = paletteBtn.dataset.selectPalette;
+      if (isValidPalette(nextPalette)) {
+        actions.setPalette(nextPalette, true);
+        const found = BOUTIQUE_PALETTES.find((p) => p.id === nextPalette);
+        if (found) {
+          toast.info('Palet güncellendi', `${found.name} teması etkinleştirildi.`);
+        }
+      }
+      return;
+    }
+
     const actionBtn = target?.closest<HTMLElement>('[data-action]');
     if (actionBtn) {
       const action = actionBtn.dataset.action;
@@ -260,11 +379,27 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
       } else if (action === 'toggle-phase-menu') {
         phaseMenuOpen = !phaseMenuOpen;
         insightsMenuOpen = false;
+        themeStudioOpen = false;
         render(store.getState());
       } else if (action === 'toggle-insights-menu') {
         insightsMenuOpen = !insightsMenuOpen;
         phaseMenuOpen = false;
+        themeStudioOpen = false;
         render(store.getState());
+      } else if (action === 'toggle-theme-studio') {
+        themeStudioOpen = !themeStudioOpen;
+        phaseMenuOpen = false;
+        insightsMenuOpen = false;
+        render(store.getState());
+      } else if (action === 'toggle-sound-effects') {
+        const nextSound = !store.getState().soundEffectsEnabled;
+        actions.setSoundEffectsEnabled(nextSound, true);
+        toast.info(
+          nextSound ? 'Mikro ses efektleri açıldı' : 'Mikro ses efektleri kapatıldı',
+          nextSound
+            ? 'Görev ve alışkanlık tamamlarken yumuşak bildirim sesi çalacak.'
+            : 'Sessiz mod etkinleştirildi.'
+        );
       } else if (action === 'toggle-flex-mode') {
         const enabled = actions.toggleFlexMode();
         toast.info(
@@ -331,19 +466,21 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
   });
 
   const handleDocumentClick = (event: MouseEvent): void => {
-    if (!phaseMenuOpen && !insightsMenuOpen) return;
+    if (!phaseMenuOpen && !insightsMenuOpen && !themeStudioOpen) return;
     const target = event.target as Node | null;
     if (target && !header.contains(target)) {
       phaseMenuOpen = false;
       insightsMenuOpen = false;
+      themeStudioOpen = false;
       render(store.getState());
     }
   };
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && (phaseMenuOpen || insightsMenuOpen)) {
+    if (event.key === 'Escape' && (phaseMenuOpen || insightsMenuOpen || themeStudioOpen)) {
       phaseMenuOpen = false;
       insightsMenuOpen = false;
+      themeStudioOpen = false;
       render(store.getState());
     }
   };
@@ -356,6 +493,8 @@ export function createTopbar(onNavigate: (path: string) => void): TopbarHandle {
     if (
       next.currentPath !== prev.currentPath ||
       next.theme !== prev.theme ||
+      next.palette !== prev.palette ||
+      next.soundEffectsEnabled !== prev.soundEffectsEnabled ||
       next.flexMode !== prev.flexMode ||
       next.selectedDate !== prev.selectedDate ||
       next.activePhase !== prev.activePhase ||

@@ -1,15 +1,14 @@
 /**
- * Lightweight client-side hash router and complete 20-module Personal OS route registry.
- * Faz 1–5 (Modül 1–20) tamamı aktif: 20/20 modül!
+ * İstemci tarafı hash router ve 20 aktif v2.0 modülü + 3 yeni v3.0 Yaşam Klasörü rota kaydı.
  */
 
 import { actions } from '@/core/store';
 
 export type NavSection =
-  | 'Zaman & Planlama'
-  | 'Akademik (Büt)'
-  | 'Beden & Sağlık'
-  | 'Zihin & Yansıma'
+  | 'Bugün & Akış'
+  | 'Planlama & Akademik'
+  | 'Yaşam Klasörlerim'
+  | 'Beden & Zihin'
   | 'Analiz & Sistem';
 
 export type AccentTone = 'sage' | 'indigo' | 'terracotta' | 'olive' | 'plum';
@@ -24,19 +23,24 @@ export interface ModuleRouteMeta {
   icon: string;
   tone: AccentTone;
   status: 'active' | 'planned';
+  isV3?: boolean;
   summary: string;
   plannedFeatures: string[];
   backingTables: string[];
+  keywords?: readonly string[];
 }
 
 export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
+  // -------------------------------------------------------------------------
+  // 1. Bugün & Akış
+  // -------------------------------------------------------------------------
   {
     path: '/dashboard',
     moduleNumber: 17,
     code: 'M17',
     title: 'Ana Kontrol Paneli',
     shortLabel: 'Ana Panel',
-    section: 'Zaman & Planlama',
+    section: 'Bugün & Akış',
     icon: 'layout',
     tone: 'sage',
     status: 'active',
@@ -48,25 +52,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Bugünün zaman blokları, sosyal/hobi ve mental özet',
     ],
     backingTables: ['phases', 'tasks', 'habits', 'workout_logs', 'daily_biometrics'],
-  },
-  {
-    path: '/phases',
-    moduleNumber: 5,
-    code: 'M05',
-    title: 'Faz & Dönem Yönetimi',
-    shortLabel: 'Faz Yönetimi',
-    section: 'Zaman & Planlama',
-    icon: 'compass',
-    tone: 'sage',
-    status: 'active',
-    summary:
-      'Dinlenme & Sistem Kurma, Büt Odaklı Kamp ve Büyük Reset & Sosyal Şarj dönemlerini zaman çizelgesi ve kilometre taşlarıyla yönet.',
-    plannedFeatures: [
-      'Yatay zaman çizelgesi ve dönem kartları',
-      'Geçen / kalan gün ilerleme çubuğu',
-      'Anında işaretlenebilir kilometre taşları',
-    ],
-    backingTables: ['phases', 'phase_milestones'],
+    keywords: ['anasayfa', 'özet', 'bugün', 'panel', 'dashboard'],
   },
   {
     path: '/agenda',
@@ -74,7 +60,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M06',
     title: 'Günlük Ajanda & Zaman Blokları',
     shortLabel: 'Günlük Ajanda',
-    section: 'Zaman & Planlama',
+    section: 'Bugün & Akış',
     icon: 'check-square',
     tone: 'sage',
     status: 'active',
@@ -86,6 +72,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Kategori renkleri, öncelik noktaları ve anlık düzenleme',
     ],
     backingTables: ['tasks', 'phases', 'courses'],
+    keywords: ['görev', 'görevler', 'ajanda', 'plan', 'yapılacaklar', 'todo'],
   },
   {
     path: '/habits',
@@ -93,7 +80,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M09',
     title: 'Alışkanlık & Seri Motoru',
     shortLabel: 'Alışkanlıklar',
-    section: 'Zaman & Planlama',
+    section: 'Bugün & Akış',
     icon: 'repeat',
     tone: 'sage',
     status: 'active',
@@ -105,6 +92,31 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'İkon seçimi, düzenleme ve arşivleme',
     ],
     backingTables: ['habits', 'habit_logs'],
+    keywords: ['rutin', 'seri', 'streak', 'alışkanlık', 'zincir'],
+  },
+
+  // -------------------------------------------------------------------------
+  // 2. Planlama & Akademik
+  // -------------------------------------------------------------------------
+  {
+    path: '/phases',
+    moduleNumber: 5,
+    code: 'M05',
+    title: 'Faz & Dönem Yönetimi',
+    shortLabel: 'Faz Yönetimi',
+    section: 'Planlama & Akademik',
+    icon: 'compass',
+    tone: 'sage',
+    status: 'active',
+    summary:
+      'Dinlenme & Sistem Kurma, Büt Odaklı Kamp ve Büyük Reset & Sosyal Şarj dönemlerini zaman çizelgesi ve kilometre taşlarıyla yönet.',
+    plannedFeatures: [
+      'Yatay zaman çizelgesi ve dönem kartları',
+      'Geçen / kalan gün ilerleme çubuğu',
+      'Anında işaretlenebilir kilometre taşları',
+    ],
+    backingTables: ['phases', 'phase_milestones'],
+    keywords: ['faz', 'dönem', 'hedef', 'kilometre taşı', 'reset'],
   },
   {
     path: '/academic',
@@ -112,7 +124,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M07',
     title: 'Akademik & Büt Takibi',
     shortLabel: 'Akademik & Büt',
-    section: 'Akademik (Büt)',
+    section: 'Planlama & Akademik',
     icon: 'book',
     tone: 'indigo',
     status: 'active',
@@ -124,6 +136,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Hızlı konu, ders ve sınav ekleme akışları',
     ],
     backingTables: ['courses', 'exams', 'exam_topics'],
+    keywords: ['büt', 'bütünleme', 'sınav', 'ders', 'konu', 'akademik', 'çıkmış'],
   },
   {
     path: '/focus',
@@ -131,7 +144,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M08',
     title: 'Pomodoro & Odak Sayacı',
     shortLabel: 'Odak Sayacı',
-    section: 'Akademik (Büt)',
+    section: 'Planlama & Akademik',
     icon: 'clock',
     tone: 'indigo',
     status: 'active',
@@ -143,14 +156,86 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Günlük / haftalık odak özeti ve ders dağılımı',
     ],
     backingTables: ['study_sessions', 'courses', 'tasks'],
+    keywords: ['pomodoro', 'zamanlayıcı', 'odak', 'çalışma', 'sayaç'],
   },
+
+  // -------------------------------------------------------------------------
+  // 3. Yaşam Klasörlerim ✦ (Yeni v3.0)
+  // -------------------------------------------------------------------------
+  {
+    path: '/library',
+    moduleNumber: 21,
+    code: 'V3-1',
+    title: 'Kütüphanem & Okuma Rafı',
+    shortLabel: 'Kütüphanem',
+    section: 'Yaşam Klasörlerim',
+    icon: 'book-open',
+    tone: 'plum',
+    status: 'planned',
+    isV3: true,
+    summary:
+      'Yerel çevrimdışı kitap kapakları, renkli kitap sırtları, sayfa ilerleme çubuğu, yıldızlı puanlama ve favori alıntı defteri.',
+    plannedFeatures: [
+      'Okunuyor, Okunacak, Tamamlanan ve Duraklatılan raf görünümleri',
+      'Yerel çevrimdışı kitap kapağı yükleme (/api/v1/media)',
+      'Sayfa takibi, favori alıntılar ve kişisel okuma notları',
+    ],
+    backingTables: ['books'],
+    keywords: ['kitap', 'kitaplık', 'kütüphane', 'okuma', 'alıntı', 'raf'],
+  },
+  {
+    path: '/vision',
+    moduleNumber: 22,
+    code: 'V3-2',
+    title: 'Vizyon Panosu & İlham Alanı',
+    shortLabel: 'Vizyon Panosu',
+    section: 'Yaşam Klasörlerim',
+    icon: 'image',
+    tone: 'terracotta',
+    status: 'planned',
+    isV3: true,
+    summary:
+      'Washi tape bantlı polaroid kartlar, yıllık niyetler, olumlama cümleleri ve fazlara bağlı görsel hayal panosu.',
+    plannedFeatures: [
+      'Yerel fotoğraf yüklemeli estetik polaroid / kolaj düzeni',
+      'Kariyer, Sağlık, Seyahat, Hobi, Kişisel ve Akademik kategorileri',
+      'Yaşam fazlarıyla bağlantılı yıllık vizyon hedefleri ve gerçekleşti işaretleme',
+    ],
+    backingTables: ['vision_items', 'phases'],
+    keywords: ['vizyon', 'hayal', 'pano', 'ilham', 'olumlama', 'moodboard'],
+  },
+  {
+    path: '/finance',
+    moduleNumber: 23,
+    code: 'V3-3',
+    title: 'Bütçe & İstek Listesi',
+    shortLabel: 'Bütçe & İstekler',
+    section: 'Yaşam Klasörlerim',
+    icon: 'wallet',
+    tone: 'olive',
+    status: 'planned',
+    isV3: true,
+    summary:
+      'Sakin gelir/gider/birikim defteri, tekrarlanan abonelik hatırlatıcıları ve bilinçli alışveriş için görselli istek listesi.',
+    plannedFeatures: [
+      'Aylık gelir, gider, birikim ve abonelik akış özeti',
+      'Kategori bazlı sade harcama dengesi ve tekrarlayan fatura günü',
+      'Öncelikli, tahmini bütçeli ve görselli istek listesi kartları',
+    ],
+    backingTables: ['budget_entries', 'wishlist_items'],
+    keywords: ['bütçe', 'finans', 'harcama', 'gelir', 'birikim', 'istek', 'abonelik'],
+  },
+
+  // -------------------------------------------------------------------------
+  // 4. Beden & Zihin
+  // -------------------------------------------------------------------------
   {
     path: '/workouts',
     moduleNumber: 10,
     code: 'M10',
     title: 'Haftalık Antrenman Planı',
     shortLabel: 'Antrenman Planı',
-    section: 'Beden & Sağlık',
+    section: 'Beden & Zihin',
     icon: 'activity',
     tone: 'terracotta',
     status: 'active',
@@ -162,6 +247,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Aktif dinlenme ve serbest antrenman ekleme',
     ],
     backingTables: ['workout_logs'],
+    keywords: ['spor', 'antrenman', 'egzersiz', 'full body', 'kum torbası', 'yürüyüş'],
   },
   {
     path: '/performance',
@@ -169,7 +255,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M11',
     title: 'Performans Kayıt Defteri',
     shortLabel: 'Performans Defteri',
-    section: 'Beden & Sağlık',
+    section: 'Beden & Zihin',
     icon: 'flame',
     tone: 'terracotta',
     status: 'active',
@@ -181,6 +267,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Antrenman türü dağılımı ve tarihçe',
     ],
     backingTables: ['workout_logs'],
+    keywords: ['performans', 'rpe', 'set', 'tekrar', 'kayıt defteri'],
   },
   {
     path: '/nutrition',
@@ -188,7 +275,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M12',
     title: 'Beslenme & Su Takibi',
     shortLabel: 'Beslenme & Su',
-    section: 'Beden & Sağlık',
+    section: 'Beden & Zihin',
     icon: 'droplet',
     tone: 'olive',
     status: 'active',
@@ -200,6 +287,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Son 7 gün su tüketimi ve denge özeti',
     ],
     backingTables: ['nutrition_logs', 'daily_biometrics'],
+    keywords: ['su', 'beslenme', 'öğün', 'hidrasyon', 'yemek', 'protein'],
   },
   {
     path: '/biometrics',
@@ -207,7 +295,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M13',
     title: 'Uyku & Enerji Günlüğü',
     shortLabel: 'Uyku & Enerji',
-    section: 'Beden & Sağlık',
+    section: 'Beden & Zihin',
     icon: 'moon',
     tone: 'olive',
     status: 'active',
@@ -219,6 +307,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Son 14 günlük uyku & enerji SVG trend grafiği',
     ],
     backingTables: ['daily_biometrics'],
+    keywords: ['uyku', 'enerji', 'biyometri', 'dinlenme', 'sabah'],
   },
   {
     path: '/mood',
@@ -226,7 +315,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M14',
     title: 'Ruh Hali & Stres Takibi',
     shortLabel: 'Ruh Hali & Stres',
-    section: 'Zihin & Yansıma',
+    section: 'Beden & Zihin',
     icon: 'heart',
     tone: 'plum',
     status: 'active',
@@ -238,6 +327,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'İyi gelen anlar tarihçesi',
     ],
     backingTables: ['mood_entries'],
+    keywords: ['ruh hali', 'mod', 'stres', 'duygu', 'mental'],
   },
   {
     path: '/social',
@@ -245,7 +335,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M15',
     title: 'Sosyal & Hobi Alanı',
     shortLabel: 'Sosyal & Hobi',
-    section: 'Zihin & Yansıma',
+    section: 'Beden & Zihin',
     icon: 'users',
     tone: 'terracotta',
     status: 'active',
@@ -257,6 +347,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Hızlı etkinlik ekleme, tamamlama ve düzenleme',
     ],
     backingTables: ['social_events'],
+    keywords: ['sosyal', 'hobi', 'arkadaş', 'buluşma', 'etkinlik', 'dinlenme'],
   },
   {
     path: '/journal',
@@ -264,7 +355,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     code: 'M16',
     title: 'Hızlı Günlük & Beyin Boşaltma',
     shortLabel: 'Günlük & Yazı',
-    section: 'Zihin & Yansıma',
+    section: 'Beden & Zihin',
     icon: 'feather',
     tone: 'plum',
     status: 'active',
@@ -276,7 +367,12 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Geçmiş kayıtlarda arama, filtreleme ve tek tık düzenleme',
     ],
     backingTables: ['journal_entries'],
+    keywords: ['günlük', 'yazı', 'beyin boşaltma', 'değerlendirme', 'not', 'şükür'],
   },
+
+  // -------------------------------------------------------------------------
+  // 5. Analiz & Sistem
+  // -------------------------------------------------------------------------
   {
     path: '/analytics',
     moduleNumber: 18,
@@ -295,6 +391,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
       'Spor, alışkanlık ve hidrasyon tutarlılık halkaları',
     ],
     backingTables: ['study_sessions', 'workout_logs', 'daily_biometrics', 'mood_entries', 'habit_logs'],
+    keywords: ['analiz', 'analitik', 'grafik', 'istatistik', 'ilerleme', 'rapor'],
   },
   {
     path: '/settings',
@@ -307,13 +404,14 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     tone: 'sage',
     status: 'active',
     summary:
-      'Tema, günlük su hedefi, Pomodoro ve spor günü tercihleri; tam JSON yedekleme/geri yükleme ve Türkçe uyumlu CSV dışa aktarma.',
+      'Butik tema stüdyosu, günlük su hedefi, Pomodoro ve spor günü tercihleri; tam JSON yedekleme/geri yükleme ve Türkçe uyumlu CSV dışa aktarma.',
     plannedFeatures: [
-      'Genel tercihler ve Esneme Modu eşik yönetimi',
+      '4 paletli Butik Tema Stüdyosu ve Esneme Modu eşik yönetimi',
       'Tek tıkla tam JSON yedek + tablo bazlı UTF-8 BOM CSV indirme',
-      'JSON yedeğinden geri yükleme ve sistem bilgisi (20/20)',
+      'JSON yedeğinden geri yükleme ve yerel SQLite yedek geçmişi',
     ],
     backingTables: ['user_preferences'],
+    keywords: ['ayarlar', 'tema', 'palet', 'yedek', 'dışa aktar', 'csv', 'json', 'sıfırla'],
   },
 ] as const;
 
@@ -327,6 +425,10 @@ const PATH_ALIASES: Record<string, string> = {
   '/review': '/journal',
   '/reset': '/phases',
   '/data': '/settings',
+  '/books': '/library',
+  '/vision-board': '/vision',
+  '/budget': '/finance',
+  '/wishlist': '/finance',
 };
 
 export function normalizePath(raw: string): string {
@@ -393,7 +495,7 @@ export class Router {
     }
 
     actions.setCurrentPath(meta.path);
-    document.title = `${meta.shortLabel} · Personal OS`;
+    document.title = `${meta.shortLabel} · ResetOS`;
 
     this.runCleanup();
     this.outlet.innerHTML = '';

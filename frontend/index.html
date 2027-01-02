@@ -28,22 +28,36 @@
     />
 
     <script>
-      // İlk boyamada (FOUC) tema kırpışmasını önle
+      // İlk boyamada (FOUC) tema ve butik palet kırpışmasını önle
       (function () {
+        var validPalettes = {
+          velvet_plum: true,
+          powder_lilac: true,
+          berry_cream: true,
+          midnight_lavender: true,
+        };
         try {
-          const saved = localStorage.getItem('personal_os_theme');
-          const prefersDark =
+          var saved = localStorage.getItem('personal_os_theme');
+          var prefersDark =
             window.matchMedia &&
             window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const resolved =
+          var resolved =
             saved === 'dark' || saved === 'light'
               ? saved
               : prefersDark
                 ? 'dark'
                 : 'light';
           document.documentElement.setAttribute('data-theme', resolved);
+
+          var savedPalette = localStorage.getItem('resetos-palette');
+          var resolvedPalette =
+            savedPalette && validPalettes[savedPalette]
+              ? savedPalette
+              : 'velvet_plum';
+          document.documentElement.setAttribute('data-palette', resolvedPalette);
         } catch (_err) {
           document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-palette', 'velvet_plum');
         }
       })();
     </script>

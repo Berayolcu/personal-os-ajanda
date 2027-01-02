@@ -1,5 +1,5 @@
 /**
- * Command-palette style Quick Add modal supporting Ctrl+K / Cmd+K shortcut.
+ * Command-palette style Quick Add modal supporting Ctrl+Shift+K / Cmd+Shift+K shortcut.
  * Creates tasks, study sessions, water/workout entries, and mental reflections.
  */
 
@@ -423,8 +423,11 @@ export function createQuickAddModal(): QuickAddHandle {
   });
 
   const handleGlobalKeydown = (event: KeyboardEvent): void => {
-    const isShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
-    if (isShortcut) {
+    const isQuickAddShortcut =
+      (event.metaKey || event.ctrlKey) &&
+      event.shiftKey &&
+      event.key.toLowerCase() === 'k';
+    if (isQuickAddShortcut) {
       event.preventDefault();
       actions.setQuickAddOpen(!store.getState().quickAddOpen);
       return;

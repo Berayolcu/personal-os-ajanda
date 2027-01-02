@@ -739,6 +739,22 @@ export interface MediaDeleteResponse {
   filename: string;
 }
 
+export interface GlobalSearchItem {
+  id: number;
+  type: string;
+  type_label: string;
+  title: string;
+  subtitle: string | null;
+  route: string;
+  date: string | null;
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  total: number;
+  results: GlobalSearchItem[];
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -987,11 +1003,19 @@ export class ApiClient {
   }
 
   public async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const { body, timeoutMs = 8000, headers, ...rest } = options;
+    const { body, timeoutMs = 8000, headers, signal: externalSignal, ...rest } = options;
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
     const url = `${this.baseUrl}${normalizedPath}`;
 
     const controller = new AbortController();
+    const onExternalAbort = (): void => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
     const timerId = window.setTimeout(() => controller.abort(), timeoutMs);
 
     try {
@@ -1031,6 +1055,9 @@ export class ApiClient {
         throw error;
       }
       if (error instanceof DOMException && error.name === 'AbortError') {
+        if (externalSignal?.aborted) {
+          throw error;
+        }
         throw new ApiError(408, 'Sunucu yanıt süresi aşıldı.', url);
       }
       throw new ApiError(
@@ -1040,6 +1067,9 @@ export class ApiClient {
       );
     } finally {
       window.clearTimeout(timerId);
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
     }
   }
 
@@ -1426,6 +1456,17 @@ export const personalOsApi = {
   // Yerel Offline Medya Yükleme & Silme (v3.0)
   uploadMedia,
   deleteMedia,
+
+  // Birleşik Global Arama (v3.0)
+  globalSearch: (
+    query: string,
+    limit = 20,
+    signal?: AbortSignal
+  ): Promise<GlobalSearchResponse> =>
+    apiClient.get<GlobalSearchResponse>(
+      `/system/search?q=${encodeURIComponent(query)}&limit=${limit}`,
+      signal ? { signal } : undefined
+    ),
 
   // Hızlı Aksiyonlar
   addWater: (targetDate: string, deltaMl = 250): Promise<WaterAddResponse> =>

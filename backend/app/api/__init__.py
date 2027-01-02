@@ -10,6 +10,7 @@ from app.api.journal import router as journal_router
 from app.api.media import router as media_router
 from app.api.phases import router as phases_router
 from app.api.quick_add import router as quick_add_router
+from app.api.search import router as search_router
 from app.api.settings import router as settings_router
 from app.api.tasks import router as tasks_router
 from app.api.wellness import router as wellness_router
@@ -25,6 +26,7 @@ __all__ = [
     "media_router",
     "phases_router",
     "quick_add_router",
+    "search_router",
     "settings_router",
     "tasks_router",
     "wellness_router",

@@ -1,7 +1,607 @@
 /* ==========================================================================
-   ResetOS v3.0 "Boutique Life OS" — Modular View Styles (Starter Layer)
-   Haftalık Şerit · Kare Alışkanlıklar · Kitaplık · Vizyon Panosu · Bütçe · Yıllık Pikseller
+   ResetOS v3.0 "Boutique Life OS" — Modular View & Shell Styles
+   Tok Kadife Sidebar · Global Arama Modalı · v3.0 Önizleme · Yeni Görünüm Katmanı
    ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0A. Yüksek Kontrastlı Tok Kadife Sidebar & Akıllı Klasörler (v3.0)
+   -------------------------------------------------------------------------- */
+.sidebar.sidebar--velvet {
+  background: linear-gradient(
+    180deg,
+    var(--sidebar-bg, #5b2358) 0%,
+    var(--sidebar-bg-end, #3b1640) 100%
+  );
+  background-color: var(--sidebar-bg-end, #3b1640);
+  color: var(--sidebar-text, #fdf9ff);
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar__header--v3 {
+  position: relative;
+  height: auto;
+  min-height: calc(var(--topbar-height) + 12px);
+  padding: 14px var(--space-4) 12px;
+  gap: 8px;
+}
+
+.brand__script {
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--sidebar-fg-group);
+  line-height: 1;
+  margin-bottom: 1px;
+  opacity: 0.94;
+}
+
+.sidebar__collapse-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--sidebar-text, #fdf9ff);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    transform var(--duration-fast) var(--ease-float);
+}
+
+.sidebar__collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(243, 227, 184, 0.62);
+  transform: scale(1.06);
+}
+
+.app-shell--collapsed .sidebar__header--v3 {
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 0;
+  gap: 10px;
+}
+
+.app-shell--collapsed .brand__script {
+  display: none;
+}
+
+.sidebar__nav--v3 {
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  gap: 8px;
+}
+
+.nav-folder {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-folder__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px 4px;
+  border: none;
+  background: transparent;
+  color: var(--sidebar-fg-group);
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy);
+}
+
+.nav-folder__toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sidebar-text);
+}
+
+.nav-folder__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nav-folder__v3-pill {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(243, 227, 184, 0.22);
+  color: #fff3d2;
+  border: 1px solid rgba(243, 227, 184, 0.42);
+}
+
+.nav-folder__chevron {
+  display: grid;
+  place-items: center;
+  opacity: 0.78;
+  transition: transform var(--duration-fast) var(--ease-snappy);
+}
+
+.nav-folder--collapsed .nav-folder__chevron {
+  transform: rotate(-90deg);
+}
+
+.nav-folder__items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-folder--collapsed .nav-folder__items {
+  display: none;
+}
+
+.app-shell--collapsed .nav-folder__toggle {
+  display: none;
+}
+
+.app-shell--collapsed .nav-folder--collapsed .nav-folder__items {
+  display: flex;
+}
+
+.sidebar--velvet .nav-item--active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+}
+
+.sidebar--velvet .nav-item--active .nav-item__icon {
+  color: var(--sidebar-active-icon, var(--sidebar-active-text));
+}
+
+.nav-item__tag--v3 {
+  background: rgba(243, 227, 184, 0.20);
+  color: #f9ebc6;
+  border: 1px solid rgba(243, 227, 184, 0.34);
+}
+
+.nav-item--active .nav-item__tag--v3 {
+  background: rgba(107, 43, 115, 0.14);
+  color: var(--sidebar-active-text);
+  border-color: transparent;
+}
+
+.sidebar__bottom-v3 {
+  padding: var(--space-3);
+  border-top: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--sidebar-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    transform var(--duration-fast) var(--ease-float);
+}
+
+.sidebar-search-trigger:hover {
+  background: rgba(255, 255, 255, 0.20);
+  border-color: rgba(243, 227, 184, 0.54);
+  transform: translateY(-1px);
+}
+
+.sidebar-search-trigger__icon {
+  display: grid;
+  place-items: center;
+  opacity: 0.86;
+  flex-shrink: 0;
+}
+
+.sidebar-search-trigger__text {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(255, 248, 255, 0.86);
+}
+
+.sidebar-search-trigger__kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f7e7bf;
+  flex-shrink: 0;
+}
+
+.sidebar-offline-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px 0;
+}
+
+.app-shell--collapsed .sidebar-search-trigger {
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0 auto;
+}
+
+.app-shell--collapsed .sidebar-search-trigger__text,
+.app-shell--collapsed .sidebar-search-trigger__kbd {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   0B. Global "Her Şeyde Ara" Komut Modalı (⌘K / Ctrl+K)
+   -------------------------------------------------------------------------- */
+.search-modal-backdrop {
+  align-items: flex-start;
+  padding-top: min(12vh, 96px);
+}
+
+.search-modal {
+  width: min(640px, calc(100vw - 28px));
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.search-modal__input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.search-modal__icon {
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.search-modal__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.search-modal__input::placeholder {
+  color: var(--text-muted);
+  font-weight: var(--weight-regular);
+}
+
+.search-modal__clear {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.search-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search-section__label {
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--text-muted);
+  padding: 2px 10px 4px;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy);
+}
+
+.search-item--active,
+.search-item:hover {
+  background: var(--accent-primary-soft);
+  border-color: var(--border-gold-soft);
+}
+
+.search-item__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.search-item__icon--accent {
+  background: var(--gradient-lilac);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.search-item--active .search-item__icon:not(.search-item__icon--accent) {
+  color: var(--accent-primary);
+  border-color: var(--border-gold-soft);
+}
+
+.search-item__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-item__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-item__sub {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-item__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.search-item__date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.search-badge {
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.search-badge--module {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold-600);
+}
+
+.search-badge--sage {
+  background: var(--accent-sage-soft);
+  border-color: var(--accent-sage-border);
+  color: var(--accent-sage);
+}
+
+.search-badge--indigo {
+  background: var(--cat-academic-soft);
+  border-color: var(--cat-academic-border);
+  color: var(--cat-academic);
+}
+
+.search-badge--rose {
+  background: var(--cat-fitness-soft);
+  border-color: var(--cat-fitness-border);
+  color: var(--cat-fitness);
+}
+
+.search-badge--olive {
+  background: var(--cat-nutrition-soft);
+  border-color: var(--cat-nutrition-border);
+  color: var(--cat-nutrition);
+}
+
+.search-badge--plum {
+  background: var(--cat-mental-soft);
+  border-color: var(--cat-mental-border);
+  color: var(--cat-mental);
+}
+
+.search-empty {
+  padding: 14px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.search-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.search-modal__hints {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-modal__meta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   0C. v3.0 Yaşam Klasörü Butik Önizleme Sayfası (/library, /vision, /finance)
+   -------------------------------------------------------------------------- */
+.v3-preview-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.v3-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.9fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.v3-preview-card {
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.v3-preview-card__icon {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-md);
+  background: var(--accent-primary-soft);
+  border: 1px solid var(--border-gold-soft);
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.v3-preview-card__title {
+  font-size: 1.38rem;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.v3-preview-card__lead {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.v3-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v3-preview-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.v3-preview-list__dot {
+  color: var(--accent-gold);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.v3-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-2);
+}
+
+.v3-preview-status {
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v3-preview-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.v3-preview-table-chip {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(243, 227, 184, 0.42);
+  color: #fff6e0;
+}
 
 /* --------------------------------------------------------------------------
    Shared v3.0 Surface & Offline Media Upload Dropzone
@@ -240,6 +840,12 @@
   transform: scale(1.16);
 }
 
+@media (max-width: 900px) {
+  .v3-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .v3-week-strip {
     grid-template-columns: repeat(7, minmax(44px, 1fr));
@@ -249,5 +855,9 @@
   .v3-bookshelf,
   .v3-vision-board {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  .search-modal__hints {
+    display: none;
   }
 }

@@ -70,6 +70,7 @@ from app.schemas.phase import (
     PhaseRead,
     PhaseUpdate,
 )
+from app.schemas.search import GlobalSearchItem, GlobalSearchResponse
 from app.schemas.system_phase5 import (
     AnalyticsConsistencyMetrics,
     AnalyticsCorrelationPoint,
@@ -175,6 +176,8 @@ __all__ = [
     "ExamTopicRead",
     "ExamTopicUpdate",
     "ExamUpdate",
+    "GlobalSearchItem",
+    "GlobalSearchResponse",
     "HabitCreate",
     "HabitDayCell",
     "HabitRead",

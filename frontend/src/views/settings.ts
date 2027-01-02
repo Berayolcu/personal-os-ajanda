@@ -16,6 +16,7 @@ import {
 } from '@/core/api';
 import type { ViewCleanup } from '@/core/router';
 import { actions, getTodayIsoDate, store } from '@/core/store';
+import { BOUTIQUE_PALETTES, isValidPalette } from '@/core/theme';
 
 const WEEKDAY_OPTIONS: ReadonlyArray<{ key: WeekdayKey; label: string }> = [
   { key: 'mon', label: 'Pzt' },
@@ -243,15 +244,15 @@ export function renderSettingsView(
     prefsForm.innerHTML = `
       <div class="modal__row">
         <div class="field-group">
-          <label class="field-label">Görünüm Teması</label>
+          <label class="field-label">Görünüm Modu (Gündüz / Gece)</label>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn ${state.theme === 'light' ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-set-theme="light">
               ${iconSvg('sun', 14)}
-              <span>Gündüz (Pudra Lila)</span>
+              <span>Gündüz Modu</span>
             </button>
             <button type="button" class="btn ${state.theme === 'dark' ? 'btn-primary well-cta-btn' : 'btn-secondary well-pill-btn'} btn-sm" data-set-theme="dark">
               ${iconSvg('moon', 14)}
-              <span>Gece (Kadife Mor)</span>
+              <span>Gece Modu</span>
             </button>
           </div>
         </div>
@@ -264,6 +265,62 @@ export function renderSettingsView(
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">4'lü Butik Tema Stüdyosu</label>
+        <div class="palette-grid palette-grid--settings">
+          ${BOUTIQUE_PALETTES.map((palette) => {
+            const active = state.palette === palette.id;
+            const swatches =
+              state.theme === 'dark' ? palette.swatchesDark : palette.swatchesLight;
+            return `
+              <button
+                type="button"
+                class="palette-card${active ? ' palette-card--active' : ''}"
+                data-set-palette="${palette.id}"
+                aria-pressed="${active ? 'true' : 'false'}"
+              >
+                <span class="palette-card__left">
+                  <span class="palette-swatches" aria-hidden="true">
+                    <span class="palette-swatch" style="background:${swatches[0]};"></span>
+                    <span class="palette-swatch" style="background:${swatches[1]};"></span>
+                    <span class="palette-swatch" style="background:${swatches[2]};"></span>
+                  </span>
+                  <span class="palette-card__info">
+                    <span class="palette-card__name">${escapeHtml(palette.name)}</span>
+                    <span class="palette-card__desc">${escapeHtml(palette.subtitle)}</span>
+                  </span>
+                </span>
+                ${
+                  active
+                    ? `<span class="palette-card__check" aria-hidden="true">${iconSvg('check', 12)}</span>`
+                    : ''
+                }
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="studio-sound-row">
+        <div class="studio-sound-row__text">
+          <span style="color:var(--accent-primary);display:grid;place-items:center;">
+            ${iconSvg(state.soundEffectsEnabled ? 'volume-2' : 'volume-x', 16)}
+          </span>
+          <div>
+            <div class="studio-sound-row__title">Mikro Ses Efektleri</div>
+            <div class="studio-sound-row__sub">Görev ve alışkanlık tamamlarken çalan yumuşak ödül sesi (SQLite'ta saklanır)</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked="${state.soundEffectsEnabled ? 'true' : 'false'}"
+          aria-label="Mikro ses efektlerini aç veya kapat"
+          class="v3-switch${state.soundEffectsEnabled ? ' v3-switch--on' : ''}"
+          data-set-action="toggle-sound"
+        ></button>
       </div>
 
       <div class="modal__row">
@@ -604,9 +661,38 @@ export function renderSettingsView(
       return;
     }
 
+    const paletteBtn = target.closest<HTMLElement>('[data-set-palette]');
+    if (paletteBtn) {
+      const nextPalette = paletteBtn.dataset.setPalette;
+      if (isValidPalette(nextPalette)) {
+        actions.setPalette(nextPalette, true);
+        prefs = { ...prefs, theme_palette: nextPalette };
+        const found = BOUTIQUE_PALETTES.find((p) => p.id === nextPalette);
+        if (found) {
+          toast.info('Butik palet seçildi', `${found.name} teması aktif edildi.`);
+        }
+        render();
+      }
+      return;
+    }
+
     const actionBtn = target.closest<HTMLElement>('[data-set-action]');
     if (!actionBtn) return;
     const action = actionBtn.dataset.setAction;
+
+    if (action === 'toggle-sound') {
+      const nextSound = !store.getState().soundEffectsEnabled;
+      actions.setSoundEffectsEnabled(nextSound, true);
+      prefs = { ...prefs, sound_effects_enabled: nextSound };
+      toast.info(
+        nextSound ? 'Mikro ses efektleri açıldı' : 'Mikro ses efektleri kapatıldı',
+        nextSound
+          ? 'Tamamlanan adımlarda yumuşak ses çalınacak.'
+          : 'Ses efektleri devre dışı bırakıldı.'
+      );
+      render();
+      return;
+    }
 
     if (action === 'toggle-flex') {
       const enabled = actions.toggleFlexMode();
@@ -840,6 +926,8 @@ export function renderSettingsView(
         flex_energy_threshold: Number(data.get('flex_energy_threshold') ?? 2),
         flex_sleep_threshold: Number(data.get('flex_sleep_threshold') ?? 6.0),
         flex_stress_threshold: Number(data.get('flex_stress_threshold') ?? 4),
+        theme_palette: store.getState().palette,
+        sound_effects_enabled: store.getState().soundEffectsEnabled,
       })
       .then(async (saved) => {
         prefs = saved;
@@ -857,7 +945,13 @@ export function renderSettingsView(
   };
 
   const unsubscribe = store.subscribe((next, prev) => {
-    if (next.health !== prev.health || next.flexMode !== prev.flexMode || next.theme !== prev.theme) {
+    if (
+      next.health !== prev.health ||
+      next.flexMode !== prev.flexMode ||
+      next.theme !== prev.theme ||
+      next.palette !== prev.palette ||
+      next.soundEffectsEnabled !== prev.soundEffectsEnabled
+    ) {
       render();
     }
   });

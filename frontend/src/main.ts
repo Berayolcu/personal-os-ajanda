@@ -13,6 +13,7 @@ import '@/styles/animations.css';
 import '@/styles/views-v3.css';
 
 import { createQuickAddModal } from '@/components/quick-add';
+import { createSearchModal } from '@/components/search-modal';
 import { createSidebar } from '@/components/sidebar';
 import { createTopbar } from '@/components/topbar';
 import { Router, type ModuleRouteMeta } from '@/core/router';
@@ -31,6 +32,7 @@ import { renderNutritionView } from '@/views/nutrition';
 import { renderPhasesView } from '@/views/phases';
 import { renderSettingsView } from '@/views/settings';
 import { renderSocialView } from '@/views/social';
+import { renderV3PreviewView } from '@/views/v3-preview';
 import { renderWorkoutsView } from '@/views/workouts';
 
 function bootstrap(): void {
@@ -61,6 +63,7 @@ function bootstrap(): void {
   const sidebar = createSidebar(navigate);
   const topbar = createTopbar(navigate);
   const quickAddModal = createQuickAddModal();
+  const searchModal = createSearchModal(navigate);
 
   mainColumn.appendChild(topbar.element);
   mainColumn.appendChild(contentOutlet);
@@ -72,6 +75,7 @@ function bootstrap(): void {
   root.innerHTML = '';
   root.appendChild(shell);
   document.body.appendChild(quickAddModal.element);
+  document.body.appendChild(searchModal.element);
 
   const syncShellClasses = (state: AppState): void => {
     shell.classList.toggle('app-shell--collapsed', state.sidebarCollapsed);
@@ -117,6 +121,10 @@ function bootstrap(): void {
         return renderSocialView(outlet);
       case '/journal':
         return renderJournalView(outlet);
+      case '/library':
+      case '/vision':
+      case '/finance':
+        return renderV3PreviewView(outlet, meta, navigate);
       case '/analytics':
         return renderAnalyticsView(outlet, navigate);
       case '/settings':
