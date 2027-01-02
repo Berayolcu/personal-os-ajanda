@@ -14,6 +14,7 @@ from app.api.quick_add import router as quick_add_router
 from app.api.search import router as search_router
 from app.api.settings import router as settings_router
 from app.api.tasks import router as tasks_router
+from app.api.vision import router as vision_router
 from app.api.wellness import router as wellness_router
 
 __all__ = [
@@ -32,5 +33,6 @@ __all__ = [
     "search_router",
     "settings_router",
     "tasks_router",
+    "vision_router",
     "wellness_router",
 ]

@@ -32,7 +32,7 @@ class VisionItemBase(BaseModel):
 
 
 class VisionItemCreate(VisionItemBase):
-    pass
+    sort_order: Optional[int] = Field(default=None, ge=0)  # type: ignore[assignment]
 
 
 class VisionItemUpdate(BaseModel):
@@ -47,7 +47,30 @@ class VisionItemUpdate(BaseModel):
     is_achieved: Optional[bool] = None
 
 
+class VisionReorderRequest(BaseModel):
+    """Sürükle-bırak kart sırası güncelleme isteği."""
+
+    ordered_ids: list[int] = Field(default_factory=list)
+
+
 class VisionItemRead(ORMModel, VisionItemBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class VisionItemResponse(VisionItemRead):
+    """İlişkili yaşam fazı adıyla zenginleştirilmiş vizyon kartı yanıtı."""
+
+    phase_name: Optional[str] = None
+
+
+class VisionSummaryResponse(BaseModel):
+    """Seçili yıl için vizyon panosu özet istatistikleri."""
+
+    year: int
+    total_items: int = 0
+    achieved_count: int = 0
+    progress_pct: int = 0
+    available_years: list[int] = Field(default_factory=list)
+    by_category: dict[str, int] = Field(default_factory=dict)

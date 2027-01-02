@@ -34,6 +34,7 @@ import { renderPhasesView } from '@/views/phases';
 import { renderSettingsView } from '@/views/settings';
 import { renderSocialView } from '@/views/social';
 import { renderV3PreviewView } from '@/views/v3-preview';
+import { renderVisionView } from '@/views/vision';
 import { renderWorkoutsView } from '@/views/workouts';
 
 function bootstrap(): void {
@@ -125,6 +126,7 @@ function bootstrap(): void {
       case '/library':
         return renderLibraryView(outlet);
       case '/vision':
+        return renderVisionView(outlet, navigate);
       case '/finance':
         return renderV3PreviewView(outlet, meta, navigate);
       case '/analytics':

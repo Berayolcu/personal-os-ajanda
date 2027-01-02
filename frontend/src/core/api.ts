@@ -885,6 +885,53 @@ export interface LibrarySummary {
   current_year: number;
 }
 
+export type VisionCategory =
+  | 'career'
+  | 'health'
+  | 'travel'
+  | 'hobby'
+  | 'personal'
+  | 'academic';
+
+export interface VisionItem {
+  id: number;
+  title: string;
+  affirmation: string | null;
+  category: VisionCategory;
+  target_year: number;
+  image_url: string | null;
+  accent_color: string;
+  phase_id: number | null;
+  phase_name: string | null;
+  sort_order: number;
+  is_achieved: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VisionItemCreatePayload {
+  title: string;
+  affirmation?: string | null;
+  category?: VisionCategory;
+  target_year?: number;
+  image_url?: string | null;
+  accent_color?: string;
+  phase_id?: number | null;
+  sort_order?: number;
+  is_achieved?: boolean;
+}
+
+export type VisionItemUpdatePayload = Partial<VisionItemCreatePayload>;
+
+export interface VisionSummary {
+  year: number;
+  total_items: number;
+  achieved_count: number;
+  progress_pct: number;
+  available_years: number[];
+  by_category: Record<string, number>;
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -1653,6 +1700,44 @@ export const personalOsApi = {
     apiClient.patch<BookItem>(`/library/books/${bookId}/progress`, payload),
   deleteBook: (bookId: number): Promise<void> =>
     apiClient.delete<void>(`/library/books/${bookId}`),
+
+  // Yıllık Vizyon Panosu (v3.0)
+  getVisionItems: (filters?: {
+    year?: number;
+    category?: VisionCategory | '';
+    achieved?: boolean;
+  }): Promise<VisionItem[]> => {
+    const params = new URLSearchParams();
+    if (filters?.year !== undefined) params.set('year', String(filters.year));
+    if (filters?.category) params.set('category', filters.category);
+    if (filters?.achieved !== undefined) {
+      params.set('achieved', filters.achieved ? 'true' : 'false');
+    }
+    const qs = params.toString();
+    return apiClient.get<VisionItem[]>(qs ? `/vision/items?${qs}` : '/vision/items');
+  },
+  getVisionSummary: (year?: number): Promise<VisionSummary> =>
+    apiClient.get<VisionSummary>(
+      year !== undefined ? `/vision/summary?year=${year}` : '/vision/summary'
+    ),
+  createVisionItem: (payload: VisionItemCreatePayload): Promise<VisionItem> =>
+    apiClient.post<VisionItem>('/vision/items', payload),
+  updateVisionItem: (
+    itemId: number,
+    payload: VisionItemUpdatePayload
+  ): Promise<VisionItem> =>
+    apiClient.request<VisionItem>(`/vision/items/${itemId}`, {
+      method: 'PUT',
+      body: payload,
+    }),
+  toggleVisionItem: (itemId: number): Promise<VisionItem> =>
+    apiClient.patch<VisionItem>(`/vision/items/${itemId}/toggle`),
+  reorderVisionItems: (orderedIds: number[]): Promise<VisionItem[]> =>
+    apiClient.patch<VisionItem[]>('/vision/reorder', {
+      ordered_ids: orderedIds,
+    }),
+  deleteVisionItem: (itemId: number): Promise<void> =>
+    apiClient.delete<void>(`/vision/items/${itemId}`),
 
   // Birleşik Global Arama (v3.0)
   globalSearch: (

@@ -192,7 +192,7 @@ export const MODULE_ROUTES: readonly ModuleRouteMeta[] = [
     section: 'Yaşam Klasörlerim',
     icon: 'image',
     tone: 'terracotta',
-    status: 'planned',
+    status: 'active',
     isV3: true,
     summary:
       'Washi tape bantlı polaroid kartlar, yıllık niyetler, olumlama cümleleri ve fazlara bağlı görsel hayal panosu.',

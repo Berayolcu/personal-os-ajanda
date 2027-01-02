@@ -124,7 +124,10 @@ from app.schemas.vision import (
     VisionItemBase,
     VisionItemCreate,
     VisionItemRead,
+    VisionItemResponse,
     VisionItemUpdate,
+    VisionReorderRequest,
+    VisionSummaryResponse,
 )
 from app.schemas.wellness import (
     BiometricTrendPoint,
@@ -256,7 +259,10 @@ __all__ = [
     "VisionItemBase",
     "VisionItemCreate",
     "VisionItemRead",
+    "VisionItemResponse",
     "VisionItemUpdate",
+    "VisionReorderRequest",
+    "VisionSummaryResponse",
     "WaterAddRequest",
     "WaterAddResponse",
     "WeekStripDayResponse",
