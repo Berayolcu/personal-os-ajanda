@@ -101,11 +101,14 @@ from app.schemas.system_phase5 import (
     ImportBackupResponse,
     InsightRecommendation,
     InsightsResponse,
+    MonthlyPostcardResponse,
     ThemePalette,
     UserPreferencesRead,
     UserPreferencesUpdate,
     WipeAllRequest,
     WipeAllResponse,
+    YearInPixelsResponse,
+    YearPixelDay,
 )
 from app.schemas.task import (
     HabitCreate,
@@ -229,6 +232,7 @@ __all__ = [
     "MediaUploadResponse",
     "MonthlyHabitItem",
     "MonthlyHabitMatrixResponse",
+    "MonthlyPostcardResponse",
     "MoodEntryCreate",
     "MoodEntryRead",
     "MoodEntryUpsert",
@@ -296,4 +300,6 @@ __all__ = [
     "WorkoutStatsResponse",
     "WorkoutTypeBreakdown",
     "WorkoutWeekResponse",
+    "YearInPixelsResponse",
+    "YearPixelDay",
 ]

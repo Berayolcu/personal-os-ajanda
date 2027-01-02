@@ -68,10 +68,10 @@ def create_app() -> FastAPI:
     """Application factory serving both REST API (/api/v1/*) and built Vite SPA (frontend/dist)."""
     application = FastAPI(
         title=f"{settings.app_name} API",
-        version="1.0.0",
+        version=settings.app_version,
         description=(
-            "Resetlenme, Akademik (Büt), Spor, Beslenme ve Mental Takip Ajandası "
-            "(Personal OS) için modüler FastAPI servisi — 20/20 modül aktif."
+            "ResetOS v3.0 Boutique Life OS — Kişisel Yaşam, Akademik (Büt), Spor, "
+            "Kütüphane, Vizyon, Bütçe ve Analitik Ajandası için yerel FastAPI servisi."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -125,7 +125,7 @@ def create_app() -> FastAPI:
         return JSONResponse(
             {
                 "app": settings.app_name,
-                "version": "1.0.0",
+                "version": settings.app_version,
                 "docs": "/docs",
                 "health": f"{settings.api_v1_prefix}/health",
                 "note": "Frontend üretim çıktısı bulunamadı. frontend/ içinde 'npm run build' çalıştırın.",

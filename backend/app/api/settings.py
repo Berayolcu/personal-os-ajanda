@@ -72,6 +72,22 @@ def export_backup(
 
 
 @router.get(
+    "/export/bundle",
+    summary="Veritabanı, 20 tablo JSON ve uploads/ fotoğraflarını içeren tam ZIP yedek paketi indir",
+)
+def export_full_bundle(
+    db: Session = Depends(get_db),
+) -> Response:
+    zip_bytes = backup_service.build_full_backup_zip(db)
+    filename = f"ResetOS_v3_Yedek_{DateType.today().isoformat()}.zip"
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get(
     "/export/csv",
     summary="Seçili tabloyu Türkçe Excel uyumlu UTF-8 BOM CSV olarak indir",
 )
@@ -123,7 +139,7 @@ def run_backup_now() -> BackupRunResponse:
 @router.post(
     "/wipe-all",
     response_model=WipeAllResponse,
-    summary="Tüm 16 tablodaki verileri güvenlik onayıyla temizle ve varsayılan tercihlerle sıfırla",
+    summary="Tüm 20 tablodaki verileri güvenlik onayıyla temizle ve varsayılan tercihlerle sıfırla",
 )
 def wipe_all_data(
     payload: WipeAllRequest,

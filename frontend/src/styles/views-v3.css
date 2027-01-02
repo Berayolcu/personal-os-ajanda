@@ -3538,6 +3538,304 @@
 }
 
 /* --------------------------------------------------------------------------
+   0K. Analitik v3 — Yılın Pikselleri (365 Gün) & Aylık Kartpostal (/analytics)
+   -------------------------------------------------------------------------- */
+.v3-pixels-section,
+.v3-postcard-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.v3-pixels-toolbar,
+.v3-postcard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v3-pixels-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-pixels-card {
+  padding: 20px 22px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v3-pixels-inspector {
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  padding: 8px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.v3-pixels-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.v3-pixels-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 720px;
+}
+
+.v3-pixels-row {
+  display: grid;
+  grid-template-columns: 38px repeat(31, minmax(16px, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.v3-pixels-col-head {
+  font-size: 10px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.v3-pixels-month-label {
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.v3-pixel-dot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 15px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-snappy),
+    box-shadow var(--duration-fast);
+}
+
+.v3-pixel-dot:hover {
+  transform: scale(1.24);
+  z-index: 3;
+  box-shadow: 0 3px 10px rgba(68, 34, 92, 0.22);
+}
+
+.v3-pixel-dot--invalid {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.v3-pixel-dot--legend {
+  width: 15px;
+  height: 15px;
+  cursor: default;
+}
+
+.v3-pixel-dot--legend:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* 5 Kademeli Butik Pastel Isı Ölçeği */
+.v3-pixel-dot--l0 {
+  background: var(--bg-surface-subtle);
+  border-color: var(--border-subtle);
+}
+
+.v3-pixel-dot--l1 {
+  background: rgba(186, 156, 232, 0.34);
+  border-color: rgba(155, 114, 207, 0.34);
+}
+
+.v3-pixel-dot--l2 {
+  background: rgba(215, 128, 168, 0.56);
+  border-color: rgba(202, 108, 150, 0.45);
+}
+
+.v3-pixel-dot--l3 {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.v3-pixel-dot--l4 {
+  background: linear-gradient(135deg, #d7b269 0%, #f1dc9f 55%, #c79a49 100%);
+  border-color: rgba(201, 162, 91, 0.85);
+  box-shadow: 0 0 8px rgba(201, 162, 91, 0.34);
+}
+
+[data-theme="dark"] .v3-pixel-dot--l1 {
+  background: rgba(178, 146, 234, 0.24);
+  border-color: rgba(178, 146, 234, 0.34);
+}
+
+[data-theme="dark"] .v3-pixel-dot--l2 {
+  background: rgba(226, 138, 178, 0.48);
+  border-color: rgba(226, 138, 178, 0.52);
+}
+
+.v3-pixels-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.v3-pixels-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.v3-pixels-kpi {
+  padding: 16px 18px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.v3-pixels-kpi strong {
+  font-size: 1.5rem;
+  color: var(--text-primary);
+}
+
+.v3-pixels-kpi small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Aylık Hatıra Kartpostalı (Monthly Wrapped) */
+.v3-postcard-frame {
+  padding: 24px;
+  border-radius: 28px;
+  border: 1px solid var(--border-gold-soft);
+  box-shadow: var(--shadow-md);
+}
+
+.v3-postcard-paper {
+  position: relative;
+  padding: 32px 34px 28px;
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  box-shadow:
+    0 18px 42px rgba(45, 22, 65, 0.14),
+    inset 0 0 0 6px var(--bg-elevated),
+    inset 0 0 0 7px rgba(201, 162, 91, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.v3-postcard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.v3-postcard-title {
+  margin: 0;
+  font-size: 2.15rem;
+  line-height: 1.12;
+  color: var(--text-primary);
+}
+
+.v3-postcard-mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.v3-postcard-stamp {
+  flex-shrink: 0;
+  transform: rotate(3deg);
+}
+
+.v3-postcard-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v3-postcard-tile {
+  padding: 15px 17px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v3-postcard-tile__label {
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+}
+
+.v3-postcard-tile__val {
+  font-size: 1.48rem;
+  color: var(--text-primary);
+}
+
+.v3-postcard-tile__sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.v3-postcard-quote {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold-soft);
+  font-size: 1.06rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.v3-postcard-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-gold-soft);
+}
+
+.v3-postcard-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.v3-postcard-sig {
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+  color: var(--accent-gold);
+}
+
+/* --------------------------------------------------------------------------
    Shared v3.0 Surface & Offline Media Upload Dropzone
    -------------------------------------------------------------------------- */
 .v3-section-grid {
@@ -3775,13 +4073,17 @@
 }
 
 @media (max-width: 900px) {
-  .v3-preview-grid,
   .v3-habits-top,
   .v3-fin-split {
     grid-template-columns: 1fr;
   }
 
-  .v3-fin-kpi-grid {
+  .v3-fin-kpi-grid,
+  .v3-pixels-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v3-postcard-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -3794,8 +4096,18 @@
 @media (max-width: 720px) {
   .v3-collage-grid,
   .v3-wishlist-grid,
-  .v3-fin-kpi-grid {
+  .v3-fin-kpi-grid,
+  .v3-pixels-kpis,
+  .v3-postcard-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .v3-postcard-frame {
+    padding: 14px;
+  }
+
+  .v3-postcard-paper {
+    padding: 22px 18px 20px;
   }
 
   .v3-fin-ledger-row {

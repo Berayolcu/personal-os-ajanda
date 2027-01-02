@@ -98,6 +98,49 @@ class AnalyticsSummaryResponse(BaseModel):
     consistency: AnalyticsConsistencyMetrics
 
 
+class YearPixelDay(BaseModel):
+    date: date
+    month: int
+    day: int
+    mood_score: Optional[int] = None
+    mood_tag: Optional[str] = None
+    habits_done: int = 0
+    workout_done: bool = False
+    focus_minutes: int = 0
+    tasks_done: int = 0
+    composite_level: int = 0
+
+
+class YearInPixelsResponse(BaseModel):
+    year: int
+    days_in_year: int
+    active_days_count: int
+    longest_active_streak: int
+    avg_mood_score: Optional[float] = None
+    total_workouts: int
+    total_focus_minutes: int
+    days: list[YearPixelDay]
+
+
+class MonthlyPostcardResponse(BaseModel):
+    year: int
+    month: int
+    month_label: str
+    total_focus_minutes: int
+    tasks_completed: int
+    habits_completed: int
+    workouts_completed: int
+    avg_sleep_hours: Optional[float] = None
+    avg_mood_score: Optional[float] = None
+    dominant_mood_tag: Optional[str] = None
+    books_finished: int
+    pages_read: int
+    vision_achieved: int
+    total_saved_amount: float
+    highlight_quote: Optional[str] = None
+    editorial_note: str
+
+
 # ---------------------------------------------------------------------------
 # Modül 19: Smart Notifications & Flex Mode
 # ---------------------------------------------------------------------------
@@ -148,7 +191,7 @@ class UserPreferencesUpdate(BaseModel):
 
 class BackupPayload(BaseModel):
     app_name: str = "Personal OS"
-    app_version: str = "1.0.0"
+    app_version: str = "3.0.0"
     schema_version: int = 1
     exported_at: datetime
     table_counts: dict[str, int]
@@ -185,6 +228,8 @@ class BackupListResponse(BaseModel):
     retention_days: int
     total_count: int
     total_size_bytes: int
+    media_file_count: int = 0
+    media_total_bytes: int = 0
     backups: list[BackupFileItem]
 
 

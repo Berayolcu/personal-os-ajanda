@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import io
+import json
 import os
 import re
 import sqlite3
+import tempfile
+import zipfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
+
+from sqlalchemy.orm import Session
 
 from app.core.config import PROJECT_ROOT, settings
 from app.schemas import BackupFileItem, BackupListResponse, BackupRunResponse
@@ -108,9 +114,30 @@ def _prune_old_backups(
     return pruned
 
 
+def get_uploads_stats(uploads_dir: Optional[Path] = None) -> tuple[int, int]:
+    """Yerel uploads/ klasöründeki kullanıcı görsellerinin dosya sayısını ve toplam boyutunu döndür."""
+    resolved = uploads_dir or settings.resolved_uploads_dir
+    if not resolved.exists() or not resolved.is_dir():
+        return 0, 0
+    file_count = 0
+    total_bytes = 0
+    for entry in resolved.iterdir():
+        if not entry.is_file():
+            continue
+        if entry.name == ".gitkeep" or entry.name.startswith("."):
+            continue
+        try:
+            total_bytes += entry.stat().st_size
+            file_count += 1
+        except OSError:
+            continue
+    return file_count, total_bytes
+
+
 def list_backups(
     backup_dir: Optional[Path] = None,
     retention_days: int = DEFAULT_RETENTION_DAYS,
+    uploads_dir: Optional[Path] = None,
 ) -> BackupListResponse:
     """List all existing daily and manual SQLite backup files sorted newest first."""
     resolved_dir = backup_dir or DEFAULT_BACKUP_DIR
@@ -124,14 +151,94 @@ def list_backups(
 
     items.sort(key=lambda item: (item.backup_date, item.created_at), reverse=True)
     total_size = sum(i.size_bytes for i in items)
+    media_file_count, media_total_bytes = get_uploads_stats(uploads_dir=uploads_dir)
 
     return BackupListResponse(
         backup_dir=str(resolved_dir),
         retention_days=retention_days,
         total_count=len(items),
         total_size_bytes=total_size,
+        media_file_count=media_file_count,
+        media_total_bytes=media_total_bytes,
         backups=items,
     )
+
+
+def build_full_backup_zip(
+    db: Session,
+    uploads_dir: Optional[Path] = None,
+) -> bytes:
+    """SQLite anlık kopyası, 20 tablolu JSON dışa aktarımı, uploads/ medyaları ve manifest içeren tam ZIP."""
+    from app.services import settings_service
+
+    backup_payload = settings_service.export_full_json(db)
+    data_export_bytes = json.dumps(
+        backup_payload.model_dump(mode="json"),
+        ensure_ascii=False,
+        indent=2,
+    ).encode("utf-8")
+
+    resolved_uploads = uploads_dir or settings.resolved_uploads_dir
+    media_entries: list[Path] = []
+    media_total_bytes = 0
+    if resolved_uploads.exists() and resolved_uploads.is_dir():
+        for entry in sorted(resolved_uploads.iterdir(), key=lambda p: p.name):
+            if not entry.is_file():
+                continue
+            if entry.name == ".gitkeep" or entry.name.startswith("."):
+                continue
+            try:
+                media_total_bytes += entry.stat().st_size
+                media_entries.append(entry)
+            except OSError:
+                continue
+
+    sqlite_bytes: Optional[bytes] = None
+    src_db = resolve_sqlite_path_from_session(db)
+    if src_db is not None and src_db.exists():
+        with tempfile.TemporaryDirectory(prefix="resetos_zip_db_") as tmp_dir:
+            snapshot_path = Path(tmp_dir) / "personal_os.db"
+            src_conn: Optional[sqlite3.Connection] = None
+            dst_conn: Optional[sqlite3.Connection] = None
+            try:
+                src_conn = sqlite3.connect(str(src_db), timeout=15.0)
+                dst_conn = sqlite3.connect(str(snapshot_path), timeout=15.0)
+                src_conn.backup(dst_conn)
+                dst_conn.commit()
+            finally:
+                if dst_conn is not None:
+                    dst_conn.close()
+                if src_conn is not None:
+                    src_conn.close()
+            if snapshot_path.is_file():
+                sqlite_bytes = snapshot_path.read_bytes()
+
+    manifest = {
+        "app_name": "ResetOS — Boutique Life OS",
+        "version": "3.0.0",
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "sqlite_included": sqlite_bytes is not None,
+        "table_count": len(backup_payload.table_counts),
+        "total_records": sum(backup_payload.table_counts.values()),
+        "table_counts": backup_payload.table_counts,
+        "media_file_count": len(media_entries),
+        "media_total_bytes": media_total_bytes,
+        "media_files": [p.name for p in media_entries],
+    }
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if sqlite_bytes is not None:
+            zf.writestr("personal_os.db", sqlite_bytes)
+        zf.writestr("data_export.json", data_export_bytes)
+        for media_path in media_entries:
+            zf.write(media_path, arcname=f"uploads/{media_path.name}")
+        zf.writestr(
+            "manifest.json",
+            json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"),
+        )
+
+    return buffer.getvalue()
 
 
 def run_daily_backup(

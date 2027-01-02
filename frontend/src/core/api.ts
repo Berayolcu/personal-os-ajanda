@@ -1115,6 +1115,49 @@ export interface AnalyticsSummaryResponse {
   consistency: AnalyticsConsistencyMetrics;
 }
 
+export interface YearPixelDay {
+  date: string;
+  month: number;
+  day: number;
+  mood_score: number | null;
+  mood_tag: string | null;
+  habits_done: number;
+  workout_done: boolean;
+  focus_minutes: number;
+  tasks_done: number;
+  composite_level: number;
+}
+
+export interface YearInPixelsResponse {
+  year: number;
+  days_in_year: number;
+  active_days_count: number;
+  longest_active_streak: number;
+  avg_mood_score: number | null;
+  total_workouts: number;
+  total_focus_minutes: number;
+  days: YearPixelDay[];
+}
+
+export interface MonthlyPostcardResponse {
+  year: number;
+  month: number;
+  month_label: string;
+  total_focus_minutes: number;
+  tasks_completed: number;
+  habits_completed: number;
+  workouts_completed: number;
+  avg_sleep_hours: number | null;
+  avg_mood_score: number | null;
+  dominant_mood_tag: string | null;
+  books_finished: number;
+  pages_read: number;
+  vision_achieved: number;
+  total_saved_amount: number;
+  highlight_quote: string | null;
+  editorial_note: string;
+}
+
 export interface BackupPayload {
   app_name: string;
   app_version: string;
@@ -1146,6 +1189,8 @@ export interface BackupListResponse {
   retention_days: number;
   total_count: number;
   total_size_bytes: number;
+  media_file_count?: number;
+  media_total_bytes?: number;
   backups: BackupFileItem[];
 }
 
@@ -1729,7 +1774,7 @@ export const personalOsApi = {
   deleteJournalEntry: (entryId: number): Promise<void> =>
     apiClient.delete<void>(`/journal/entries/${entryId}`),
 
-  // Modül 18: İlerleme Grafikleri & Analitik
+  // Modül 18: İlerleme Grafikleri & Analitik (+ v3.0 Yılın Pikselleri & Aylık Kartpostal)
   getAnalyticsSummary: (
     days = 30,
     endDate?: string
@@ -1739,6 +1784,24 @@ export const personalOsApi = {
         ? `/analytics/summary?days=${days}&end_date=${encodeURIComponent(endDate)}`
         : `/analytics/summary?days=${days}`
     ),
+  getYearInPixels: (year?: number): Promise<YearInPixelsResponse> =>
+    apiClient.get<YearInPixelsResponse>(
+      year !== undefined
+        ? `/analytics/year-in-pixels?year=${year}`
+        : '/analytics/year-in-pixels'
+    ),
+  getMonthlyPostcard: (
+    year?: number,
+    month?: number
+  ): Promise<MonthlyPostcardResponse> => {
+    const params = new URLSearchParams();
+    if (year !== undefined) params.set('year', String(year));
+    if (month !== undefined) params.set('month', String(month));
+    const qs = params.toString();
+    return apiClient.get<MonthlyPostcardResponse>(
+      qs ? `/analytics/monthly-postcard?${qs}` : '/analytics/monthly-postcard'
+    );
+  },
 
   // Modül 19: Akıllı Bildirimler & Esneme Modu
   getInsights: (targetDate?: string): Promise<InsightsResponse> =>
@@ -1760,6 +1823,7 @@ export const personalOsApi = {
     }),
   exportBackupJson: (): Promise<BackupPayload> =>
     apiClient.get<BackupPayload>('/system/export?format=json'),
+  getFullBackupBundleUrl: (): string => `${getApiBaseUrl()}/system/export/bundle`,
   getCsvExportUrl: (
     table: 'tasks' | 'workouts' | 'study_sessions' | 'mood_entries' | 'journal_entries'
   ): string => `${getApiBaseUrl()}/system/export/csv?table=${encodeURIComponent(table)}`,

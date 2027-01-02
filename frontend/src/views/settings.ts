@@ -136,9 +136,10 @@ export function renderSettingsView(
         <form class="wipe-modal-form">
           <div class="modal__body">
             <div class="wipe-callout">
-              <strong>Bu işlem 16 tablodaki tüm mevcut verileri kalıcı olarak temizler:</strong>
+              <strong>Bu işlem 20 tablodaki tüm mevcut verileri kalıcı olarak temizler:</strong>
               fazlar, kilometre taşları, görevler, alışkanlıklar, dersler, sınavlar, odak oturumları,
-              antrenmanlar, öğünler, biyometri, ruh hali, sosyal planlar ve günlük kayıtları tamamen silinir.
+              antrenmanlar, öğünler, biyometri, ruh hali, sosyal planlar, günlük kayıtları, kütüphane,
+              vizyon panosu, bütçe ve istek listesi tamamen silinir.
               Tercihler temiz varsayılanlara (<span class="font-mono">2500 ml</span> su,
               <span class="font-mono">50/10</span> odak, <span class="font-mono">Çar/Cum/Paz</span> spor) sıfırlanır.
             </div>
@@ -205,6 +206,13 @@ export function renderSettingsView(
     });
   };
 
+  const formatBytesHuman = (bytes: number): string => {
+    if (bytes < 1024) return `${bytes} B`;
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${kb.toFixed(1)} KB`;
+    return `${(kb / 1024).toFixed(2)} MB`;
+  };
+
   const render = (): void => {
     container.innerHTML = '';
 
@@ -216,8 +224,8 @@ export function renderSettingsView(
     header.innerHTML = `
       <div>
         <div class="page-header__eyebrow">
-          <span class="badge-lilac">Modül 20 · Sistem Kontrol Merkezi</span>
-          <span class="badge-gold">✦ 20/20 Modül Aktif</span>
+          <span class="badge-lilac">ResetOS v3.0 — Boutique Life OS</span>
+          <span class="badge-gold">✦ 20 Tablo · Tüm Modüller Aktif</span>
         </div>
         <h2 class="page-header__title font-display an-header__title">
           <span>Veri Yedekleme & Ayarlar</span>
@@ -474,6 +482,26 @@ export function renderSettingsView(
       <div class="sparkle-divider" style="margin:2px 0;" aria-hidden="true"></div>
 
       <div>
+        <div class="field-label" style="margin-bottom:8px;">Fotoğraflı Tam Yedek Paketi (.ZIP — DB + JSON + Medya)</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <a
+            href="${escapeHtml(personalOsApi.getFullBackupBundleUrl())}"
+            download
+            class="btn btn-gold glow-hover"
+          >
+            ${iconSvg('download', 15)}
+            <span>Tam Yedek Paketi İndir (.ZIP — DB + Fotoğraflar)</span>
+          </a>
+          <span class="badge-lilac tabular-nums">
+            ✦ Yerel Fotoğraf Arşivi: ${dailyBackups?.media_file_count ?? 0} dosya · ${escapeHtml(formatBytesHuman(dailyBackups?.media_total_bytes ?? 0))}
+          </span>
+        </div>
+        <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:6px;">
+          SQLite veritabanı kopyası, 20 tablonun JSON çıktısı ve kitap/vizyon/istek fotoğraflarını tek .zip dosyasında indirir.
+        </div>
+      </div>
+
+      <div>
         <div class="field-label" style="margin-bottom:8px;">Tam Veritabanı Yedeği (JSON)</div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
           <button type="button" class="btn btn-primary well-cta-btn glow-hover" data-set-action="export-json" ${isExportingJson ? 'disabled' : ''}>
@@ -560,9 +588,9 @@ export function renderSettingsView(
 
     sysBody.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <span class="badge-gold">✦ Aktif Modül: 20 / 20</span>
-        <span class="badge-lilac tabular-nums">API v${escapeHtml(health?.version ?? '1.0.0')}</span>
-        <span class="badge-silver tabular-nums">Veritabanı: ${escapeHtml(health?.database_engine ?? 'sqlite')} (${health?.tables.length ?? 16} tablo)</span>
+        <span class="badge-gold">✦ ResetOS v3.0 — Boutique Life OS</span>
+        <span class="badge-lilac tabular-nums">API v${escapeHtml(health?.version ?? '3.0.0')}</span>
+        <span class="badge-silver tabular-nums">Veritabanı: ${escapeHtml(health?.database_engine ?? 'sqlite')} (${health?.tables.length ?? 20} tablo · Tüm Modüller Aktif)</span>
         <a href="${escapeHtml(getSwaggerDocsUrl())}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm well-pill-btn">
           <span>Swagger API Docs</span>
           ${iconSvg('external-link', 13)}
@@ -583,7 +611,7 @@ export function renderSettingsView(
               <span>Tüm Verileri Temizle (Boş Sayfa Aç)</span>
             </div>
             <div style="font-size:var(--text-xs);color:var(--text-secondary);margin-top:3px;line-height:1.45;">
-              16 tablodaki örnek ve mevcut tüm verileri siler, tercihleri varsayılanlara sıfırlar ve sıfırdan kendi düzenini kurman için boş sayfa açar. Silmeden önce otomatik <code class="font-mono">pre_wipe</code> yedeği alınır.
+              20 tablodaki örnek ve mevcut tüm verileri siler, tercihleri varsayılanlara sıfırlar ve sıfırdan kendi düzenini kurman için boş sayfa açar. Silmeden önce otomatik <code class="font-mono">pre_wipe</code> yedeği alınır.
             </div>
           </div>
           <button type="button" class="btn btn-danger btn-sm well-pill-btn" data-set-action="open-wipe-modal">
