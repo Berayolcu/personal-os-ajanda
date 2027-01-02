@@ -1,0 +1,253 @@
+/* ==========================================================================
+   ResetOS v3.0 "Boutique Life OS" — Modular View Styles (Starter Layer)
+   Haftalık Şerit · Kare Alışkanlıklar · Kitaplık · Vizyon Panosu · Bütçe · Yıllık Pikseller
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Shared v3.0 Surface & Offline Media Upload Dropzone
+   -------------------------------------------------------------------------- */
+.v3-section-grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.v3-media-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 132px;
+  padding: var(--space-4);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-calm),
+    background-color var(--duration-base) var(--ease-calm),
+    box-shadow var(--duration-base) var(--ease-calm);
+}
+
+.v3-media-dropzone:hover,
+.v3-media-dropzone--dragover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  box-shadow: var(--focus-ring);
+}
+
+.v3-media-preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   1. Haftalık Şerit (Weekly Planner Strip)
+   -------------------------------------------------------------------------- */
+.v3-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.v3-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-calm),
+    box-shadow var(--duration-fast) var(--ease-calm);
+}
+
+.v3-week-day:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-gold-soft);
+  box-shadow: var(--shadow-xs);
+}
+
+.v3-week-day--active {
+  background: var(--velvet-card-bg);
+  color: #ffffff;
+  border-color: rgba(243, 227, 184, 0.56);
+  box-shadow: var(--shadow-glow);
+}
+
+/* --------------------------------------------------------------------------
+   2. Kare Alışkanlık Kartları (Square Habit Grid)
+   -------------------------------------------------------------------------- */
+.v3-habit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: var(--space-4);
+}
+
+.v3-habit-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-base) var(--ease-float),
+    border-color var(--duration-base) var(--ease-calm),
+    box-shadow var(--duration-base) var(--ease-calm);
+}
+
+.v3-habit-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-gold-soft);
+  box-shadow: var(--shadow-glow);
+}
+
+/* --------------------------------------------------------------------------
+   3. Kitaplık Rafı (Personal Library & Book Cards)
+   -------------------------------------------------------------------------- */
+.v3-bookshelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-5);
+}
+
+.v3-book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-sm);
+}
+
+.v3-book-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.v3-book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   4. Vizyon Panosu (Vision Board Polaroid / Masonry Grid)
+   -------------------------------------------------------------------------- */
+.v3-vision-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.v3-vision-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+}
+
+.v3-vision-card__media {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-surface-subtle);
+}
+
+.v3-vision-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   5. Bütçe & İstek Listesi (Budget & Wishlist Studio)
+   -------------------------------------------------------------------------- */
+.v3-finance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-5);
+}
+
+.v3-budget-card,
+.v3-wishlist-card {
+  position: relative;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   6. Yıllık Pikseller (Year in Pixels Mood Calendar)
+   -------------------------------------------------------------------------- */
+.v3-pixels-wrap {
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.v3-pixels-grid {
+  display: grid;
+  grid-template-columns: 34px repeat(12, minmax(20px, 1fr));
+  gap: 5px;
+  min-width: 360px;
+}
+
+.v3-pixel-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  transition: transform var(--duration-fast) var(--ease-snappy);
+}
+
+.v3-pixel-cell:hover {
+  transform: scale(1.16);
+}
+
+@media (max-width: 720px) {
+  .v3-week-strip {
+    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    overflow-x: auto;
+  }
+
+  .v3-bookshelf,
+  .v3-vision-board {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}

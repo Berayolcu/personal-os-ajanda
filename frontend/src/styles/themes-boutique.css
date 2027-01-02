@@ -1,0 +1,312 @@
+/* ==========================================================================
+   ResetOS v3.0 "Boutique Life OS" — Multi-Palette Theme Foundation
+   Palettes: velvet_plum (default) | powder_lilac | berry_cream | midnight_lavender
+   Compatible with both [data-theme="light"] and [data-theme="dark"]
+   ========================================================================== */
+
+:root {
+  --dot-grid-dot: rgba(155, 114, 207, 0.20);
+  --washi-bg: linear-gradient(
+    90deg,
+    rgba(243, 227, 184, 0.72) 0%,
+    rgba(237, 228, 248, 0.78) 52%,
+    rgba(240, 202, 217, 0.74) 100%
+  );
+  --washi-border: rgba(201, 162, 91, 0.34);
+}
+
+[data-theme="dark"] {
+  --dot-grid-dot: rgba(216, 200, 240, 0.16);
+  --washi-bg: linear-gradient(
+    90deg,
+    rgba(227, 197, 130, 0.34) 0%,
+    rgba(181, 146, 248, 0.32) 52%,
+    rgba(233, 166, 192, 0.32) 100%
+  );
+  --washi-border: rgba(227, 197, 130, 0.38);
+}
+
+/* --------------------------------------------------------------------------
+   1. Velvet Plum (Default Boutique Signature — Kadife Mürdüm & Şampanya Altın)
+   -------------------------------------------------------------------------- */
+:root[data-palette="velvet_plum"],
+[data-palette="velvet_plum"][data-theme="light"] {
+  --purple-500: #9b72cf;
+  --purple-600: #8b5cf6;
+  --purple-700: #7546db;
+  --accent-primary: #8b5cf6;
+  --accent-primary-hover: #7a4ae8;
+  --accent-primary-soft: #f3e8ff;
+  --bg-app: #faf6fc;
+  --bg-sidebar: linear-gradient(180deg, #5b2358 0%, #3f1b4a 100%);
+  --sidebar-fg-group: #e9c98f;
+  --sidebar-active-fg: #441c4e;
+  --velvet-card-bg: linear-gradient(135deg, #5b2358 0%, #7a388e 44%, #c4769d 80%, #deb477 100%);
+  --polka-base: #f5ecfb;
+  --polka-dot-1: rgba(155, 114, 207, 0.30);
+  --polka-dot-2: rgba(201, 162, 91, 0.34);
+  --gingham-stripe-a: rgba(181, 146, 248, 0.08);
+  --gingham-stripe-b: rgba(229, 165, 190, 0.08);
+  --dot-grid-dot: rgba(155, 114, 207, 0.20);
+}
+
+[data-palette="velvet_plum"][data-theme="dark"] {
+  --purple-500: #b592f8;
+  --purple-600: #a67ef6;
+  --purple-700: #8b5cf6;
+  --accent-primary: #b592f8;
+  --accent-primary-hover: #c5a7fa;
+  --accent-primary-soft: rgba(181, 146, 248, 0.17);
+  --bg-app: #161124;
+  --bg-sidebar: linear-gradient(180deg, #2d153d 0%, #1e0e2a 100%);
+  --sidebar-fg-group: #e3c582;
+  --sidebar-active-fg: #2b143b;
+  --velvet-card-bg: linear-gradient(135deg, #4d1e54 0%, #6d3186 46%, #a65c85 82%, #cba061 100%);
+  --polka-base: rgba(46, 30, 68, 0.92);
+  --polka-dot-1: rgba(181, 146, 248, 0.28);
+  --polka-dot-2: rgba(227, 197, 130, 0.32);
+  --gingham-stripe-a: rgba(181, 146, 248, 0.09);
+  --gingham-stripe-b: rgba(233, 166, 192, 0.08);
+  --dot-grid-dot: rgba(216, 200, 240, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   2. Powder Lilac (Pudra Lila & İnci Gümüş — Ferah, Pastel, Bulutlu)
+   -------------------------------------------------------------------------- */
+:root[data-palette="powder_lilac"],
+[data-palette="powder_lilac"][data-theme="light"] {
+  --lilac-50: #f8f7fe;
+  --lilac-100: #efecfd;
+  --lilac-200: #e5e0fb;
+  --lilac-300: #d1c7f5;
+  --purple-500: #8f7ee6;
+  --purple-600: #7c6ae6;
+  --purple-700: #6451d6;
+  --gold-400: #d9c8e8;
+  --gold-500: #b89bd6;
+  --gold-600: #8d6db3;
+  --gold-soft: rgba(184, 155, 214, 0.16);
+  --gold-border: #d4c4e8;
+  --accent-gold: #b89bd6;
+  --accent-primary: #7c6ae6;
+  --accent-primary-hover: #6a57dc;
+  --accent-primary-soft: #efecfd;
+  --gradient-lilac: linear-gradient(135deg, #9b8cf0 0%, #7c6ae6 100%);
+  --gradient-gold: linear-gradient(135deg, #d7c7ee 0%, #f3ecfc 54%, #cbb7e6 100%);
+  --bg-app: #f8f7fe;
+  --bg-app-ambient:
+    radial-gradient(64rem 44rem at 6% -6%, rgba(226, 220, 252, 0.94) 0%, rgba(248, 247, 254, 0) 62%),
+    radial-gradient(52rem 38rem at 96% 4%, rgba(235, 242, 255, 0.86) 0%, rgba(248, 247, 254, 0) 58%),
+    radial-gradient(46rem 34rem at 86% 96%, rgba(244, 232, 250, 0.50) 0%, rgba(248, 247, 254, 0) 60%),
+    #f8f7fe;
+  --bg-topbar: rgba(248, 247, 254, 0.82);
+  --bg-sidebar: linear-gradient(180deg, #685096 0%, #4a3573 100%);
+  --sidebar-fg: #fbfaff;
+  --sidebar-fg-group: #e6dafc;
+  --sidebar-border: rgba(224, 214, 250, 0.28);
+  --sidebar-active-bg: linear-gradient(135deg, #ffffff 0%, #f2efff 60%, #f7f2fc 100%);
+  --sidebar-active-fg: #44316b;
+  --border-subtle: #e4dff4;
+  --border-default: #d7cff0;
+  --border-strong: #c2b6e6;
+  --border-gold-soft: #d4c4e8;
+  --text-primary: #2a2444;
+  --text-secondary: #625a84;
+  --text-muted: #9088b2;
+  --velvet-card-bg: linear-gradient(135deg, #685096 0%, #866cc9 48%, #b293e0 82%, #d8c2ee 100%);
+  --polka-base: #f2effc;
+  --polka-dot-1: rgba(124, 106, 230, 0.26);
+  --polka-dot-2: rgba(184, 155, 214, 0.34);
+  --gingham-stripe-a: rgba(143, 126, 230, 0.08);
+  --gingham-stripe-b: rgba(188, 174, 244, 0.09);
+  --dot-grid-dot: rgba(124, 106, 230, 0.18);
+  --focus-ring: 0 0 0 3px rgba(124, 106, 230, 0.24);
+}
+
+[data-palette="powder_lilac"][data-theme="dark"] {
+  --purple-500: #afa1fa;
+  --purple-600: #9f8ef8;
+  --purple-700: #7c6ae6;
+  --accent-primary: #afa1fa;
+  --accent-primary-hover: #c0b4fc;
+  --accent-primary-soft: rgba(175, 161, 250, 0.17);
+  --bg-app: #151428;
+  --bg-app-ambient:
+    radial-gradient(60rem 42rem at 8% -6%, rgba(124, 106, 230, 0.22) 0%, rgba(21, 20, 40, 0) 60%),
+    radial-gradient(50rem 36rem at 94% 6%, rgba(154, 168, 238, 0.14) 0%, rgba(21, 20, 40, 0) 56%),
+    #151428;
+  --bg-topbar: rgba(21, 20, 40, 0.82);
+  --bg-sidebar: linear-gradient(180deg, #2b2350 0%, #1d1738 100%);
+  --sidebar-fg-group: #dcd2fb;
+  --sidebar-active-fg: #2b2250;
+  --bg-surface: rgba(34, 31, 62, 0.84);
+  --bg-surface-solid: #221f3e;
+  --bg-glass: rgba(34, 31, 62, 0.84);
+  --velvet-card-bg: linear-gradient(135deg, #433273 0%, #614ba6 50%, #8f77cf 85%, #bfb2eb 100%);
+  --polka-base: rgba(39, 35, 72, 0.92);
+  --polka-dot-1: rgba(175, 161, 250, 0.26);
+  --polka-dot-2: rgba(214, 208, 230, 0.28);
+  --dot-grid-dot: rgba(196, 186, 246, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   3. Berry Cream (Böğürtlen & Krem Gül — Sıcak, Romantik, Gül Altın)
+   -------------------------------------------------------------------------- */
+:root[data-palette="berry_cream"],
+[data-palette="berry_cream"][data-theme="light"] {
+  --lilac-50: #fdf7f9;
+  --lilac-100: #fbeaf0;
+  --lilac-200: #f6dce6;
+  --lilac-300: #eac0d1;
+  --purple-500: #c85c87;
+  --purple-600: #b84874;
+  --purple-700: #99345d;
+  --gold-300: #f6dfcf;
+  --gold-400: #e5bca2;
+  --gold-500: #cf9674;
+  --gold-600: #a66c4a;
+  --gold-soft: rgba(207, 150, 116, 0.16);
+  --gold-border: #e5bca2;
+  --accent-gold: #cf9674;
+  --accent-primary: #b84874;
+  --accent-primary-hover: #a13a63;
+  --accent-primary-soft: #fbeaf0;
+  --gradient-lilac: linear-gradient(135deg, #d16890 0%, #b84874 100%);
+  --gradient-gold: linear-gradient(135deg, #dca989 0%, #f7e3d4 54%, #e5bca2 100%);
+  --bg-app: #fdf7f9;
+  --bg-app-ambient:
+    radial-gradient(64rem 44rem at 6% -6%, rgba(248, 224, 234, 0.90) 0%, rgba(253, 247, 249, 0) 62%),
+    radial-gradient(52rem 38rem at 96% 4%, rgba(252, 235, 222, 0.82) 0%, rgba(253, 247, 249, 0) 58%),
+    radial-gradient(46rem 34rem at 86% 96%, rgba(246, 223, 207, 0.45) 0%, rgba(253, 247, 249, 0) 60%),
+    #fdf7f9;
+  --bg-topbar: rgba(253, 247, 249, 0.84);
+  --bg-sidebar: linear-gradient(180deg, #6b2243 0%, #4b1630 100%);
+  --sidebar-fg: #fff9fb;
+  --sidebar-fg-group: #f2cbb4;
+  --sidebar-border: rgba(246, 223, 207, 0.25);
+  --sidebar-active-bg: linear-gradient(135deg, #fffafd 0%, #fdf0f5 58%, #fcf1e8 100%);
+  --sidebar-active-fg: #541935;
+  --border-subtle: #efdce3;
+  --border-default: #e6ccd7;
+  --border-strong: #d5afc0;
+  --border-gold-soft: #e5bca2;
+  --text-primary: #3b1f2d;
+  --text-secondary: #755365;
+  --text-muted: #a68697;
+  --velvet-card-bg: linear-gradient(135deg, #6b2243 0%, #983963 46%, #cb6f8a 80%, #e5b798 100%);
+  --polka-base: #faf0f4;
+  --polka-dot-1: rgba(184, 72, 116, 0.26);
+  --polka-dot-2: rgba(207, 150, 116, 0.34);
+  --gingham-stripe-a: rgba(200, 92, 135, 0.07);
+  --gingham-stripe-b: rgba(229, 188, 162, 0.10);
+  --dot-grid-dot: rgba(184, 72, 116, 0.18);
+  --focus-ring: 0 0 0 3px rgba(184, 72, 116, 0.22);
+}
+
+[data-palette="berry_cream"][data-theme="dark"] {
+  --purple-500: #e892b4;
+  --purple-600: #de7ca3;
+  --purple-700: #b84874;
+  --gold-400: #ebc5ab;
+  --gold-500: #e2b394;
+  --accent-gold: #e2b394;
+  --accent-primary: #e892b4;
+  --accent-primary-hover: #f1a9c5;
+  --accent-primary-soft: rgba(232, 146, 180, 0.17);
+  --bg-app: #1c1019;
+  --bg-app-ambient:
+    radial-gradient(60rem 42rem at 8% -6%, rgba(184, 72, 116, 0.20) 0%, rgba(28, 16, 25, 0) 60%),
+    radial-gradient(50rem 36rem at 94% 6%, rgba(226, 179, 148, 0.13) 0%, rgba(28, 16, 25, 0) 56%),
+    #1c1019;
+  --bg-topbar: rgba(28, 16, 25, 0.84);
+  --bg-sidebar: linear-gradient(180deg, #3a1428 0%, #260c1a 100%);
+  --sidebar-fg-group: #ebc5ab;
+  --sidebar-active-fg: #3b1328;
+  --bg-surface: rgba(45, 24, 38, 0.84);
+  --bg-surface-solid: #2d1826;
+  --bg-glass: rgba(45, 24, 38, 0.84);
+  --velvet-card-bg: linear-gradient(135deg, #591c3a 0%, #832f55 48%, #b35978 82%, #d49f80 100%);
+  --polka-base: rgba(54, 28, 45, 0.92);
+  --polka-dot-1: rgba(232, 146, 180, 0.26);
+  --polka-dot-2: rgba(226, 179, 148, 0.30);
+  --dot-grid-dot: rgba(232, 172, 198, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   4. Midnight Lavender (Gece Lavantası & Yıldız Işığı — Editoryal, Sakin)
+   -------------------------------------------------------------------------- */
+:root[data-palette="midnight_lavender"],
+[data-palette="midnight_lavender"][data-theme="light"] {
+  --lilac-50: #f5f6fc;
+  --lilac-100: #e9ecfa;
+  --lilac-200: #dde2f6;
+  --lilac-300: #c5ceef;
+  --purple-500: #6b66cf;
+  --purple-600: #5a54c7;
+  --purple-700: #463fb0;
+  --gold-400: #d8c28e;
+  --gold-500: #bfa264;
+  --accent-gold: #bfa264;
+  --accent-primary: #5a54c7;
+  --accent-primary-hover: #4b45b8;
+  --accent-primary-soft: #e9ecfa;
+  --gradient-lilac: linear-gradient(135deg, #6f6ad8 0%, #4e47bd 100%);
+  --bg-app: #f5f6fc;
+  --bg-app-ambient:
+    radial-gradient(64rem 44rem at 6% -6%, rgba(215, 222, 250, 0.90) 0%, rgba(245, 246, 252, 0) 62%),
+    radial-gradient(52rem 38rem at 96% 4%, rgba(232, 226, 250, 0.78) 0%, rgba(245, 246, 252, 0) 58%),
+    radial-gradient(46rem 34rem at 86% 96%, rgba(240, 228, 196, 0.36) 0%, rgba(245, 246, 252, 0) 60%),
+    #f5f6fc;
+  --bg-topbar: rgba(245, 246, 252, 0.84);
+  --bg-sidebar: linear-gradient(180deg, #272252 0%, #171436 100%);
+  --sidebar-fg: #f7f8ff;
+  --sidebar-fg-group: #e6d09c;
+  --sidebar-border: rgba(216, 194, 142, 0.24);
+  --sidebar-active-bg: linear-gradient(135deg, #ffffff 0%, #eef1fc 60%, #f8f2e4 100%);
+  --sidebar-active-fg: #211c48;
+  --border-subtle: #dce0f0;
+  --border-default: #ccd2ea;
+  --border-strong: #b4bddf;
+  --border-gold-soft: #d8c28e;
+  --text-primary: #1f2040;
+  --text-secondary: #55577d;
+  --text-muted: #8487ad;
+  --velvet-card-bg: linear-gradient(135deg, #252052 0%, #443c8e 48%, #7766b8 82%, #c9af76 100%);
+  --polka-base: #eef0fa;
+  --polka-dot-1: rgba(90, 84, 199, 0.25);
+  --polka-dot-2: rgba(191, 162, 100, 0.32);
+  --gingham-stripe-a: rgba(90, 84, 199, 0.07);
+  --gingham-stripe-b: rgba(140, 128, 212, 0.08);
+  --dot-grid-dot: rgba(90, 84, 199, 0.18);
+  --focus-ring: 0 0 0 3px rgba(90, 84, 199, 0.24);
+}
+
+[data-palette="midnight_lavender"][data-theme="dark"] {
+  --purple-500: #9d96f7;
+  --purple-600: #8c84f5;
+  --purple-700: #6a62de;
+  --gold-400: #ebd49d;
+  --gold-500: #dfc382;
+  --accent-gold: #dfc382;
+  --accent-primary: #9d96f7;
+  --accent-primary-hover: #b1abfa;
+  --accent-primary-soft: rgba(157, 150, 247, 0.17);
+  --bg-app: #0f1021;
+  --bg-app-ambient:
+    radial-gradient(60rem 42rem at 8% -6%, rgba(98, 92, 214, 0.22) 0%, rgba(15, 16, 33, 0) 60%),
+    radial-gradient(50rem 36rem at 94% 6%, rgba(145, 124, 224, 0.14) 0%, rgba(15, 16, 33, 0) 56%),
+    radial-gradient(46rem 34rem at 84% 96%, rgba(223, 195, 130, 0.11) 0%, rgba(15, 16, 33, 0) 58%),
+    #0f1021;
+  --bg-topbar: rgba(15, 16, 33, 0.84);
+  --bg-sidebar: linear-gradient(180deg, #1b193d 0%, #100f28 100%);
+  --sidebar-fg-group: #ebd49d;
+  --sidebar-active-fg: #1b183d;
+  --bg-surface: rgba(25, 25, 52, 0.86);
+  --bg-surface-solid: #191934;
+  --bg-glass: rgba(25, 25, 52, 0.86);
+  --velvet-card-bg: linear-gradient(135deg, #211d52 0%, #3d3584 48%, #6c5eb0 82%, #bfa264 100%);
+  --polka-base: rgba(28, 28, 58, 0.94);
+  --polka-dot-1: rgba(157, 150, 247, 0.26);
+  --polka-dot-2: rgba(223, 195, 130, 0.30);
+  --dot-grid-dot: rgba(180, 184, 238, 0.16);
+}

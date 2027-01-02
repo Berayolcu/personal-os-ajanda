@@ -7,6 +7,10 @@ import '@/styles/tokens.css';
 import '@/styles/themes.css';
 import '@/styles/base.css';
 import '@/styles/layout.css';
+import '@/styles/themes-boutique.css';
+import '@/styles/patterns.css';
+import '@/styles/animations.css';
+import '@/styles/views-v3.css';
 
 import { createQuickAddModal } from '@/components/quick-add';
 import { createSidebar } from '@/components/sidebar';

@@ -721,6 +721,24 @@ export interface InsightsResponse {
   recommendations: InsightRecommendation[];
 }
 
+export type ThemePalette =
+  | 'velvet_plum'
+  | 'powder_lilac'
+  | 'berry_cream'
+  | 'midnight_lavender';
+
+export interface MediaUploadResponse {
+  filename: string;
+  url: string;
+  size_bytes: number;
+  content_type: string;
+}
+
+export interface MediaDeleteResponse {
+  status: 'deleted';
+  filename: string;
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -729,6 +747,8 @@ export interface UserPreferences {
   flex_sleep_threshold: number;
   flex_stress_threshold: number;
   flex_mode_enabled: boolean;
+  theme_palette: ThemePalette;
+  sound_effects_enabled: boolean;
 }
 
 export type UserPreferencesUpdatePayload = Partial<UserPreferences>;
@@ -1042,6 +1062,73 @@ export class ApiClient {
 
 export const apiClient = new ApiClient();
 
+/**
+ * Upload an image file to the local offline FastAPI media storage (/api/v1/media/upload).
+ */
+export async function uploadMedia(
+  file: File,
+  category = 'media'
+): Promise<MediaUploadResponse> {
+  const url = `${getApiBaseUrl()}/media/upload`;
+  const formData = new FormData();
+  formData.append('file', file);
+  if (category.trim()) {
+    formData.append('category', category.trim());
+  }
+
+  const controller = new AbortController();
+  const timerId = window.setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      let detail = `Görsel yüklenemedi (HTTP ${response.status})`;
+      try {
+        const errorJson = (await response.json()) as { detail?: unknown };
+        if (typeof errorJson.detail === 'string') {
+          detail = errorJson.detail;
+        }
+      } catch {
+        // Varsayılan hata mesajını koru
+      }
+      throw new ApiError(response.status, detail, url);
+    }
+
+    return (await response.json()) as MediaUploadResponse;
+  } catch (error: unknown) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError(408, 'Görsel yükleme zaman aşımına uğradı.', url);
+    }
+    throw new ApiError(
+      0,
+      'Medya yükleme servisine ulaşılamıyor. FastAPI sunucusunun çalıştığından emin olun.',
+      url
+    );
+  } finally {
+    window.clearTimeout(timerId);
+  }
+}
+
+/**
+ * Delete a locally uploaded media file by filename (/api/v1/media/{filename}).
+ */
+export async function deleteMedia(filename: string): Promise<MediaDeleteResponse> {
+  return apiClient.delete<MediaDeleteResponse>(
+    `/media/${encodeURIComponent(filename)}`
+  );
+}
+
 export const personalOsApi = {
   // Sistem & Özet
   getHealth: (): Promise<HealthResponse> => apiClient.get<HealthResponse>('/health'),
@@ -1335,6 +1422,10 @@ export const personalOsApi = {
     apiClient.post<BackupRunResponse>('/system/backups/now'),
   wipeAllData: (payload: WipeAllRequest): Promise<WipeAllResponse> =>
     apiClient.post<WipeAllResponse>('/system/wipe-all', payload),
+
+  // Yerel Offline Medya Yükleme & Silme (v3.0)
+  uploadMedia,
+  deleteMedia,
 
   // Hızlı Aksiyonlar
   addWater: (targetDate: string, deltaMl = 250): Promise<WaterAddResponse> =>

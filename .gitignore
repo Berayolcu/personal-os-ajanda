@@ -20,6 +20,8 @@ ENV/
 *.sqlite3
 backend/data/
 backups/
+uploads/*
+!uploads/.gitkeep
 
 # Environment variables
 .env

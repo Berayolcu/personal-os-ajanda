@@ -25,3 +25,9 @@ class UserPreference(TimestampMixin, Base):
     flex_sleep_threshold: Mapped[float] = mapped_column(Float, default=6.0, nullable=False)
     flex_stress_threshold: Mapped[int] = mapped_column(Integer, default=4, nullable=False)
     flex_mode_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    theme_palette: Mapped[str] = mapped_column(
+        String(32), default="velvet_plum", nullable=False
+    )  # velvet_plum | powder_lilac | berry_cream | midnight_lavender
+    sound_effects_enabled: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )

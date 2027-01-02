@@ -5,7 +5,7 @@
 
 :root {
   /* Typography — Hand-Lettered Script + Editorial Display Serif + Rounded Airy Sans */
-  --font-script: "Caveat", "Segoe Script", "Bradley Hand", "Apple Chancery", cursive;
+  --font-script: 'Caveat', 'Snell Roundhand', 'Brush Script MT', cursive;
   --font-display: "Playfair Display", "New York", "Iowan Old Style",
     "Palatino Linotype", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "SF Pro Rounded", -apple-system,

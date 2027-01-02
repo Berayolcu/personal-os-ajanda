@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Optional
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 PROJECT_ROOT = BACKEND_DIR.parent
+UPLOADS_DIR = (PROJECT_ROOT / "uploads").resolve()
 
 
 class Settings(BaseSettings):
@@ -32,9 +34,21 @@ class Settings(BaseSettings):
     api_v1_prefix: str = Field(default="/api/v1")
 
     database_url: str = Field(default="sqlite:///./data/personal_os.db")
+    uploads_dir: Optional[str] = Field(default=None)
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173"
     )
+
+    @property
+    def resolved_uploads_dir(self) -> Path:
+        """Resolve local offline media uploads directory and ensure it exists."""
+        if self.uploads_dir and self.uploads_dir.strip():
+            raw = Path(self.uploads_dir.strip())
+            resolved = raw.resolve() if raw.is_absolute() else (PROJECT_ROOT / raw).resolve()
+        else:
+            resolved = UPLOADS_DIR
+        resolved.mkdir(parents=True, exist_ok=True)
+        return resolved
 
     @property
     def cors_origin_list(self) -> list[str]:

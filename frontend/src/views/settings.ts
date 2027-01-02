@@ -54,6 +54,10 @@ const TABLE_LABELS_TR: Record<string, string> = {
   mood_entries: 'Ruh Hali',
   social_events: 'Sosyal & Hobi',
   journal_entries: 'Günlükler',
+  books: 'Kitaplık',
+  vision_items: 'Vizyon Panosu',
+  budget_entries: 'Bütçe Kayıtları',
+  wishlist_items: 'İstek Listesi',
   user_preferences: 'Tercihler',
 };
 
@@ -69,6 +73,8 @@ export function renderSettingsView(
     flex_sleep_threshold: 6.0,
     flex_stress_threshold: 4,
     flex_mode_enabled: store.getState().flexMode,
+    theme_palette: 'velvet_plum',
+    sound_effects_enabled: false,
   };
   let isSavingPrefs = false;
   let isImporting = false;

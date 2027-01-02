@@ -1,0 +1,100 @@
+/* ==========================================================================
+   ResetOS v3.0 — Micro-Reward Keyframes & Calm Motion Utilities
+   Includes full prefers-reduced-motion accessibility protection
+   ========================================================================== */
+
+@keyframes sparkle-burst {
+  0% {
+    transform: scale(0.72) rotate(-8deg);
+    opacity: 0;
+    filter: brightness(1.1);
+  }
+  45% {
+    transform: scale(1.16) rotate(5deg);
+    opacity: 1;
+    filter: brightness(1.22);
+  }
+  75% {
+    transform: scale(0.96) rotate(-2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes bloom-gentle {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes card-pop {
+  0% {
+    transform: scale(0.97);
+    box-shadow: var(--shadow-xs);
+  }
+  55% {
+    transform: translateY(-3px) scale(1.018);
+    box-shadow: var(--shadow-glow);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Reusable Micro-Reward Utility Classes */
+.anim-sparkle-burst {
+  animation: sparkle-burst 480ms var(--ease-float) both;
+}
+
+.anim-bloom-gentle {
+  animation: bloom-gentle 420ms var(--ease-calm) both;
+}
+
+.anim-card-pop {
+  animation: card-pop 340ms var(--ease-snappy) both;
+}
+
+.anim-float-soft {
+  animation: float-soft 5.2s ease-in-out infinite;
+}
+
+/* Reduced Motion Accessibility Protection */
+@media (prefers-reduced-motion: reduce) {
+  .anim-sparkle-burst,
+  .anim-bloom-gentle,
+  .anim-card-pop,
+  .anim-float-soft {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

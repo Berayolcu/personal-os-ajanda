@@ -1,0 +1,174 @@
+/* ==========================================================================
+   ResetOS v3.0 — Pure-CSS Tactile Boutique Planner Patterns
+   Sıfır görsel bağımlılığı: Puantiye, Pötikare, Noktalı Defter, Washi Tape
+   ========================================================================== */
+
+/* 1. Pastel Lila & Şampanya Altın Puantiye Çerçeve Deseni */
+.pattern-polka-lilac {
+  background-color: var(--polka-base, #f5ecfb);
+  background-image:
+    radial-gradient(var(--polka-dot-1, rgba(155, 114, 207, 0.30)) 2.2px, transparent 2.4px),
+    radial-gradient(var(--polka-dot-2, rgba(201, 162, 91, 0.34)) 1.9px, transparent 2.1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+/* 2. Yumuşak Şeffaf Pastel Ekose / Pötikare Deseni */
+.pattern-gingham-soft {
+  background-color: var(--bg-glass);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--gingham-stripe-a, rgba(181, 146, 248, 0.08)) 0 18px,
+      transparent 18px 36px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      var(--gingham-stripe-b, rgba(229, 165, 190, 0.08)) 0 18px,
+      transparent 18px 36px
+    ),
+    var(--glass-corner-glow);
+}
+
+/* 3. Noktalı Ajanda Defter Kağıdı Dokusu (Bullet Journal Dot Grid) */
+.pattern-dot-grid {
+  background-color: var(--bg-surface);
+  background-image: radial-gradient(
+    circle,
+    var(--dot-grid-dot, rgba(155, 114, 207, 0.20)) 1.25px,
+    transparent 1.35px
+  );
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+}
+
+/* 4. Üst Kenara Yapıştırılmış Yarı Saydam Washi Tape Kağıt Bandı */
+.has-washi-tape {
+  position: relative;
+}
+
+.washi-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-1.8deg);
+  background: var(
+    --washi-bg,
+    linear-gradient(
+      90deg,
+      rgba(243, 227, 184, 0.72) 0%,
+      rgba(237, 228, 248, 0.78) 52%,
+      rgba(240, 202, 217, 0.74) 100%
+    )
+  );
+  border: 1px solid var(--washi-border, rgba(201, 162, 91, 0.34));
+  border-radius: 3px;
+  box-shadow: 0 3px 10px rgba(45, 33, 64, 0.10);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.washi-tape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.28) 0 4px,
+    transparent 4px 9px
+  );
+  border-radius: inherit;
+}
+
+.washi-tape--gold {
+  background: linear-gradient(
+    90deg,
+    rgba(243, 227, 184, 0.78) 0%,
+    rgba(223, 196, 142, 0.72) 100%
+  );
+  border-color: rgba(201, 162, 91, 0.42);
+}
+
+.washi-tape--rose {
+  background: linear-gradient(
+    90deg,
+    rgba(240, 202, 217, 0.80) 0%,
+    rgba(229, 165, 190, 0.72) 100%
+  );
+  border-color: rgba(217, 138, 169, 0.42);
+}
+
+.washi-tape--lilac {
+  background: linear-gradient(
+    90deg,
+    rgba(237, 228, 248, 0.84) 0%,
+    rgba(220, 201, 242, 0.76) 100%
+  );
+  border-color: rgba(155, 114, 207, 0.36);
+}
+
+.washi-tape--tilted-right {
+  transform: translateX(-50%) rotate(2.1deg);
+}
+
+/* 5. Tok Kadife Mürdüm-Mor → Sıcak Gül-Altın Vurgu Kartı */
+.card-velvet-gradient {
+  background: var(--velvet-card-bg) !important;
+  border: 1px solid rgba(243, 227, 184, 0.52) !important;
+  color: #fdf9ff !important;
+  box-shadow:
+    0 16px 36px rgba(91, 35, 88, 0.28),
+    0 4px 14px rgba(201, 162, 91, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+}
+
+.card-velvet-gradient .dash-kpi-card__value,
+.card-velvet-gradient .dash-kpi-card__note {
+  color: #ffffff !important;
+}
+
+.card-velvet-gradient .dash-kpi-card__target {
+  color: rgba(253, 245, 255, 0.84) !important;
+}
+
+.card-velvet-gradient .badge-lilac {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(243, 227, 184, 0.45);
+}
+
+.card-velvet-gradient .dash-kpi-card__icon {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #f7e7bf !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  box-shadow:
+    0 6px 16px rgba(45, 16, 56, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+/* 6. Başlık Üstü El Yazısı Not Sınıfı (Hand-lettered Eyebrow) */
+.eyebrow-script {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-script);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  color: var(--purple-600);
+  margin-bottom: 4px;
+}
+
+[data-theme="dark"] .eyebrow-script {
+  color: var(--gold-300);
+}
+
+.card-velvet-gradient .eyebrow-script {
+  color: #f7e7bf;
+}

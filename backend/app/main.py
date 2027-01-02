@@ -19,6 +19,7 @@ from app.api import (
     health_router,
     insights_router,
     journal_router,
+    media_router,
     phases_router,
     quick_add_router,
     settings_router,
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
     application.include_router(habits_router, prefix=prefix)
     application.include_router(wellness_router, prefix=prefix)
     application.include_router(journal_router, prefix=prefix)
+    application.include_router(media_router, prefix=prefix)
     application.include_router(analytics_router, prefix=prefix)
     application.include_router(insights_router, prefix=prefix)
     application.include_router(settings_router, prefix=prefix)

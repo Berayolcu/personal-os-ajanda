@@ -7,6 +7,7 @@ from app.api.habits import router as habits_router
 from app.api.health import router as health_router
 from app.api.insights import router as insights_router
 from app.api.journal import router as journal_router
+from app.api.media import router as media_router
 from app.api.phases import router as phases_router
 from app.api.quick_add import router as quick_add_router
 from app.api.settings import router as settings_router
@@ -21,6 +22,7 @@ __all__ = [
     "health_router",
     "insights_router",
     "journal_router",
+    "media_router",
     "phases_router",
     "quick_add_router",
     "settings_router",

@@ -9,6 +9,12 @@ from pydantic import BaseModel, Field
 
 PomodoroPreset = Literal["50/10", "25/5", "15/3"]
 WeekdayKey = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+ThemePalette = Literal[
+    "velvet_plum",
+    "powder_lilac",
+    "berry_cream",
+    "midnight_lavender",
+]
 InsightSeverity = Literal["info", "gentle", "attention"]
 InsightActionType = Literal[
     "flex_mode",
@@ -124,6 +130,8 @@ class UserPreferencesRead(BaseModel):
     flex_sleep_threshold: float = Field(default=6.0, ge=4.0, le=8.5)
     flex_stress_threshold: int = Field(default=4, ge=2, le=5)
     flex_mode_enabled: bool = False
+    theme_palette: ThemePalette = "velvet_plum"
+    sound_effects_enabled: bool = False
 
 
 class UserPreferencesUpdate(BaseModel):
@@ -134,6 +142,8 @@ class UserPreferencesUpdate(BaseModel):
     flex_sleep_threshold: Optional[float] = Field(default=None, ge=4.0, le=8.5)
     flex_stress_threshold: Optional[int] = Field(default=None, ge=2, le=5)
     flex_mode_enabled: Optional[bool] = None
+    theme_palette: Optional[ThemePalette] = None
+    sound_effects_enabled: Optional[bool] = None
 
 
 class BackupPayload(BaseModel):

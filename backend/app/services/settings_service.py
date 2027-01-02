@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models import (
+    Book,
+    BudgetEntry,
     Course,
     DailyBiometric,
     Exam,
@@ -29,6 +31,8 @@ from app.models import (
     StudySession,
     Task,
     UserPreference,
+    VisionItem,
+    WishlistItem,
     WorkoutLog,
 )
 from app.schemas import (
@@ -60,6 +64,10 @@ BACKUP_TABLE_MODELS: tuple[tuple[str, type[Any]], ...] = (
     ("mood_entries", MoodEntry),
     ("social_events", SocialEvent),
     ("journal_entries", JournalEntry),
+    ("books", Book),
+    ("vision_items", VisionItem),
+    ("budget_entries", BudgetEntry),
+    ("wishlist_items", WishlistItem),
     ("user_preferences", UserPreference),
 )
 
@@ -73,6 +81,12 @@ CSV_TABLE_ALIASES: dict[str, tuple[str, type[Any]]] = {
 }
 
 _VALID_DAYS = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
+_VALID_PALETTES = {
+    "velvet_plum",
+    "powder_lilac",
+    "berry_cream",
+    "midnight_lavender",
+}
 
 
 def _get_or_create_preference_row(db: Session) -> UserPreference:
@@ -86,6 +100,8 @@ def _get_or_create_preference_row(db: Session) -> UserPreference:
             flex_sleep_threshold=6.0,
             flex_stress_threshold=4,
             flex_mode_enabled=False,
+            theme_palette="velvet_plum",
+            sound_effects_enabled=False,
         )
         db.add(row)
         db.commit()
@@ -107,6 +123,7 @@ def _parse_workout_days(raw_json: str) -> list[str]:
 
 def get_preferences(db: Session) -> UserPreferencesRead:
     row = _get_or_create_preference_row(db)
+    palette = row.theme_palette if row.theme_palette in _VALID_PALETTES else "velvet_plum"
     return UserPreferencesRead(
         daily_water_target_ml=row.daily_water_target_ml,
         default_pomodoro_preset=row.default_pomodoro_preset,  # type: ignore[arg-type]
@@ -115,6 +132,8 @@ def get_preferences(db: Session) -> UserPreferencesRead:
         flex_sleep_threshold=row.flex_sleep_threshold,
         flex_stress_threshold=row.flex_stress_threshold,
         flex_mode_enabled=row.flex_mode_enabled,
+        theme_palette=palette,  # type: ignore[arg-type]
+        sound_effects_enabled=bool(row.sound_effects_enabled),
     )
 
 
@@ -316,7 +335,7 @@ def wipe_all_data(db: Session, payload: WipeAllRequest) -> WipeAllResponse:
             message="Aktif yerel SQLite dosyası bulunamadığı için silme öncesi yedek atlandı.",
         )
 
-    # 2. Tüm 16 ORM tablosunu yabancı anahtar (FK) sırasının tersine göre sil ve tercihleri sıfırla
+    # 2. Tüm 20 ORM tablosunu yabancı anahtar (FK) sırasının tersine göre sil ve tercihleri sıfırla
     deleted_counts: dict[str, int] = {}
     try:
         for table_name, model in reversed(BACKUP_TABLE_MODELS):
@@ -333,6 +352,8 @@ def wipe_all_data(db: Session, payload: WipeAllRequest) -> WipeAllResponse:
             flex_sleep_threshold=6.0,
             flex_stress_threshold=4,
             flex_mode_enabled=False,
+            theme_palette="velvet_plum",
+            sound_effects_enabled=False,
         )
         db.add(clean_pref)
         db.commit()

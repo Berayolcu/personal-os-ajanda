@@ -80,9 +80,10 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-def _ensure_sqlite_additive_columns() -> None:
-    """Add Phase 2 & Phase 3 columns safely if upgrading an existing local SQLite database."""
-    if not is_sqlite:
+def _ensure_sqlite_additive_columns(target_engine: Any = None) -> None:
+    """Add Phase 2, Phase 3 & v3.0 columns safely if upgrading an existing local SQLite database."""
+    active_engine = target_engine or engine
+    if active_engine.dialect.name != "sqlite":
         return
 
     additive_columns: dict[str, list[tuple[str, str]]] = {
@@ -111,12 +112,16 @@ def _ensure_sqlite_additive_columns() -> None:
             ("mood_tag", "VARCHAR(64)"),
             ("good_thing_note", "TEXT"),
         ],
+        "user_preferences": [
+            ("theme_palette", "VARCHAR(32) NOT NULL DEFAULT 'velvet_plum'"),
+            ("sound_effects_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
+        ],
     }
 
-    inspector = inspect(engine)
+    inspector = inspect(active_engine)
     existing_tables = set(inspector.get_table_names())
 
-    with engine.begin() as conn:
+    with active_engine.begin() as conn:
         for table_name, columns in additive_columns.items():
             if table_name not in existing_tables:
                 continue
@@ -128,7 +133,7 @@ def _ensure_sqlite_additive_columns() -> None:
                     )
 
 
-def init_db() -> list[str]:
+def init_db(target_engine: Any = None) -> list[str]:
     """Import all ORM models and create missing database tables idempotently.
 
     Never auto-seeds sample records: an empty database stays clean so users
@@ -137,6 +142,7 @@ def init_db() -> list[str]:
     # Tüm model sınıflarının Base.metadata'ya kaydolduğundan emin ol
     import app.models  # noqa: F401
 
-    Base.metadata.create_all(bind=engine)
-    _ensure_sqlite_additive_columns()
+    active_engine = target_engine or engine
+    Base.metadata.create_all(bind=active_engine)
+    _ensure_sqlite_additive_columns(target_engine=active_engine)
     return sorted(Base.metadata.tables.keys())
