@@ -5,6 +5,7 @@
  */
 
 import { escapeHtml, iconSvg, toast } from '@/components/card';
+import { openMicroFocus } from '@/components/micro-focus';
 import {
   ApiError,
   personalOsApi,
@@ -15,6 +16,7 @@ import {
   type TaskPriority,
   type TimeBlock,
 } from '@/core/api';
+import { celebrateCompletion } from '@/core/rewards';
 import type { ViewCleanup } from '@/core/router';
 import {
   actions,
@@ -268,6 +270,11 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
         </div>
 
         <div class="agenda-task__actions">
+          ${
+            !isDone
+              ? `<button type="button" class="v3-micro-trigger" data-agenda-micro-focus="${task.id}" title="5 dakikalık sürtünmesiz başlangıç sayacını aç">✦ 5 dk</button>`
+              : ''
+          }
           <select
             class="agenda-move-select"
             data-agenda-move-select="${task.id}"
@@ -471,9 +478,31 @@ export function renderAgendaView(container: HTMLElement): ViewCleanup {
       return;
     }
 
+    const microFocusBtn = target.closest<HTMLElement>('[data-agenda-micro-focus]');
+    if (microFocusBtn?.dataset.agendaMicroFocus) {
+      const id = Number(microFocusBtn.dataset.agendaMicroFocus);
+      const found = agendaData?.tasks.find((t) => t.id === id);
+      if (found) {
+        openMicroFocus({
+          taskId: found.id,
+          title: found.title,
+          durationMinutes: 5,
+          onTaskCompleted: () => {
+            void loadAgenda();
+          },
+        });
+      }
+      return;
+    }
+
     const toggleBtn = target.closest<HTMLElement>('[data-agenda-toggle]');
     if (toggleBtn?.dataset.agendaToggle) {
       const id = Number(toggleBtn.dataset.agendaToggle);
+      const existing = agendaData?.tasks.find((t) => t.id === id);
+      const willComplete = existing ? existing.status !== 'done' : true;
+      if (willComplete) {
+        celebrateCompletion(toggleBtn, 'complete');
+      }
       void personalOsApi
         .toggleTask(id)
         .then(() => Promise.all([loadAgenda(), actions.refreshOverview()]))

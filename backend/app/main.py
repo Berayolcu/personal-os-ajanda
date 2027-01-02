@@ -15,6 +15,7 @@ from app.api import (
     academic_router,
     analytics_router,
     focus_router,
+    focus_sessions_router,
     habits_router,
     health_router,
     insights_router,
@@ -90,6 +91,7 @@ def create_app() -> FastAPI:
     application.include_router(tasks_router, prefix=prefix)
     application.include_router(academic_router, prefix=prefix)
     application.include_router(focus_router, prefix=prefix)
+    application.include_router(focus_sessions_router, prefix=prefix)
     application.include_router(habits_router, prefix=prefix)
     application.include_router(wellness_router, prefix=prefix)
     application.include_router(journal_router, prefix=prefix)

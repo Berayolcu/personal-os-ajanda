@@ -147,3 +147,31 @@ class WaterAddRequest(BaseModel):
 class WaterAddResponse(BaseModel):
     log_date: date
     water_ml: int
+
+
+class WeekStripDayResponse(BaseModel):
+    """Tek bir gün için haftalık şerit özet verisi (v3.0)."""
+
+    date: date
+    day_short: str
+    day_num: int
+    is_today: bool
+    is_selected: bool
+    tasks_total: int = 0
+    tasks_completed: int = 0
+    habits_total: int = 0
+    habits_completed: int = 0
+    has_workout_planned: bool = False
+    workout_completed: bool = False
+    mood_score: Optional[int] = None
+    completion_pct: int = 0
+
+
+class WeekStripResponse(BaseModel):
+    """Pazartesi–Pazar 7 günlük haftalık şerit yanıtı (v3.0)."""
+
+    week_label: str
+    week_start: date
+    week_end: date
+    week_completion_pct: int = 0
+    days: list[WeekStripDayResponse] = Field(default_factory=list)

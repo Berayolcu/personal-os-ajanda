@@ -32,6 +32,8 @@ from app.schemas import (
     TaskRead,
     TimeBlockSummaryItem,
     UpcomingExamSummary,
+    WeekStripDayResponse,
+    WeekStripResponse,
 )
 from app.services.habit_service import compute_streaks
 from app.services.insights_service import evaluate_recommendations
@@ -308,4 +310,155 @@ def build_daily_overview(db: Session, target_date: date) -> OverviewResponse:
         insights=insights,
         preferences=prefs,
         is_seeded=len(phases) > 0,
+    )
+
+
+_WEEKDAY_SHORT_TR: tuple[str, ...] = ("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+_MONTH_SHORT_TR: tuple[str, ...] = (
+    "",
+    "Oca",
+    "Şub",
+    "Mar",
+    "Nis",
+    "May",
+    "Haz",
+    "Tem",
+    "Ağu",
+    "Eyl",
+    "Eki",
+    "Kas",
+    "Ara",
+)
+
+
+def _format_week_label_tr(week_start: date, week_end: date) -> str:
+    """Türkçe kısa hafta aralığı etiketi üret (örn. '28 Ara – 3 Oca' veya '5 – 11 Oca')."""
+    start_month = _MONTH_SHORT_TR[week_start.month]
+    end_month = _MONTH_SHORT_TR[week_end.month]
+    if week_start.month == week_end.month:
+        return f"{week_start.day} {start_month} – {week_end.day} {end_month}"
+    return f"{week_start.day} {start_month} – {week_end.day} {end_month}"
+
+
+def build_week_strip(db: Session, target_date: date) -> WeekStripResponse:
+    """Pazartesi–Pazar 7 günlük şerit özetini N+1 sorgu olmadan tek geçişte hesaplar."""
+    week_start = target_date - timedelta(days=target_date.weekday())
+    week_end = week_start + timedelta(days=6)
+    today = date.today()
+
+    # 1. Haftanın görevleri (arşivlenmemiş, due_date hafta aralığında)
+    week_tasks = list(
+        db.execute(
+            select(Task.due_date, Task.status)
+            .where(Task.due_date.is_not(None))
+            .where(Task.due_date >= week_start)
+            .where(Task.due_date <= week_end)
+            .where(Task.status != "archived")
+        ).all()
+    )
+    tasks_total_by_day: dict[date, int] = {}
+    tasks_done_by_day: dict[date, int] = {}
+    for due_date_val, status_val in week_tasks:
+        if due_date_val is None:
+            continue
+        tasks_total_by_day[due_date_val] = tasks_total_by_day.get(due_date_val, 0) + 1
+        if status_val == "done":
+            tasks_done_by_day[due_date_val] = tasks_done_by_day.get(due_date_val, 0) + 1
+
+    # 2. Aktif alışkanlıklar ve hafta içi tamamlanma kayıtları
+    active_habit_ids = list(
+        db.execute(select(Habit.id).where(Habit.is_active.is_(True))).scalars()
+    )
+    habits_total = len(active_habit_ids)
+    habits_done_by_day: dict[date, set[int]] = {}
+    if active_habit_ids:
+        habit_logs = db.execute(
+            select(HabitLog.log_date, HabitLog.habit_id)
+            .where(HabitLog.habit_id.in_(active_habit_ids))
+            .where(HabitLog.log_date >= week_start)
+            .where(HabitLog.log_date <= week_end)
+            .where(HabitLog.is_completed.is_(True))
+        ).all()
+        for log_day, hid in habit_logs:
+            habits_done_by_day.setdefault(log_day, set()).add(int(hid))
+
+    # 3. Haftanın planlı veya tamamlanmış antrenmanları
+    week_workouts = db.execute(
+        select(WorkoutLog.log_date, WorkoutLog.scheduled_date, WorkoutLog.is_completed).where(
+            ((WorkoutLog.log_date >= week_start) & (WorkoutLog.log_date <= week_end))
+            | (
+                WorkoutLog.scheduled_date.is_not(None)
+                & (WorkoutLog.scheduled_date >= week_start)
+                & (WorkoutLog.scheduled_date <= week_end)
+            )
+        )
+    ).all()
+    workout_planned_days: set[date] = set()
+    workout_completed_days: set[date] = set()
+    for log_day, sched_day, is_done in week_workouts:
+        effective_day = sched_day or log_day
+        if week_start <= effective_day <= week_end:
+            workout_planned_days.add(effective_day)
+            if is_done:
+                workout_completed_days.add(effective_day)
+
+    # 4. Haftanın ruh hali kayıtları (her gün için en güncel puan)
+    week_moods = db.execute(
+        select(MoodEntry.entry_date, MoodEntry.mood_score)
+        .where(MoodEntry.entry_date >= week_start)
+        .where(MoodEntry.entry_date <= week_end)
+        .order_by(MoodEntry.recorded_at.asc(), MoodEntry.id.asc())
+    ).all()
+    mood_by_day: dict[date, int] = {}
+    for entry_day, score in week_moods:
+        mood_by_day[entry_day] = int(score)
+
+    # 5. Pazartesi -> Pazar gün kartlarını derle
+    days: list[WeekStripDayResponse] = []
+    week_total_units = 0
+    week_done_units = 0
+
+    for offset in range(7):
+        current_day = week_start + timedelta(days=offset)
+        t_total = tasks_total_by_day.get(current_day, 0)
+        t_done = tasks_done_by_day.get(current_day, 0)
+        h_done = len(habits_done_by_day.get(current_day, set()))
+
+        day_total = t_total + habits_total
+        day_done = t_done + h_done
+        day_pct = int(round((day_done / day_total) * 100)) if day_total > 0 else 0
+
+        week_total_units += day_total
+        week_done_units += day_done
+
+        days.append(
+            WeekStripDayResponse(
+                date=current_day,
+                day_short=_WEEKDAY_SHORT_TR[offset],
+                day_num=current_day.day,
+                is_today=current_day == today,
+                is_selected=current_day == target_date,
+                tasks_total=t_total,
+                tasks_completed=t_done,
+                habits_total=habits_total,
+                habits_completed=h_done,
+                has_workout_planned=current_day in workout_planned_days,
+                workout_completed=current_day in workout_completed_days,
+                mood_score=mood_by_day.get(current_day),
+                completion_pct=min(100, max(0, day_pct)),
+            )
+        )
+
+    week_pct = (
+        int(round((week_done_units / week_total_units) * 100))
+        if week_total_units > 0
+        else 0
+    )
+
+    return WeekStripResponse(
+        week_label=_format_week_label_tr(week_start, week_end),
+        week_start=week_start,
+        week_end=week_end,
+        week_completion_pct=min(100, max(0, week_pct)),
+        days=days,
     )

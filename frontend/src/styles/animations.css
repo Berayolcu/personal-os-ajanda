@@ -65,6 +65,58 @@
   }
 }
 
+@keyframes v3-sparkle-particle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(
+        calc(-50% + var(--tx, 0px) * 0.35),
+        calc(-50% + var(--ty, 0px) * 0.35)
+      )
+      scale(var(--scale, 1))
+      rotate(calc(var(--rot, 45deg) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--tx, 0px)),
+        calc(-50% + var(--ty, 0px))
+      )
+      scale(0.25)
+      rotate(var(--rot, 45deg));
+  }
+}
+
+/* Mikro-Ödül Altın Yıldız & Işıltı Katmanı */
+.v3-sparkle-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.v3-sparkle-particle {
+  position: fixed;
+  font-size: 13px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  text-shadow: 0 0 8px currentColor;
+  animation: v3-sparkle-particle 620ms var(--ease-float) forwards;
+}
+
+.v3-sparkle-particle--dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
 /* Reusable Micro-Reward Utility Classes */
 .anim-sparkle-burst {
   animation: sparkle-burst 480ms var(--ease-float) both;
@@ -87,7 +139,8 @@
   .anim-sparkle-burst,
   .anim-bloom-gentle,
   .anim-card-pop,
-  .anim-float-soft {
+  .anim-float-soft,
+  .v3-sparkle-particle {
     animation: none !important;
     transition: none !important;
   }

@@ -17,8 +17,9 @@ from app.schemas import (
     OverviewResponse,
     SeedRequest,
     SeedResponse,
+    WeekStripResponse,
 )
-from app.services.overview_service import build_daily_overview
+from app.services.overview_service import build_daily_overview, build_week_strip
 from app.services.seed_service import get_table_counts, seed_default_data
 
 router = APIRouter(tags=["System & Health"])
@@ -110,3 +111,20 @@ def get_system_overview(
     """Return active phase, daily KPIs, tasks, habits, and upcoming exams for the dashboard."""
     resolved_date = target_date or date.today()
     return build_daily_overview(db, resolved_date)
+
+
+@router.get(
+    "/system/week-strip",
+    response_model=WeekStripResponse,
+    summary="Seçili tarihin haftası (Pazartesi–Pazar) için 7 günlük özet şeridi",
+)
+def get_system_week_strip(
+    target_date: Optional[date] = Query(
+        default=None,
+        description="ISO tarih (YYYY-MM-DD). Boş bırakılırsa bugünün bulunduğu hafta döner.",
+    ),
+    db: Session = Depends(get_db),
+) -> WeekStripResponse:
+    """Return Monday-Sunday 7-day completion, workout, and mood metrics without N+1 queries."""
+    resolved_date = target_date or date.today()
+    return build_week_strip(db, resolved_date)

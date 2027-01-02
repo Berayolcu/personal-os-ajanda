@@ -755,6 +755,30 @@ export interface GlobalSearchResponse {
   results: GlobalSearchItem[];
 }
 
+export interface WeekStripDay {
+  date: string;
+  day_short: string;
+  day_num: number;
+  is_today: boolean;
+  is_selected: boolean;
+  tasks_total: number;
+  tasks_completed: number;
+  habits_total: number;
+  habits_completed: number;
+  has_workout_planned: boolean;
+  workout_completed: boolean;
+  mood_score: number | null;
+  completion_pct: number;
+}
+
+export interface WeekStripResponse {
+  week_label: string;
+  week_start: string;
+  week_end: string;
+  week_completion_pct: number;
+  days: WeekStripDay[];
+}
+
 export interface UserPreferences {
   daily_water_target_ml: number;
   default_pomodoro_preset: PomodoroPreset;
@@ -1166,6 +1190,12 @@ export const personalOsApi = {
     apiClient.get<OverviewResponse>(
       `/system/overview?target_date=${encodeURIComponent(targetDate)}`
     ),
+  getWeekStrip: (targetDate?: string): Promise<WeekStripResponse> =>
+    apiClient.get<WeekStripResponse>(
+      targetDate
+        ? `/system/week-strip?target_date=${encodeURIComponent(targetDate)}`
+        : '/system/week-strip'
+    ),
   seedDatabase: (force = false): Promise<SeedResponse> =>
     apiClient.post<SeedResponse>('/system/seed', { force }),
 
@@ -1256,6 +1286,10 @@ export const personalOsApi = {
     payload: StudySessionCreatePayload
   ): Promise<StudySessionItem> =>
     apiClient.post<StudySessionItem>('/academic/study-sessions', payload),
+  createFocusSession: (
+    payload: StudySessionCreatePayload
+  ): Promise<StudySessionItem> =>
+    apiClient.post<StudySessionItem>('/focus/sessions', payload),
   getStudySessionSummary: (
     targetDate: string
   ): Promise<StudySessionSummaryResponse> =>

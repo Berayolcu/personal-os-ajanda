@@ -2,7 +2,7 @@
 
 from app.api.academic import router as academic_router
 from app.api.analytics import router as analytics_router
-from app.api.focus import router as focus_router
+from app.api.focus import focus_sessions_router, router as focus_router
 from app.api.habits import router as habits_router
 from app.api.health import router as health_router
 from app.api.insights import router as insights_router
@@ -19,6 +19,7 @@ __all__ = [
     "academic_router",
     "analytics_router",
     "focus_router",
+    "focus_sessions_router",
     "habits_router",
     "health_router",
     "insights_router",

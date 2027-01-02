@@ -28,6 +28,8 @@ from app.schemas.common import (
     SeedResponse,
     WaterAddRequest,
     WaterAddResponse,
+    WeekStripDayResponse,
+    WeekStripResponse,
 )
 from app.schemas.finance import (
     BudgetEntryBase,
@@ -241,6 +243,8 @@ __all__ = [
     "VisionItemUpdate",
     "WaterAddRequest",
     "WaterAddResponse",
+    "WeekStripDayResponse",
+    "WeekStripResponse",
     "WipeAllRequest",
     "WipeAllResponse",
     "WishlistItemBase",

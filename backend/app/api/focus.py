@@ -17,6 +17,7 @@ from app.schemas import (
 from app.services import academic_service
 
 router = APIRouter(prefix="/academic/study-sessions", tags=["Focus & Pomodoro"])
+focus_sessions_router = APIRouter(prefix="/focus", tags=["Focus & Pomodoro"])
 
 
 @router.post(
@@ -26,6 +27,19 @@ router = APIRouter(prefix="/academic/study-sessions", tags=["Focus & Pomodoro"])
     summary="Tamamlanan Pomodoro / derin odak oturumunu kaydet",
 )
 def create_study_session(
+    payload: StudySessionCreate,
+    db: Session = Depends(get_db),
+) -> StudySessionRead:
+    return academic_service.create_study_session(db, payload)
+
+
+@focus_sessions_router.post(
+    "/sessions",
+    response_model=StudySessionRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Mikro-odak veya odak oturumunu odak geçmişine kaydet (v3.0)",
+)
+def create_focus_session_alias(
     payload: StudySessionCreate,
     db: Session = Depends(get_db),
 ) -> StudySessionRead:
